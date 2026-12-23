@@ -33,7 +33,6 @@ sub executePluginLogin(serverUrl as string, authBody as string)
     urlTransfer = CreateObject("roUrlTransfer")
     urlTransfer.SetUrl(url)
     urlTransfer.SetCertificatesFile("common:/certs/ca-bundle.crt")
-    urlTransfer.InitClientCertificates()
 
     authToken = ""
     if m.global <> invalid and m.global.session <> invalid and m.global.session.user <> invalid and m.global.session.user.authToken <> invalid

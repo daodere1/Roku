@@ -8,6 +8,10 @@ import "pkg:/source/utils/SeerrUtils.bs"
 import "pkg:/source/utils/themeChrome.bs"
 
 sub init()
+    uiLabel = m.top.findNode("searchButton")
+    if uiLabel <> invalid then uiLabel.text = tr("Search")
+    uiLabel = m.top.findNode("loadingLabel")
+    if uiLabel <> invalid then uiLabel.text = tr("Loading...")
     m.categoryRows = m.top.findNode("categoryRows")
     m.loadingLabel = m.top.findNode("loadingLabel")
     m.errorLabel = m.top.findNode("errorLabel")
@@ -79,7 +83,6 @@ sub init()
     m.modernRows = isModernHomeRows()
     m.modernFocusCard = m.top.findNode("modernFocusCard")
     m.modernCardItem = invalid
-    if m.modernRows then applyModernLayout()
 
     m.requestsButton = m.top.findNode("requestsButton")
     m.requestsButton.text = tr("Requests")
@@ -90,6 +93,7 @@ sub init()
     m.requestsButton.focusBorderColor = accent
     m.requestsButton.observeField("buttonSelected", "onRequestsPressed")
     m.searchButton = m.top.findNode("searchButton")
+    m.searchButton.text = tr("Search")
     m.searchButton.color = themeChrome.OnSurface()
     m.searchButton.focusColor = accent
     m.searchButton.background = themeChrome.SurfaceVariant()
@@ -97,6 +101,7 @@ sub init()
     m.searchButton.borderColor = themeChrome.InputBorder()
     m.searchButton.focusBorderColor = accent
     m.searchButton.observeField("buttonSelected", "onSeerrSearchPressed")
+    if m.modernRows then applyModernLayout()
 
     ' Reload config when screen gains focus (after auth, user switch, etc.)
     m.top.observeField("focusedChild", "onScreenFocusChanged")
@@ -206,7 +211,7 @@ sub LoadDiscoveryCategories()
         category = categories[i]
 
         rowNode = CreateObject("roSGNode", "ContentNode")
-        rowNode.title = category.name
+        rowNode.title = tr(category.name)
         rowNode.addFields({
             endpoint: category.endpoint,
             queryParams: category.queryParams,
@@ -954,7 +959,8 @@ sub applyModernLayout()
     m.categoryRows.rowLabelOffset = [[0, 20]]
 
     ' The first row's counter sits just under the button there, so it moves up clear of it
-    m.top.findNode("requestsButton").translation = [1560, 100]
+    m.searchButton.translation = [1270, 100]
+    m.requestsButton.translation = [1560, 100]
 
     ' The card is the focus indicator on a media row, and the tile rows want the border back
     m.classicFocusBitmapUri = m.categoryRows.focusBitmapUri

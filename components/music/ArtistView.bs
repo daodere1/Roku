@@ -5,6 +5,20 @@ import "pkg:/source/enums/TaskControl.bs"
 import "pkg:/source/utils/misc.bs"
 
 sub init()
+    uiLabel = m.top.findNode("play")
+    if uiLabel <> invalid then uiLabel.text = tr("Play")
+    uiLabel = m.top.findNode("instantMix")
+    if uiLabel <> invalid then uiLabel.text = tr("Instant Mix")
+    uiLabel = m.top.findNode("similarArtistHeader")
+    if uiLabel <> invalid then uiLabel.text = tr("Similar Artists")
+    uiLabel = m.top.findNode("detailsLink")
+    if uiLabel <> invalid then uiLabel.text = tr("Details")
+    uiLabel = m.top.findNode("albumsLink")
+    if uiLabel <> invalid then uiLabel.text = tr("Albums")
+    uiLabel = m.top.findNode("appearsOnLink")
+    if uiLabel <> invalid then uiLabel.text = tr("Appears On")
+    uiLabel = m.top.findNode("similarArtistLink")
+    if uiLabel <> invalid then uiLabel.text = tr("Similar Artists")
     m.top.optionsAvailable = false
     setupMainNode()
     setupButtons()

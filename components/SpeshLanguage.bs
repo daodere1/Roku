@@ -1,0 +1,16 @@
+' One dictionary for the entire scene. Reading a large AA field on each cell would
+' copy every string across the SceneGraph boundary for each translation.
+function configureLanguage(data as object) as boolean
+    if data.keys.count() <> data.values.count() then return false
+    m.dictionary = {}
+    m.dictionary.setModeCaseSensitive()
+    for i = 0 to data.keys.count() - 1
+        value = data.values[i]
+        if value <> "" then m.dictionary[data.keys[i]] = value
+    end for
+    return true
+end function
+
+function lookupText(key as string) as string
+    return m.dictionary[key] ?? key
+end function

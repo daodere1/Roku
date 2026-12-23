@@ -4,6 +4,10 @@ import "pkg:/source/utils/kidsMode.bs"
 import "pkg:/source/utils/misc.bs"
 
 sub init()
+    uiLabel = m.top.findNode("localizedLabel0")
+    if uiLabel <> invalid then uiLabel.text = tr("Studios & streaming services")
+    uiLabel = m.top.findNode("localizedLabel1")
+    if uiLabel <> invalid then uiLabel.text = tr("Browse shows by network. Availability varies by region.")
     m.grid = m.top.findNode("services")
     m.grid.observeField("itemSelected", "onServiceSelected")
     m.services = speshServices.All()

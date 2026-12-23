@@ -5,6 +5,7 @@
     <field id="status" type="string" />
     <field id="params" type="assocarray" />
     <field id="itemId" type="string" />
+    <field id="priorReport" type="node" />
     <!-- A live stop for a session that never reported its start, whose stream the server
          wont let go of by itself -->
     <field id="closeLiveStream" type="boolean" value="false" />

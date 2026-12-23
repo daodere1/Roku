@@ -81,6 +81,14 @@ const CLASSIC_CELL_PAD_Y = 14
 const CLASSIC_CELL_GAP = 4
 
 sub init()
+    uiLabel = m.top.findNode("genresHeader")
+    if uiLabel <> invalid then uiLabel.text = tr("GENRES")
+    uiLabel = m.top.findNode("directorHeader")
+    if uiLabel <> invalid then uiLabel.text = tr("DIRECTOR")
+    uiLabel = m.top.findNode("writersHeader")
+    if uiLabel <> invalid then uiLabel.text = tr("WRITERS")
+    uiLabel = m.top.findNode("studioHeader")
+    if uiLabel <> invalid then uiLabel.text = tr("STUDIO")
     observeUserData()
     m.top.observeField("seerrButtonsStale", "onSeerrButtonsStale")
     m.global.queueManager.callFunc("setForceTranscode", PlaybackMethod.PLAYNORMALLY)

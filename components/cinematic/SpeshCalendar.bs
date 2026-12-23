@@ -5,6 +5,16 @@ import "pkg:/source/utils/config.bs"
 import "pkg:/source/utils/misc.bs"
 
 sub init()
+    uiLabel = m.top.findNode("localizedLabel0")
+    if uiLabel <> invalid then uiLabel.text = tr("Today & upcoming")
+    uiLabel = m.top.findNode("refresh")
+    if uiLabel <> invalid then uiLabel.text = tr("Refresh")
+    uiLabel = m.top.findNode("all")
+    if uiLabel <> invalid then uiLabel.text = tr("All")
+    uiLabel = m.top.findNode("tv")
+    if uiLabel <> invalid then uiLabel.text = tr("TV")
+    uiLabel = m.top.findNode("movies")
+    if uiLabel <> invalid then uiLabel.text = tr("Movies")
     m.list = m.top.findNode("agenda")
     m.status = m.top.findNode("status")
     m.refresh = m.top.findNode("refresh")
@@ -141,7 +151,7 @@ sub drawAgenda()
     for each button in m.toolbar
         if not button.isSameNode(m.refresh) then button.color = button.text = m.filter ? "#F3C564" : "#F3F5F6"
     end for
-    text = "Eastern time · " + m.range.start + " through " + m.range.lastDay
+    text = tr("Eastern time · ") + m.range.start + tr(" through ") + m.range.lastDay
     if m.pending.count() > 0 then text += " · Loading " + speshCalendar.SourceLabels(m.pending.Keys())
     if m.failures.count() > 0 then text += " · Unavailable: " + speshCalendar.SourceLabels(m.failures.Keys()) + " (Refresh to retry)"
     if m.entries.count() = 0 and m.pending.count() = 0

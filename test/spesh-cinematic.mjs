@@ -182,7 +182,13 @@ sub Main()
  check(m.focusFeedback.visible,false,"idle button has no focus ring")
  m.top.focus=true
  onFocusChanged()
- check(m.buttonBackground.blendColor,"#303238","focused button remains dark")
+ check(m.buttonBackground.blendColor,"#14171EE8","focused button uses dark glass")
+ check(m.buttonText.color,"#F3C564","focused label uses logo gold")
+ check(m.buttonIcon.blendColor,"#F3C564","focused icon matches label")
+ check(m.focusFeedback.blendColor,"#F3C564","gold ring")
+ m.top.outline=true
+ onFocusChanged()
+ check(m.buttonBackground.blendColor,"#14171EE8","outlined focus shields text from bright art")
  check(m.focusFeedback.visible,true,"focus ring visible")
  print "CINEMATIC MODEL REGRESSIONS PASSED"
 end sub

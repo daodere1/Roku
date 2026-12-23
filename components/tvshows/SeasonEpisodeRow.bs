@@ -91,7 +91,7 @@ sub itemContentChanged()
     end if
 
     playedPct = chainLookupReturn(itemData, "json.UserData.PlayedPercentage", 0)
-    if playedPct > 0
+    if playedPct > 0 and chainLookupReturn(itemData, "json.UserData.Played", false) <> true
         m.progressBackground.visible = true
         m.progressBar.visible = true
         m.progressBar.width = int(m.episodeThumbnail.width * playedPct / 100)

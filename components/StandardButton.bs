@@ -29,16 +29,16 @@ end sub
 ' An outline button drops the fill and carries its colour on the border and label
 sub applyButtonStyle()
     if m.top.outline
-        m.buttonBackground.blendColor = "0x00000000"
+        m.buttonBackground.blendColor = m.top.focus ? "#14171EE8" : "0x00000000"
         m.focusFeedback.uri = m.top.outlineUri
         m.focusFeedback.visible = true
-        m.focusFeedback.blendColor = m.top.focus ? m.top.focusBorderColor : m.top.borderColor
+        m.focusFeedback.blendColor = m.top.focus ? "#F3C564" : m.top.borderColor
         return
     end if
 
-    m.focusFeedback.blendColor = m.top.focusBorderColor
+    m.focusFeedback.blendColor = "#F3C564"
     if m.top.focus
-        m.buttonBackground.blendColor = m.top.focusBackground
+        m.buttonBackground.blendColor = "#14171EE8"
         m.focusFeedback.visible = true
     else
         m.buttonBackground.blendColor = m.top.background
@@ -68,6 +68,10 @@ end sub
 sub applyFont(font as string)
     m.buttonText.font = font
     m.buttonTextMeasure.font = font
+    if m.global.speshLocale = "zh_Hans"
+        m.buttonText.font.uri = "pkg:/fonts/SpeshUISC.otf"
+        m.buttonTextMeasure.font.uri = "pkg:/fonts/SpeshUISC.otf"
+    end if
     if m.top.fontSize > 0
         m.buttonText.font.size = m.top.fontSize
         m.buttonTextMeasure.font.size = m.top.fontSize
@@ -81,8 +85,8 @@ end sub
 
 sub onFocusChanged()
     if m.top.focus
-        m.buttonText.color = m.top.focusColor
-        m.buttonIcon.blendColor = m.top.focusColor
+        m.buttonText.color = "#F3C564"
+        m.buttonIcon.blendColor = "#F3C564"
         applyFont("font:SmallBoldSystemFont")
     else
         m.buttonText.color = m.top.color
@@ -105,8 +109,8 @@ end sub
 
 sub onColorChanged()
     if m.top.focus
-        m.buttonText.color = m.top.focusColor
-        m.buttonIcon.blendColor = m.top.focusColor
+        m.buttonText.color = "#F3C564"
+        m.buttonIcon.blendColor = "#F3C564"
     else
         m.buttonText.color = m.top.color
         m.buttonIcon.blendColor = m.top.color

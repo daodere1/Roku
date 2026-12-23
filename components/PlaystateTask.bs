@@ -12,6 +12,18 @@ sub PlaystateUpdate()
     status = m.top.status
     requestParams = m.top.params
 
+    ' Finish after the last report from this player so stale progress cannot win.
+    prior = m.top.priorReport
+    if isValid(prior) and LCase(prior.state) = "run"
+        port = CreateObject("roMessagePort")
+        prior.observeFieldScoped("state", port)
+        while LCase(prior.state) = "run"
+            wait(1000, port)
+        end while
+        prior.unobserveFieldScoped("state")
+    end if
+    m.top.priorReport = invalid
+
     ' Extract server data if present
     serverData = invalid
     if isValid(requestParams) and isValid(requestParams.serverData)

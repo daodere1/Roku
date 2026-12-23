@@ -32,10 +32,8 @@ sub init()
     m.postTask = createObject("roSGNode", "PostTask")
 
     ' Task to load full item details for display
-    m.loadItemDetailsTask = CreateObject("roSGNode", "LoadItemsTask")
-    m.loadItemDetailsTask.itemsToLoad = "metaData"
-    m.loadItemDetailsTask.observeField("content", "onItemDetailsLoaded")
-
+    m.detailsTimer = m.top.findNode("detailsTimer")
+    m.detailsTimer.observeFieldScoped("fire", "loadFocusedDetails")
 
     m.homeRows = m.top.findNode("homeRows")
 
@@ -541,17 +539,19 @@ sub onGenresItemSelected(event as object)
     m.genresSelectedItemType = LCase(selectedItem.type)
 
     ' Fetch full metadata from API using async task (includes MediaStreams, etc.)
-    m.loadItemDetailsTask.itemId = selectedItem.id
-    m.loadItemDetailsTask.observeField("content", "onGenresItemMetadataLoaded")
-    m.loadItemDetailsTask.itemsToLoad = "metaData"
-    m.loadItemDetailsTask.control = TaskControl.RUN
+    if isValid(m.genreDetailsTask) then m.genreDetailsTask.unobserveField("content")
+    m.genreDetailsTask = CreateObject("roSGNode", "LoadItemsTask")
+    m.genreDetailsTask.itemId = selectedItem.id
+    m.genreDetailsTask.observeField("content", "onGenresItemMetadataLoaded")
+    m.genreDetailsTask.itemsToLoad = "metaData"
+    m.genreDetailsTask.control = TaskControl.RUN
 end sub
 
-' Handle metadata loaded from API
-sub onGenresItemMetadataLoaded()
-    movieMetaData = m.loadItemDetailsTask.content
-    m.loadItemDetailsTask.unobserveField("content")
-    m.loadItemDetailsTask.content = []
+sub onGenresItemMetadataLoaded(event as object)
+    if not isValid(m.genreDetailsTask) or not event.getRoSGNode().isSameNode(m.genreDetailsTask) then return
+    movieMetaData = event.getData()
+    m.genreDetailsTask.unobserveField("content")
+    m.genreDetailsTask = invalid
 
     if not isValidAndNotEmpty(movieMetaData) then return
 
@@ -828,7 +828,8 @@ sub OnScreenShown(_isReturning = false as boolean)
     ' Restore focus to the last focused element
     ' SceneManager saves the deepest focused child in m.top.lastFocus
     ' We need to determine if that was within homeRows or mediaBar
-    focusRestored = false
+    ' A refresh can arrive while the user is navigating the sidebar or top menu.
+    focusRestored = isValid(activeNav) and activeNav.isInFocusChain()
 
     ' Get this scene's stored lastFocus from SceneManager
     scenePreviousFocus = invalid
@@ -837,7 +838,7 @@ sub OnScreenShown(_isReturning = false as boolean)
     end if
 
     ' Priority 1: Restore based on what was focused before
-    if isValid(scenePreviousFocus)
+    if not focusRestored and isValid(scenePreviousFocus)
         ' Check if the saved focus was homeRows itself or a child of homeRows
         if scenePreviousFocus.isSameNode(m.homeRows) or isChildOf(scenePreviousFocus, m.homeRows)
             m.homeRows.setFocus(true)
@@ -961,6 +962,11 @@ end sub
 
 ' JFScreen hook called when the screen is hidden by the screen manager
 sub OnScreenHidden()
+    if isValid(m.pendingDetails)
+        m.detailsTimer.control = "stop"
+        m.pendingDetails = invalid
+        m.currentFocusedItemId = ""
+    end if
     m.homeRows.callFunc("setHomeVisible", false)
     ' Don't try to save focus here - SceneManager already did it before calling this
     ' The SceneManager.pushScene() saves currentGroup.lastFocus before removing focus
@@ -1137,6 +1143,12 @@ sub clearFocusedItemBackdrop()
 end sub
 
 sub startBackdropCrossfade(uri as string, matchBlur = false as boolean)
+    loadWidth = 0
+    if matchBlur then loadWidth = blurMatchingLoadWidth(uri)
+    if uri <> "" and m.backdrop.uri = uri and m.backdrop.loadWidth = loadWidth
+        if m.backdrop.loadStatus = "ready" and m.backdrop.opacity = m.backdropTargetOpacity then return
+        if m.backdrop.loadStatus = "loading" and m.backdropCrossfading then return
+    end if
     if isValid(m.backdropFadeIn) then m.backdropFadeIn.control = "stop"
     if isValid(m.backdropPrevFadeOut) then m.backdropPrevFadeOut.control = "stop"
 
@@ -1147,8 +1159,6 @@ sub startBackdropCrossfade(uri as string, matchBlur = false as boolean)
         m.backdropPrev.opacity = m.backdropTargetOpacity
     end if
 
-    loadWidth = 0
-    if matchBlur then loadWidth = blurMatchingLoadWidth(uri)
     m.backdrop.loadWidth = loadWidth
     m.backdrop.loadHeight = Int(loadWidth * 9 / 16)
     m.backdrop.opacity = 0.0
@@ -1161,7 +1171,9 @@ end sub
 ' setting. Zero leaves it at full size.
 function blurMatchingLoadWidth(uri as string) as integer
     blur = getHomeBackdropBlurAmount()
-    if blur <= 0 or CreateObject("roRegex", "[?&]blur=", "i").IsMatch(uri) then return 0
+    if blur <= 0 then return 0
+    if m.blurQueryPattern = invalid then m.blurQueryPattern = CreateObject("roRegex", "[?&]blur=", "i")
+    if m.blurQueryPattern.IsMatch(uri) then return 0
     return Int(960 / blur)
 end function
 
@@ -1180,9 +1192,14 @@ sub onItemFocusChanged()
 
     focusedItem = focusedRow.getChild(focused[1])
     if not isValid(focusedItem) then return
-    focusSignature = focusedItem.id + "|" + FormatJson(focusedItem.json)
-    sameDetails = m.homeFocusSignature = focusSignature and m.currentFocusedItemId = focusedItem.id
-    m.homeFocusSignature = focusSignature
+    cardJson = focusedItem.json
+    ' A different ID always needs details. Compare full metadata only on a repeated ID.
+    sameDetails = false
+    if m.currentFocusedItemId = focusedItem.id and m.lastCardId = focusedItem.id
+        sameDetails = FormatJson(m.lastCardData) = FormatJson(cardJson)
+    end if
+    m.lastCardId = focusedItem.id
+    m.lastCardData = cardJson
 
     if m.modernHomeRows
         ' focusBitmapUri is set on the whole row list, so it has to follow the focus
@@ -1198,7 +1215,7 @@ sub onItemFocusChanged()
     end if
 
     if sameDetails then return
-    showItemTitle(focusedItem.json, focusedItem.title ?? "")
+    showItemTitle(cardJson, focusedItem.title ?? "")
 
     resetFocusedItemDetails()
 
@@ -1207,7 +1224,7 @@ sub onItemFocusChanged()
         clearFocusedItemBackdrop()
     else if isValid(m.backdrop) and isValidAndNotEmpty(focusedItem.backdropURL)
         ' A style picked in Settings takes over from the next card
-        placement = rowsBackdropPlacement(isValid(m.mediaBar) and m.mediaBar.visible)
+        placement = (isValid(m.mediaBar) and m.mediaBar.visible) ? "fullScreen" : backdropStyle
         if placement <> m.backdropPlacement then placeBackdrop(placement)
         startBackdropCrossfade(focusedItem.backdropURL, true)
     else
@@ -1227,34 +1244,53 @@ sub onItemFocusChanged()
         m.currentFocusedItemId = focusedItem.id
     end if
 
-    if isChainValid(focusedItem, "json._serverUrl") and isValidAndNotEmpty(focusedItem.json._serverUrl)
-        m.currentFocusedItemServerUrl = focusedItem.json._serverUrl
+    m.detailsTimer.control = "stop"
+    m.pendingDetails = invalid
+    if isValid(m.loadItemDetailsTask)
+        m.loadItemDetailsTask.unobserveField("content")
+        m.loadItemDetailsTask = invalid
     end if
+    if not isValidAndNotEmpty(focusedItem.id) then return
+    if showCardOwnDetails(cardJson) then return
 
-    itemId = focusedItem.id
-    if isValidAndNotEmpty(itemId)
-        if showCardOwnDetails(focusedItem) then return
-
-        m.loadItemDetailsTask.itemId = itemId
-
-        if isChainValid(focusedItem, "json._serverUrl") and isValidAndNotEmpty(focusedItem.json._serverUrl)
-            m.loadItemDetailsTask.serverUrl = focusedItem.json._serverUrl
-            m.loadItemDetailsTask.serverUserId = focusedItem.json._userId
-            m.loadItemDetailsTask.serverAuthToken = focusedItem.json._authToken
-        else
-            m.loadItemDetailsTask.serverUrl = ""
-            m.loadItemDetailsTask.serverUserId = ""
-            m.loadItemDetailsTask.serverAuthToken = ""
-        end if
-
-        m.loadItemDetailsTask.control = TaskControl.RUN
+    target = { id: focusedItem.id }
+    if isValid(cardJson) and isValidAndNotEmpty(cardJson._serverUrl)
+        m.currentFocusedItemServerUrl = cardJson._serverUrl
+        target.serverUrl = cardJson._serverUrl
+        target.userId = cardJson._userId
+        target.authToken = cardJson._authToken
     end if
+    m.pendingDetails = target
+    ' First move is immediate. Coalesce remote repeats without delaying card feedback.
+    if not isValid(m.detailsClock)
+        m.detailsClock = CreateObject("roTimespan")
+        loadFocusedDetails()
+    else if m.detailsClock.TotalMilliseconds() < 220
+        m.detailsTimer.control = "start"
+    else
+        loadFocusedDetails()
+    end if
+    m.detailsClock.Mark()
 end sub
 
-' Calendar releases and Seerr results are not in the library, so looking them up by id comes
-' back empty. Everything they can show is already on the card.
-function showCardOwnDetails(focusedItem as object) as boolean
-    json = focusedItem.json
+sub loadFocusedDetails()
+    target = m.pendingDetails
+    m.pendingDetails = invalid
+    if not isValid(target) or target.id <> m.currentFocusedItemId then return
+    task = CreateObject("roSGNode", "LoadItemsTask")
+    task.itemsToLoad = "metaData"
+    task.itemId = target.id
+    if isValid(target.serverUrl)
+        task.serverUrl = target.serverUrl
+        task.serverUserId = target.userId
+        task.serverAuthToken = target.authToken
+    end if
+    m.loadItemDetailsTask = task
+    task.observeField("content", "onItemDetailsLoaded")
+    task.control = TaskControl.RUN
+end sub
+
+function showCardOwnDetails(json as dynamic) as boolean
     if not isValid(json) then return false
     if not isValid(json.CalendarDate) and not isValid(json.SeerrTmdbId) then return false
 
@@ -1285,8 +1321,9 @@ sub applyFocusedItemDetails(json as object, item as object)
     end if
 end sub
 
-sub onItemDetailsLoaded()
-    itemData = m.loadItemDetailsTask.content
+sub onItemDetailsLoaded(event as object)
+    if not isValid(m.loadItemDetailsTask) or not event.getRoSGNode().isSameNode(m.loadItemDetailsTask) then return
+    itemData = event.getData()
     if not isValid(itemData) or itemData.count() = 0 then return
 
     item = itemData[0]

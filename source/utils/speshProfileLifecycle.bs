@@ -12,6 +12,7 @@ function RunSpeshProfilePicker(owner as object) as dynamic
     picker.observeField("cancelled", port)
     m.scene.appendChild(picker)
     picker.callFunc("beginProfiles")
+    BeginStartupDialogs()
     result = invalid
     while true
         msg = wait(250, port)

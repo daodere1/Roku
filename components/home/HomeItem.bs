@@ -187,21 +187,22 @@ sub itemContentChanged()
     if not isValid(m.backdrop) then initBackdrop()
     if not isValid(m.itemIcon) then initItemIcon()
 
-    m.itemPoster.width = itemData.imageWidth
+    cardWidth = itemData.imageWidth
+    m.itemPoster.width = cardWidth
 
     ' Art for a title outside the library comes at TMDB's size rather than the card's, so it's
     ' scaled down as it loads. A wide row of 1280 pixel backdrops would fill texture memory.
     m.outsideCard = isValid(json) and (isValid(json.SeerrTmdbId) or isValid(json.CalendarDate))
-    m.itemPoster.loadWidth = m.outsideCard ? itemData.imageWidth : 0
+    m.itemPoster.loadWidth = m.outsideCard ? cardWidth : 0
     m.itemPoster.loadHeight = m.outsideCard ? m.itemPoster.height : 0
 
     ' Reposition played indicator to top-right corner of poster
     if isValid(m.playedIndicator)
-        m.playedIndicator.translation = [itemData.imageWidth - 50, 10]
-        m.playedIndicator.favoriteOffset = [10 - (itemData.imageWidth - 50), 0]
+        m.playedIndicator.translation = [cardWidth - 50, 10]
+        m.playedIndicator.favoriteOffset = [10 - (cardWidth - 50), 0]
     end if
 
-    m.itemText.maxWidth = itemData.imageWidth
+    m.itemText.maxWidth = cardWidth
     m.itemText.horizAlign = "left"
     if m.modernEnabled
         m.itemText.height = 34
@@ -215,11 +216,11 @@ sub itemContentChanged()
         m.itemText.vertAlign = "center"
         m.itemSubtext.font = m.classicLineFont.font
     end if
-    m.itemSubtext.maxWidth = itemData.imageWidth
+    m.itemSubtext.maxWidth = cardWidth
     m.itemSubtext.text = ""
     m.itemSubtext.visible = not m.modernEnabled
 
-    m.backdrop.width = itemData.imageWidth
+    m.backdrop.width = cardWidth
 
     ' A cell keeps whatever the last item left here, so the bar starts hidden and only an
     ' item with progress turns it back on
@@ -648,6 +649,7 @@ sub setupModernShiftObserver(itemData as object)
     itemData.observeFieldScoped("modernShift", "onModernShiftChanged")
     m.modernObservedNode = itemData
 
+    m.modernShiftAnim.control = "stop"
     ' Apply the current shift instantly (no slide) when the cell is (re)bound
     shift = itemData.modernShift
     if not isValid(shift) then shift = 0
@@ -666,8 +668,13 @@ sub onModernShiftChanged()
     m.scaleGroup.visible = shift <> -1
     if shift < 0 then shift = 0
     if isValid(m.modernShiftAnim) and isValid(m.modernShiftInterp)
+        current = m.scaleGroup.translation
         m.modernShiftAnim.control = "stop"
-        m.modernShiftInterp.keyValue = [m.scaleGroup.translation, [shift, 0]]
+        if not m.scaleGroup.visible or current[0] = shift
+            m.scaleGroup.translation = [shift, 0]
+            return
+        end if
+        m.modernShiftInterp.keyValue = [current, [shift, 0]]
 
         m.modernShiftAnim.control = "start"
     else

@@ -27,7 +27,9 @@ sub main()
     ShowSortDialog()
     check(m.global.sceneManager.payload.data[0].description = "Popularity", "sort text is supplied to radio renderer")
     check(m.global.sceneManager.payload.data[1].Name = "rating", "sort return value preserved")
-    m.scene = {}
+    m.scene = {findNode: function(id as string) as dynamic
+        return m[id]
+    end function}
     m.restored = 0
     target = {visible: true, isSameNode: function(other as object) as boolean
         return other.visible = m.visible
@@ -44,6 +46,18 @@ sub main()
     onTrailerReturnFocus()
     check(m.restored = 1, "new screen cannot have focus stolen")
     m.active = target
+    m.scene.sidebar = {visible: true, isInFocusChain: function() as boolean
+        return true
+    end function}
+    m.trailerReturnTarget = target
+    onTrailerReturnFocus()
+    check(m.restored = 1, "sidebar keeps focus during delayed trailer return")
+    m.scene.sidebar.visible = false
+    m.scene.overhang = m.scene.sidebar
+    m.trailerReturnTarget = target
+    onTrailerReturnFocus()
+    check(m.restored = 1, "top menu keeps focus during delayed trailer return")
+    m.scene.overhang = invalid
     m.scene.dialog = {}
     m.trailerReturnTarget = target
     onTrailerReturnFocus()

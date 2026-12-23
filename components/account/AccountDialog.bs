@@ -18,6 +18,8 @@ const ACTION_STACK_GAP = 8
 const DANGER = "0xC62828FF"
 
 sub init()
+    uiLabel = m.top.findNode("switchProfileButton")
+    if uiLabel <> invalid then uiLabel.text = tr("Switch profile")
     m.panel = m.top.findNode("panel")
     m.userRowClip = m.top.findNode("userRowClip")
     m.userRow = m.top.findNode("userRow")

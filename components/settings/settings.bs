@@ -650,6 +650,10 @@ function getSettingCurrentValueLabel(settingItem as dynamic) as string
         return tr("Disabled")
     end if
 
+    if settingItem.settingName = "uiLanguage"
+        return settingItem.options[currentOptionIndex(settingItem)].title
+    end if
+
     if isStringEqual(settingItem.settingName, "ui.theme.picker")
         return getThemeDisplayName(get_user_setting("ui.theme.customThemeId"))
     end if
@@ -909,6 +913,7 @@ sub syncSettingToServer(rokuKey as string, rokuValue as dynamic)
 end sub
 
 function getUserSettingValue(settingName as string, defaultValue = invalid as dynamic) as dynamic
+    if settingName = "uiLanguage" then return registry_read("uiLanguage", "SpeshTV") ?? "auto"
     value = get_user_setting(settingName)
     if isValid(value)
         return value
@@ -2050,13 +2055,32 @@ function reorderSettingsForFlutter(configTree as object) as object
     generalChildren = [settingsSection("Clock")]
     generalChildren.Append(clock)
     generalChildren.push(settingsSection("Behavior"))
+    ' Device-wide preference, kept out of the profile defaults and sync catalogue.
+    generalChildren.push({
+        title: "App Language",
+        description: "Restart the app to apply the language change.",
+        settingName: "uiLanguage",
+        type: SettingType.RADIO,
+        default: "auto",
+        options: [
+            { id: "auto", title: tr("Automatic (Roku language)") }
+            { id: "en_US", title: "English (US)" }
+            { id: "en_GB", title: "English (UK)" }
+            { id: "de_DE", title: "Deutsch" }
+            { id: "es_ES", title: "Español (España)" }
+            { id: "fr_CA", title: "Français (Canada)" }
+            { id: "it_IT", title: "Italiano" }
+            { id: "pt_BR", title: "Português (Brasil)" }
+            { id: "zh_Hans", title: "Chinese (Simplified) · 简体中文" }
+        ]
+    })
     generalChildren.Append(behavior)
     generalChildren.push(settingsSection("Input"))
     generalChildren.Append(input)
     reordered.push({
         title: "General",
         requires: "notKidsMode",
-        description: "Clock and app behavior.",
+        description: "Clock, app language, behavior and input.",
         glyph: "tune",
         children: generalChildren
     })
@@ -2689,6 +2713,12 @@ sub settingSelected()
         end if
 
         if isStringEqual(selectedItem.type, SettingType.RADIO)
+            if selectedItem.settingName = "uiLanguage"
+                m.pickerSetting = selectedItem
+                m.pickerOptions = selectedItem.options
+                openPicker(tr(selectedItem.title), m.pickerOptions, currentOptionIndex(selectedItem), "onRadioChosen")
+                return
+            end if
             if isStringEqual(selectedItem.settingName, "playback.media.forceTranscode")
                 originalSelectedValue = m.global.session.user.settings[selectedItem.settingName]
 
@@ -2870,6 +2900,14 @@ sub onRadioChosen()
 end sub
 
 sub applyRadioChoice(selectedSetting as object, selectedValue as dynamic)
+    if selectedSetting.settingName = "uiLanguage"
+        registry_write("uiLanguage", selectedValue, "SpeshTV")
+        refreshCurrentItemValue(selectedSetting)
+        hideEditingControls()
+        m.settingsMenu.setFocus(true)
+        return
+    end if
+
     set_user_setting(selectedSetting.settingName, selectedValue)
 
     if inArray(["ui.overlayOpacity", "ui.overlayColor", "navbar.opacity", "navbar.color", "seasonal.surprise", "seasonal.density"], selectedSetting.settingName)

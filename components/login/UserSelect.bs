@@ -4,6 +4,12 @@ import "pkg:/source/utils/loginStyle.bs"
 import "pkg:/source/utils/misc.bs"
 
 sub init()
+    uiLabel = m.top.findNode("whoWatching")
+    if uiLabel <> invalid then uiLabel.text = tr("Who's watching?")
+    uiLabel = m.top.findNode("addUser")
+    if uiLabel <> invalid then uiLabel.text = tr("Add User")
+    uiLabel = m.top.findNode("changeServer")
+    if uiLabel <> invalid then uiLabel.text = tr("Select Server")
     m.top.optionsAvailable = false
 
     m.userRow = m.top.findNode("userRow")

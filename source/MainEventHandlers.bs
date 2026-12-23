@@ -377,7 +377,7 @@ sub onDeepLinkingEvent(args)
             dialog.id = "OKDialog"
             dialog.title = tr("Missing deep link argument")
             dialog.buttons = [tr("OK")]
-            dialog.message = "To play a season you must provide the seriesID"
+            dialog.message = tr("To play a season you must provide the seriesID")
             m.scene.dialog = dialog
             m.scene.dialog.observeField("buttonSelected", m.port)
         end if
@@ -407,7 +407,7 @@ sub onDeepLinkingEvent(args)
             dialog.id = "OKDialog"
             dialog.title = tr("Missing deep link argument")
             dialog.buttons = [tr("OK")]
-            dialog.message = "To play a collection folder you must provide the collectionType"
+            dialog.message = tr("To play a collection folder you must provide the collectionType")
             m.scene.dialog = dialog
             m.scene.dialog.observeField("buttonSelected", m.port)
         end if
@@ -437,7 +437,7 @@ sub onDeepLinkingEvent(args)
             dialog.id = "OKDialog"
             dialog.title = tr("Missing deep link argument")
             dialog.buttons = [tr("OK")]
-            dialog.message = "To play a userview you must provide the collectionType"
+            dialog.message = tr("To play a userview you must provide the collectionType")
             m.scene.dialog = dialog
             m.scene.dialog.observeField("buttonSelected", m.port)
         end if
@@ -514,7 +514,7 @@ sub onDeepLinkingEvent(args)
     dialog.id = "OKDialog"
     dialog.title = tr("Media Type not supported")
     dialog.buttons = [tr("OK")]
-    dialog.message = "The passed media type is not supported"
+    dialog.message = tr("The passed media type is not supported")
     m.scene.dialog = dialog
     m.scene.dialog.observeField("buttonSelected", m.port)
 end sub
@@ -1625,6 +1625,7 @@ sub onStateEvent(msg)
     if not isChainValid(node, "state") then return
 
     if isStringEqual(node.state, "finished")
+        if node.vodStartupPending = true then return
         if isStringEqual(node.selectedItemType, ItemType.TVCHANNEL)
             thisItem = {
                 id: node.id,
@@ -1681,15 +1682,7 @@ sub onRoDeviceInfoEvent(msg)
     if isValid(event.generalMemoryLevel)
         diagnostics.General(`Low memory warning, level ${event.generalMemoryLevel}`, diagnostics.LEVEL_WARN)
 
-        if event.generalMemoryLevel = "critical"
-            diagnostics.General("Memory critical, clearing the active scene to reclaim some", diagnostics.LEVEL_ERROR)
-            group = m.global.sceneManager.callFunc("getActiveScene")
-            if isValid(group) and group.isSubType("JFScreen")
-                ' Force garbage collection by clearing and rebuilding scene
-                group.callFunc("OnScreenHidden")
-                group.callFunc("OnScreenShown")
-            end if
-        end if
+        m.global.moonfinRatingsCache = {}
         return
     end if
 

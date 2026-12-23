@@ -14,9 +14,13 @@ end sub
 
 sub onFocusChanged()
     if m.top.focus
-        m.buttonBackground.blendColor = m.top.focusBackground
-        m.buttonBackground.opacity = 0.5
+        m.buttonBackground.blendColor = "#F3C564E8"
+        m.buttonBackground.opacity = 1.0
+        m.buttonIcon.blendColor = "#15120D"
+        m.buttonText.color = "#F3C564"
     else
+        m.buttonIcon.blendColor = m.top.iconColor
+        m.buttonText.color = "#DDDDDD"
         m.buttonBackground.blendColor = "0x00000000"
         m.buttonBackground.opacity = 0.0
     end if
@@ -27,6 +31,7 @@ sub onBackgroundChanged()
     m.buttonBackground.blendColor = "0x00000000"
     m.buttonBackground.opacity = 0.0
     m.top.unobserveField("background")
+    onFocusChanged()
 end sub
 
 sub onIconChanged()
@@ -34,7 +39,7 @@ sub onIconChanged()
 end sub
 
 sub onIconColorChanged()
-    m.buttonIcon.blendColor = m.top.iconColor
+    m.buttonIcon.blendColor = m.top.focus ? "#15120D" : m.top.iconColor
 end sub
 
 sub onTextChanged()

@@ -88,19 +88,19 @@ sub init()
     m.multiServerTask = invalid
     m.lastNavbarSettings = { shuffle: invalid, favorites: invalid, genres: invalid, libraries: invalid, seerr: invalid, showSeerr: invalid, showMessages: invalid, alwaysExpanded: invalid }
 
-    m.homeItem = createNavItem("home", "pkg:/images/icons/home.webp", "Home")
-    m.searchItem = createNavItem("search", "pkg:/images/icons/search-light.webp", "Search")
-    m.shuffleItem = createNavItem("shuffle", "pkg:/images/icons/shuffle.webp", "Shuffle", "0xFFFFFF")
-    m.favoritesItem = createNavItem("favorites", "pkg:/images/icons/heart.webp", "Favorites", "0xFFFFFF")
-    m.genresItem = createNavItem("genres", "pkg:/images/icons/masks.webp", "Genres", "0xFFFFFF")
-    m.liveTvItem = createNavItem("livetv", "pkg:/images/icons/livetv.webp", "Live TV", "0xFFFFFF")
-    m.seerrItem = createNavItem("seerr", "pkg:/images/icons/settings/seerr.webp", "Seerr")
-    m.librariesItem = createNavItem("libraries", "pkg:/images/icons/library.webp", "Libraries")
-    m.studiosItem = createNavItem("studios", "pkg:/images/achievements/movie_creation.webp", "Studios")
-    m.calendarItem = createNavItem("calendar", "pkg:/images/icons/osd/guide.webp", "Calendar")
-    m.messagesItem = createNavItem("messages", "pkg:/images/icons/messages.webp", "Messages")
-    m.friendsItem = createNavItem("friends", "pkg:/images/icons/friends.webp", "Friends")
-    m.settingsItem = createNavItem("settings", "pkg:/images/icons/settings.webp", "Settings")
+    m.homeItem = createNavItem("home", "pkg:/images/icons/home.webp", tr("Home"))
+    m.searchItem = createNavItem("search", "pkg:/images/icons/search-light.webp", tr("Search"))
+    m.shuffleItem = createNavItem("shuffle", "pkg:/images/icons/shuffle.webp", tr("Shuffle"), "0xFFFFFF")
+    m.favoritesItem = createNavItem("favorites", "pkg:/images/icons/heart.webp", tr("Favorites"), "0xFFFFFF")
+    m.genresItem = createNavItem("genres", "pkg:/images/icons/masks.webp", tr("Genres"), "0xFFFFFF")
+    m.liveTvItem = createNavItem("livetv", "pkg:/images/icons/livetv.webp", tr("Live TV"), "0xFFFFFF")
+    m.seerrItem = createNavItem("seerr", "pkg:/images/icons/settings/seerr.webp", tr("Requests"))
+    m.librariesItem = createNavItem("libraries", "pkg:/images/icons/library.webp", tr("Libraries"))
+    m.studiosItem = createNavItem("studios", "pkg:/images/achievements/movie_creation.webp", tr("Studios"))
+    m.calendarItem = createNavItem("calendar", "pkg:/images/icons/osd/guide.webp", tr("Calendar"))
+    m.messagesItem = createNavItem("messages", "pkg:/images/icons/messages.webp", tr("Messages"))
+    m.friendsItem = createNavItem("friends", "pkg:/images/icons/friends.webp", tr("Friends"))
+    m.settingsItem = createNavItem("settings", "pkg:/images/icons/settings.webp", tr("Settings"))
 
     loadNavbarSettings()
     m.global.observeField("session", "onSessionChanged")
@@ -130,6 +130,7 @@ function createNavItem(id as string, iconUri as string, labelText as string, ble
     label = createObject("roSGNode", "Label")
     label.text = labelText
     label.font = "font:SmallestBoldSystemFont"
+    if m.global.speshLocale = "zh_Hans" then label.font.uri = "pkg:/fonts/SpeshUISC.otf"
     label.font.size = LABEL_SIZE
     label.height = NAV_HEIGHT
     label.vertAlign = "center"
@@ -146,6 +147,7 @@ function createLibraryChildItem(lib as object, labelText as string) as object
     label = createObject("roSGNode", "Label")
     label.text = labelText
     label.font = "font:SmallestBoldSystemFont"
+    if m.global.speshLocale = "zh_Hans" then label.font.uri = "pkg:/fonts/SpeshUISC.otf"
     label.height = LIB_ITEM_HEIGHT
     label.vertAlign = "center"
     label.translation = [LIB_ITEM_PAD, 0]
@@ -241,21 +243,28 @@ sub applyFriendsBadge()
     unreadBadge.Apply(m.friendsItem, ICON_SIZE, achievementsModel.SocialBadgeCount(m.global.social))
 end sub
 
-sub layoutNavbar()
+sub layoutNavbar(previousIndex = -1 as integer)
     themed = themeChrome.IsActive()
-    focusIconColor = themed ? themeChrome.OnAccent() : "0x000000FF"
-    focusLabelColor = themed ? themeChrome.OnAccent() : "#000000"
+    focusIconColor = "#15120D"
+    focusLabelColor = "#15120D"
     idleIconColor = themed ? themeChrome.OnBackground() : invalid
     idleLabelColor = themed ? themeChrome.OnBackground() : "#FFFFFF"
 
-    m.focusPill.blendColor = themed ? themeChrome.Accent() : "0xFFFFFFFF"
+    m.focusPill.blendColor = "#F3C564E8"
 
     if themed and isValid(m.navbarBg)
         m.navbarBg.blendColor = themeChrome.Surface()
         m.miniPlayerFill.blendColor = m.navbarBg.blendColor
     end if
 
-    for i = 0 to m.navItems.count() - 1
+    ' Adjacent moves only change two button styles. Reflow the full row below.
+    firstStyle = 0
+    lastStyle = m.navItems.count() - 1
+    if previousIndex >= 0 and previousIndex <= lastStyle
+        firstStyle = previousIndex < m.selectedIndex ? previousIndex : m.selectedIndex
+        lastStyle = previousIndex > m.selectedIndex ? previousIndex : m.selectedIndex
+    end if
+    for i = firstStyle to lastStyle
         item = m.navItems[i]
         isFocused = (not m.avatarSelected and i = m.selectedIndex and m.navHasFocus)
 
@@ -320,7 +329,7 @@ sub layoutNavbar()
         h = item.isLibChild ? LIB_ITEM_HEIGHT : NAV_HEIGHT
         itemPositions.push({ x: xCursor, width: w, height: h })
         item.btn.translation = [xCursor, (NAV_HEIGHT - h) / 2]
-        layoutNavItem(item)
+        if i >= firstStyle and i <= lastStyle then layoutNavItem(item)
 
         xCursor += w
         if i < m.navItems.count() - 1 then xCursor += ITEM_GAP
@@ -460,6 +469,7 @@ sub positionFocusPill()
         currentWidth = m.focusPill.width
 
         if isValid(m.focusPillPosInterp) and isValid(m.focusPillWidthInterp) and isValid(m.focusPillAnim)
+            m.focusPillAnim.control = "stop"
             m.focusPillPosInterp.keyValue = [[currentPos[0], currentPos[1]], [pillX, pillY]]
             m.focusPillWidthInterp.keyValue = [currentWidth, pillWidth]
             m.focusPillAnim.control = "start"
@@ -835,7 +845,7 @@ function onKeyEvent(key as string, press as boolean) as boolean
             return true
         else
             m.selectedIndex = m.selectedIndex - 1
-            layoutNavbar()
+            layoutNavbar(m.selectedIndex + 1)
             return true
         end if
 
@@ -847,7 +857,7 @@ function onKeyEvent(key as string, press as boolean) as boolean
             return true
         else if m.selectedIndex < maxIndex
             m.selectedIndex = m.selectedIndex + 1
-            layoutNavbar()
+            layoutNavbar(m.selectedIndex - 1)
             return true
         end if
 

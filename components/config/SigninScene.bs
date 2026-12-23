@@ -20,6 +20,26 @@ const QUICK_CONNECT_QR_SHIFT = 190
 const QUICK_CONNECT_QR_BACK_NARROWING = 380
 
 sub init()
+    uiLabel = m.top.findNode("signInTitle")
+    if uiLabel <> invalid then uiLabel.text = tr("Sign In")
+    uiLabel = m.top.findNode("connectingTo")
+    if uiLabel <> invalid then uiLabel.text = tr("Connecting to -----")
+    uiLabel = m.top.findNode("quickConnect")
+    if uiLabel <> invalid then uiLabel.text = tr("Quick Connect")
+    uiLabel = m.top.findNode("passwordTab")
+    if uiLabel <> invalid then uiLabel.text = tr("Password")
+    uiLabel = m.top.findNode("submit")
+    if uiLabel <> invalid then uiLabel.text = tr("Sign In")
+    uiLabel = m.top.findNode("back")
+    if uiLabel <> invalid then uiLabel.text = tr("Back")
+    uiLabel = m.top.findNode("localizedLabel6")
+    if uiLabel <> invalid then uiLabel.text = tr("Enter this code on your server's web dashboard:")
+    uiLabel = m.top.findNode("quickConnectStatus")
+    if uiLabel <> invalid then uiLabel.text = tr("Waiting for authorization...")
+    uiLabel = m.top.findNode("quickConnectBack")
+    if uiLabel <> invalid then uiLabel.text = tr("Back")
+    uiLabel = m.top.findNode("quickConnectQrCaption")
+    if uiLabel <> invalid then uiLabel.text = tr("Or scan this with a phone that's signed in to your server")
     m.isConnectAccount = LCase(m.top.subtype()) = "embyconnectscene"
     m.top.setFocus(true)
     m.top.optionsAvailable = false
@@ -75,6 +95,8 @@ sub init()
 
     initQuickConnectQr()
     initServerName()
+    loginStyle.SetTabSelected(m.passwordTab, true)
+    loginStyle.SetTabSelected(m.quickConnect, false)
     checkQuickConnectEnabled()
 end sub
 
@@ -162,7 +184,7 @@ sub checkQuickConnectEnabled()
     end if
     ' Runs in a task because roUrlTransfer can't be created on the render thread.
     m.quickConnectInitTask = CreateObject("roSGNode", "QuickConnect")
-    m.quickConnectInitTask.mode = "initiate"
+    m.quickConnectInitTask.mode = "availability"
     m.quickConnectInitTask.observeField("initResult", "onQuickConnectInitiated")
     m.quickConnectInitTask.control = TaskControl.RUN
 end sub
@@ -172,10 +194,8 @@ sub onQuickConnectInitiated(event as object)
     clearQuickConnectInitTask()
 
     if not isValid(data) then return
-    if data.enabled <> true then return
-
-    m.top.quickConnectJson = data.json
-    showQuickConnect()
+    m.quickConnect.visible = data.enabled = true
+    m.passwordTab.visible = m.quickConnect.visible
 end sub
 
 sub clearQuickConnectInitTask()

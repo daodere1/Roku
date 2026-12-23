@@ -335,9 +335,29 @@ sub finishPage()
     m.hydrationExpected = 0
     m.hydrationTasks = []
 
+    previousCount = m.items.count()
     for each entry in m.hydrated
         m.items.push(entry)
     end for
+
+    ' Keep existing request tiles on pagination. Reloads and edits still rebuild.
+    if m.loadingMore and m.tab <> "issues" and previousCount > 0
+        content = m.requestGrid.content
+        if content <> invalid and content.getChildCount() = previousCount
+            rows = []
+            for each entry in m.hydrated
+                row = CreateObject("roSGNode", "SeerrRequestData")
+                row.request = entry
+                rows.push(row)
+            end for
+            if rows.count() > 0 then content.appendChildren(rows)
+            if content.getChildCount() = m.items.count()
+                m.loading = false
+                m.loadingMore = false
+                return
+            end if
+        end if
+    end if
 
     m.loading = false
     m.loadingMore = false

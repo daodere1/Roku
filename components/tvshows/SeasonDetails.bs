@@ -12,6 +12,8 @@ import "pkg:/source/utils/detailSectionLayout.bs"
 import "pkg:/source/utils/misc.bs"
 
 sub init()
+    uiLabel = m.top.findNode("episodesLabel")
+    if uiLabel <> invalid then uiLabel.text = tr("Episodes")
     observeUserData()
     m.loadStatus = ViewLoadStatus.INIT
     m.top.optionsAvailable = false
@@ -95,9 +97,7 @@ sub onEpisodeObjectsChanged()
     if not isValid(objects) or not isValid(objects.Items) then return
 
     content = CreateObject("roSGNode", "ContentNode")
-    for each item in objects.Items
-        content.appendChild(item)
-    end for
+    content.appendChildren(objects.Items)
     m.episodeList.content = content
 
     totalCount = objects.Items.count()

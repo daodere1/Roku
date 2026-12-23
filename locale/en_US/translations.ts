@@ -8450,5 +8450,3885 @@
         <extracomment>Line under a row in the Home Rows editor that comes from a Seerr Discover slider</extracomment>
         <translation>Seerr Discovery Rows</translation>
     </message>
+    <message>
+        <source>Requests</source>
+        <translation>Requests</translation>
+    </message>
+    <message>
+        <source>Calendar</source>
+        <translation>Calendar</translation>
+    </message>
+    <message>
+        <source>Trending</source>
+        <translation>Trending</translation>
+    </message>
+    <message>
+        <source>Popular Movies</source>
+        <translation>Popular Movies</translation>
+    </message>
+    <message>
+        <source>Movie Genres</source>
+        <translation>Movie Genres</translation>
+    </message>
+    <message>
+        <source>Popular TV Series</source>
+        <translation>Popular TV Series</translation>
+    </message>
+    <message>
+        <source>TV Genres</source>
+        <translation>TV Genres</translation>
+    </message>
+    <message>
+        <source>Upcoming Movies</source>
+        <translation>Upcoming Movies</translation>
+    </message>
+    <message>
+        <source>Upcoming TV Series</source>
+        <translation>Upcoming TV Series</translation>
+    </message>
+    <message>
+        <source>Your Requests</source>
+        <translation>Your Requests</translation>
+    </message>
+    <message>
+        <source>Playback Speed</source>
+        <translation>Playback Speed</translation>
+    </message>
+    <message>
+        <source> · ^0 comments</source>
+        <translation> · ^0 comments</translation>
+    </message>
+    <message>
+        <source>%1 remaining</source>
+        <translation>%1 remaining</translation>
+    </message>
+    <message>
+        <source>1 Second</source>
+        <translation>1 Second</translation>
+    </message>
+    <message>
+        <source>10 Items</source>
+        <translation>10 Items</translation>
+    </message>
+    <message>
+        <source>10 Seconds</source>
+        <translation>10 Seconds</translation>
+    </message>
+    <message>
+        <source>10 px</source>
+        <translation>10 px</translation>
+    </message>
+    <message>
+        <source>100 px</source>
+        <translation>100 px</translation>
+    </message>
+    <message>
+        <source>110 px</source>
+        <translation>110 px</translation>
+    </message>
+    <message>
+        <source>120 px</source>
+        <translation>120 px</translation>
+    </message>
+    <message>
+        <source>130 px</source>
+        <translation>130 px</translation>
+    </message>
+    <message>
+        <source>15 Items</source>
+        <translation>15 Items</translation>
+    </message>
+    <message>
+        <source>15 Seconds</source>
+        <translation>15 Seconds</translation>
+    </message>
+    <message>
+        <source>2 Seconds</source>
+        <translation>2 Seconds</translation>
+    </message>
+    <message>
+        <source>20 px</source>
+        <translation>20 px</translation>
+    </message>
+    <message>
+        <source>25 Items</source>
+        <translation>25 Items</translation>
+    </message>
+    <message>
+        <source>3 Seconds</source>
+        <translation>3 Seconds</translation>
+    </message>
+    <message>
+        <source>30 Seconds</source>
+        <translation>30 Seconds</translation>
+    </message>
+    <message>
+        <source>30 px (Default)</source>
+        <translation>30 px (Default)</translation>
+    </message>
+    <message>
+        <source>360 px (Default)</source>
+        <translation>360 px (Default)</translation>
+    </message>
+    <message>
+        <source>380 px</source>
+        <translation>380 px</translation>
+    </message>
+    <message>
+        <source>40 px</source>
+        <translation>40 px</translation>
+    </message>
+    <message>
+        <source>400 px</source>
+        <translation>400 px</translation>
+    </message>
+    <message>
+        <source>420 px</source>
+        <translation>420 px</translation>
+    </message>
+    <message>
+        <source>440 px</source>
+        <translation>440 px</translation>
+    </message>
+    <message>
+        <source>460 px</source>
+        <translation>460 px</translation>
+    </message>
+    <message>
+        <source>480 px</source>
+        <translation>480 px</translation>
+    </message>
+    <message>
+        <source>5 Items</source>
+        <translation>5 Items</translation>
+    </message>
+    <message>
+        <source>5 Seconds</source>
+        <translation>5 Seconds</translation>
+    </message>
+    <message>
+        <source>50 Items</source>
+        <translation>50 Items</translation>
+    </message>
+    <message>
+        <source>50 px</source>
+        <translation>50 px</translation>
+    </message>
+    <message>
+        <source>500 px</source>
+        <translation>500 px</translation>
+    </message>
+    <message>
+        <source>520 px</source>
+        <translation>520 px</translation>
+    </message>
+    <message>
+        <source>540 px</source>
+        <translation>540 px</translation>
+    </message>
+    <message>
+        <source>560 px</source>
+        <translation>560 px</translation>
+    </message>
+    <message>
+        <source>60 Seconds</source>
+        <translation>60 Seconds</translation>
+    </message>
+    <message>
+        <source>60 px</source>
+        <translation>60 px</translation>
+    </message>
+    <message>
+        <source>7 Seconds</source>
+        <translation>7 Seconds</translation>
+    </message>
+    <message>
+        <source>70 px</source>
+        <translation>70 px</translation>
+    </message>
+    <message>
+        <source>80 px</source>
+        <translation>80 px</translation>
+    </message>
+    <message>
+        <source>90 px</source>
+        <translation>90 px</translation>
+    </message>
+    <message>
+        <source>AAC</source>
+        <translation>AAC</translation>
+    </message>
+    <message>
+        <source>ATMOS</source>
+        <translation>ATMOS</translation>
+    </message>
+    <message>
+        <source>Abkhazian</source>
+        <translation>Abkhazian</translation>
+    </message>
+    <message>
+        <source>Account &amp; Security</source>
+        <translation>Account &amp; Security</translation>
+    </message>
+    <message>
+        <source>Account &amp; Sign In</source>
+        <translation>Account &amp; Sign In</translation>
+    </message>
+    <message>
+        <source>Active</source>
+        <translation>Active</translation>
+    </message>
+    <message>
+        <source>Add to Watchlist</source>
+        <translation>Add to Watchlist</translation>
+    </message>
+    <message>
+        <source>Admin Controls</source>
+        <translation>Admin Controls</translation>
+    </message>
+    <message>
+        <source>Advanced Options</source>
+        <translation>Advanced Options</translation>
+    </message>
+    <message>
+        <source>Afar</source>
+        <translation>Afar</translation>
+    </message>
+    <message>
+        <source>Afrikaans</source>
+        <translation>Afrikaans</translation>
+    </message>
+    <message>
+        <source>Ag</source>
+        <translation>Ag</translation>
+    </message>
+    <message>
+        <source>Aired</source>
+        <translation>Aired</translation>
+    </message>
+    <message>
+        <source>Akan</source>
+        <translation>Akan</translation>
+    </message>
+    <message>
+        <source>Albanian</source>
+        <translation>Albanian</translation>
+    </message>
+    <message>
+        <source>Album (A-Z)</source>
+        <translation>Album (A-Z)</translation>
+    </message>
+    <message>
+        <source>All Collections/Playlists</source>
+        <translation>All Collections/Playlists</translation>
+    </message>
+    <message>
+        <source>All Music</source>
+        <translation>All Music</translation>
+    </message>
+    <message>
+        <source>All Seasons</source>
+        <translation>All Seasons</translation>
+    </message>
+    <message>
+        <source>All categories</source>
+        <translation>All categories</translation>
+    </message>
+    <message>
+        <source>Allow optional cast, similar-title and special-feature requests on this Roku. Sections also controls their visibility.</source>
+        <translation>Allow optional cast, similar-title and special-feature requests on this Roku. Sections also controls their visibility.</translation>
+    </message>
+    <message>
+        <source>Already requested</source>
+        <translation>Already requested</translation>
+    </message>
+    <message>
+        <source>Always</source>
+        <translation>Always</translation>
+    </message>
+    <message>
+        <source>Always Expanded</source>
+        <translation>Always Expanded</translation>
+    </message>
+    <message>
+        <source>Always Play</source>
+        <translation>Always Play</translation>
+    </message>
+    <message>
+        <source>Amharic</source>
+        <translation>Amharic</translation>
+    </message>
+    <message>
+        <source>Any Language</source>
+        <translation>Any Language</translation>
+    </message>
+    <message>
+        <source>App Language</source>
+        <translation>App Language</translation>
+    </message>
+    <message>
+        <source>Appearance and behavior of library browsing screens</source>
+        <translation>Appearance and behavior of library browsing screens</translation>
+    </message>
+    <message>
+        <source>Appears On</source>
+        <translation>Appears On</translation>
+    </message>
+    <message>
+        <source>Apply Parental Rating Cap to Recommendations</source>
+        <translation>Apply Parental Rating Cap to Recommendations</translation>
+    </message>
+    <message>
+        <source>Apply a blur effect to thumbnails of unwatched episodes to avoid spoilers.</source>
+        <translation>Apply a blur effect to thumbnails of unwatched episodes to avoid spoilers.</translation>
+    </message>
+    <message>
+        <source>Approve</source>
+        <translation>Approve</translation>
+    </message>
+    <message>
+        <source>Approved</source>
+        <translation>Approved</translation>
+    </message>
+    <message>
+        <source>Arabic</source>
+        <translation>Arabic</translation>
+    </message>
+    <message>
+        <source>Aragonese</source>
+        <translation>Aragonese</translation>
+    </message>
+    <message>
+        <source>Are you sure you want to remove {0} from {1}?</source>
+        <translation>Are you sure you want to remove {0} from {1}?</translation>
+    </message>
+    <message>
+        <source>Armenian</source>
+        <translation>Armenian</translation>
+    </message>
+    <message>
+        <source>Arrows: choose avatar · OK: save profile · Back: cancel</source>
+        <translation>Arrows: choose avatar · OK: save profile · Back: cancel</translation>
+    </message>
+    <message>
+        <source>Art</source>
+        <translation>Art</translation>
+    </message>
+    <message>
+        <source>Artist (A-Z)</source>
+        <translation>Artist (A-Z)</translation>
+    </message>
+    <message>
+        <source>Artwork and Details</source>
+        <translation>Artwork and Details</translation>
+    </message>
+    <message>
+        <source>Assamese</source>
+        <translation>Assamese</translation>
+    </message>
+    <message>
+        <source>Audio Language</source>
+        <translation>Audio Language</translation>
+    </message>
+    <message>
+        <source>Audio Preferences</source>
+        <translation>Audio Preferences</translation>
+    </message>
+    <message>
+        <source>Audio Track</source>
+        <translation>Audio Track</translation>
+    </message>
+    <message>
+        <source>Audio tracks, processing, and related settings</source>
+        <translation>Audio tracks, processing, and related settings</translation>
+    </message>
+    <message>
+        <source>Audio/video playback, subtitles, bitrate, and compatibility controls.</source>
+        <translation>Audio/video playback, subtitles, bitrate, and compatibility controls.</translation>
+    </message>
+    <message>
+        <source>Authentication Account Type:</source>
+        <translation>Authentication Account Type:</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation>Auto</translation>
+    </message>
+    <message>
+        <source>Automated playback and sequencing</source>
+        <translation>Automated playback and sequencing</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Automatic</translation>
+    </message>
+    <message>
+        <source>Automatic (Roku language)</source>
+        <translation>Automatic (Roku language)</translation>
+    </message>
+    <message>
+        <source>Automatic sign in preferences</source>
+        <translation>Automatic sign in preferences</translation>
+    </message>
+    <message>
+        <source>Automatically prefer external subtitle files over embedded subtitle streams.</source>
+        <translation>Automatically prefer external subtitle files over embedded subtitle streams.</translation>
+    </message>
+    <message>
+        <source>Automatically prefer text-based subtitle tracks (such as SRT, VTT, or ASS) over bitmap subtitles (such as PGS or VobSub).</source>
+        <translation>Automatically prefer text-based subtitle tracks (such as SRT, VTT, or ASS) over bitmap subtitles (such as PGS or VobSub).</translation>
+    </message>
+    <message>
+        <source>Automation &amp; Queue</source>
+        <translation>Automation &amp; Queue</translation>
+    </message>
+    <message>
+        <source>Autoplay Next Episode</source>
+        <translation>Autoplay Next Episode</translation>
+    </message>
+    <message>
+        <source>Avaric</source>
+        <translation>Avaric</translation>
+    </message>
+    <message>
+        <source>Avestan</source>
+        <translation>Avestan</translation>
+    </message>
+    <message>
+        <source>Aymara</source>
+        <translation>Aymara</translation>
+    </message>
+    <message>
+        <source>Azerbaijani</source>
+        <translation>Azerbaijani</translation>
+    </message>
+    <message>
+        <source>Back to seasons</source>
+        <translation>Back to seasons</translation>
+    </message>
+    <message>
+        <source>Backdrops</source>
+        <translation>Backdrops</translation>
+    </message>
+    <message>
+        <source>Bambara</source>
+        <translation>Bambara</translation>
+    </message>
+    <message>
+        <source>Bashkir</source>
+        <translation>Bashkir</translation>
+    </message>
+    <message>
+        <source>Basque</source>
+        <translation>Basque</translation>
+    </message>
+    <message>
+        <source>Behavior</source>
+        <translation>Behavior</translation>
+    </message>
+    <message>
+        <source>Belarusian</source>
+        <translation>Belarusian</translation>
+    </message>
+    <message>
+        <source>Bengali</source>
+        <translation>Bengali</translation>
+    </message>
+    <message>
+        <source>Bihari languages</source>
+        <translation>Bihari languages</translation>
+    </message>
+    <message>
+        <source>Bislama</source>
+        <translation>Bislama</translation>
+    </message>
+    <message>
+        <source>Black - Pure black</source>
+        <translation>Black - Pure black</translation>
+    </message>
+    <message>
+        <source>Blu-ray</source>
+        <translation>Blu-ray</translation>
+    </message>
+    <message>
+        <source>Blur Unwatched Episode Thumbnails</source>
+        <translation>Blur Unwatched Episode Thumbnails</translation>
+    </message>
+    <message>
+        <source>Books</source>
+        <translation>Books</translation>
+    </message>
+    <message>
+        <source>Bosnian</source>
+        <translation>Bosnian</translation>
+    </message>
+    <message>
+        <source>Breton</source>
+        <translation>Breton</translation>
+    </message>
+    <message>
+        <source>Brown - Dark brown</source>
+        <translation>Brown - Dark brown</translation>
+    </message>
+    <message>
+        <source>Browse Movies by Genre</source>
+        <translation>Browse Movies by Genre</translation>
+    </message>
+    <message>
+        <source>Browse TV by Genre</source>
+        <translation>Browse TV by Genre</translation>
+    </message>
+    <message>
+        <source>Browse by Network</source>
+        <translation>Browse by Network</translation>
+    </message>
+    <message>
+        <source>Browse by Studio</source>
+        <translation>Browse by Studio</translation>
+    </message>
+    <message>
+        <source>Browse shows by network. Availability varies by region.</source>
+        <translation>Browse shows by network. Availability varies by region.</translation>
+    </message>
+    <message>
+        <source>Budget</source>
+        <translation>Budget</translation>
+    </message>
+    <message>
+        <source>Bulgarian</source>
+        <translation>Bulgarian</translation>
+    </message>
+    <message>
+        <source>Burmese</source>
+        <translation>Burmese</translation>
+    </message>
+    <message>
+        <source>Buttons</source>
+        <translation>Buttons</translation>
+    </message>
+    <message>
+        <source>Canada</source>
+        <translation>Canada</translation>
+    </message>
+    <message>
+        <source>Cancel 4K Request</source>
+        <translation>Cancel 4K Request</translation>
+    </message>
+    <message>
+        <source>Cancel Request</source>
+        <translation>Cancel Request</translation>
+    </message>
+    <message>
+        <source>Canceling...</source>
+        <translation>Canceling...</translation>
+    </message>
+    <message>
+        <source>Cast and Crew</source>
+        <translation>Cast and Crew</translation>
+    </message>
+    <message>
+        <source>Catalan; Valencian</source>
+        <translation>Catalan; Valencian</translation>
+    </message>
+    <message>
+        <source>Central Khmer</source>
+        <translation>Central Khmer</translation>
+    </message>
+    <message>
+        <source>Chamorro</source>
+        <translation>Chamorro</translation>
+    </message>
+    <message>
+        <source>Channel #</source>
+        <translation>Channel #</translation>
+    </message>
+    <message>
+        <source>Charcoal - Dark gray-blue</source>
+        <translation>Charcoal - Dark gray-blue</translation>
+    </message>
+    <message>
+        <source>Chechen</source>
+        <translation>Chechen</translation>
+    </message>
+    <message>
+        <source>Chichewa; Chewa; Nyanja</source>
+        <translation>Chichewa; Chewa; Nyanja</translation>
+    </message>
+    <message>
+        <source>Chinese</source>
+        <translation>Chinese</translation>
+    </message>
+    <message>
+        <source>Choose an Emby server</source>
+        <translation>Choose an Emby server</translation>
+    </message>
+    <message>
+        <source>Choose an avatar</source>
+        <translation>Choose an avatar</translation>
+    </message>
+    <message>
+        <source>Choose the detail layout: modern with tabs, Spotlight with artwork-first summary cards, Nouveau with every section as its own rail, Minimalist with artwork, one play button and the episodes, or classic.</source>
+        <translation>Choose the detail layout: modern with tabs, Spotlight with artwork-first summary cards, Nouveau with every section as its own rail, Minimalist with artwork, one play button and the episodes, or classic.</translation>
+    </message>
+    <message>
+        <source>Choose whether Media Bar items come from libraries or collections/playlists.</source>
+        <translation>Choose whether Media Bar items come from libraries or collections/playlists.</translation>
+    </message>
+    <message>
+        <source>Chuvash</source>
+        <translation>Chuvash</translation>
+    </message>
+    <message>
+        <source>Cinema</source>
+        <translation>Cinema</translation>
+    </message>
+    <message>
+        <source>Clear Rating</source>
+        <translation>Clear Rating</translation>
+    </message>
+    <message>
+        <source>Clock</source>
+        <translation>Clock</translation>
+    </message>
+    <message>
+        <source>Collections &amp; Playlists</source>
+        <translation>Collections &amp; Playlists</translation>
+    </message>
+    <message>
+        <source>Combine both rows into a single home section</source>
+        <translation>Combine both rows into a single home section</translation>
+    </message>
+    <message>
+        <source>Community</source>
+        <translation>Community</translation>
+    </message>
+    <message>
+        <source>Community and critic review ratings from Rotten Tomatoes.</source>
+        <translation>Community and critic review ratings from Rotten Tomatoes.</translation>
+    </message>
+    <message>
+        <source>Compact</source>
+        <translation>Compact</translation>
+    </message>
+    <message>
+        <source>Configure IMDb Top 250, Popular, and other charts.</source>
+        <translation>Configure IMDb Top 250, Popular, and other charts.</translation>
+    </message>
+    <message>
+        <source>Configure IMDb, TMDB, and Seerr lists.</source>
+        <translation>Configure IMDb, TMDB, and Seerr lists.</translation>
+    </message>
+    <message>
+        <source>Configure Seerr Discovery Rows.</source>
+        <translation>Configure Seerr Discovery Rows.</translation>
+    </message>
+    <message>
+        <source>Connect</source>
+        <translation>Connect</translation>
+    </message>
+    <message>
+        <source>Connect to the compatible server plugin. Requires the compatible server plugin to be installed on your Jellyfin server.</source>
+        <translation>Connect to the compatible server plugin. Requires the compatible server plugin to be installed on your Jellyfin server.</translation>
+    </message>
+    <message>
+        <source>Connected via server integration</source>
+        <translation>Connected via server integration</translation>
+    </message>
+    <message>
+        <source>Connecting to </source>
+        <translation>Connecting to </translation>
+    </message>
+    <message>
+        <source>Connecting to -----</source>
+        <translation>Connecting to -----</translation>
+    </message>
+    <message>
+        <source>Content Type</source>
+        <translation>Content Type</translation>
+    </message>
+    <message>
+        <source>Continue Watching and Next Up</source>
+        <translation>Continue Watching and Next Up</translation>
+    </message>
+    <message>
+        <source>Continue Watching behavior, multi-server rows, and thumbnail preference.</source>
+        <translation>Continue Watching behavior, multi-server rows, and thumbnail preference.</translation>
+    </message>
+    <message>
+        <source>Core video engine and streaming quality settings</source>
+        <translation>Core video engine and streaming quality settings</translation>
+    </message>
+    <message>
+        <source>Cornish</source>
+        <translation>Cornish</translation>
+    </message>
+    <message>
+        <source>Corsican</source>
+        <translation>Corsican</translation>
+    </message>
+    <message>
+        <source>Could not apply theme.</source>
+        <translation>Could not apply theme.</translation>
+    </message>
+    <message>
+        <source>Could not cancel the request. You may not have permission.</source>
+        <translation>Could not cancel the request. You may not have permission.</translation>
+    </message>
+    <message>
+        <source>Could not reach Emby Connect. Check your internet connection and try again.</source>
+        <translation>Could not reach Emby Connect. Check your internet connection and try again.</translation>
+    </message>
+    <message>
+        <source>Could not refresh metadata</source>
+        <translation>Could not refresh metadata</translation>
+    </message>
+    <message>
+        <source>Could not report the issue.</source>
+        <translation>Could not report the issue.</translation>
+    </message>
+    <message>
+        <source>Could not sign in to this Emby server. Check that it is online and linked to your Emby Connect account.</source>
+        <translation>Could not sign in to this Emby server. Check that it is online and linked to your Emby Connect account.</translation>
+    </message>
+    <message>
+        <source>Could not submit the ^0 request (HTTP ^1).</source>
+        <translation>Could not submit the ^0 request (HTTP ^1).</translation>
+    </message>
+    <message>
+        <source>Could not update the request.</source>
+        <translation>Could not update the request.</translation>
+    </message>
+    <message>
+        <source>Could not update the watchlist.</source>
+        <translation>Could not update the watchlist.</translation>
+    </message>
+    <message>
+        <source>Couldnt send the report.</source>
+        <translation>Couldnt send the report.</translation>
+    </message>
+    <message>
+        <source>Country</source>
+        <translation>Country</translation>
+    </message>
+    <message>
+        <source>Create</source>
+        <translation>Create</translation>
+    </message>
+    <message>
+        <source>Cree</source>
+        <translation>Cree</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>Croatian</translation>
+    </message>
+    <message>
+        <source>Current Time</source>
+        <translation>Current Time</translation>
+    </message>
+    <message>
+        <source>Customize the loading animations used throughout SpeshTV</source>
+        <translation>Customize the loading animations used throughout SpeshTV</translation>
+    </message>
+    <message>
+        <source>Czech</source>
+        <translation>Czech</translation>
+    </message>
+    <message>
+        <source>DD (AC3)</source>
+        <translation>DD (AC3)</translation>
+    </message>
+    <message>
+        <source>DD+ (EAC3)</source>
+        <translation>DD+ (EAC3)</translation>
+    </message>
+    <message>
+        <source>DIRECTOR</source>
+        <translation>DIRECTOR</translation>
+    </message>
+    <message>
+        <source>DIRECTORS</source>
+        <translation>DIRECTORS</translation>
+    </message>
+    <message>
+        <source>DTS</source>
+        <translation>DTS</translation>
+    </message>
+    <message>
+        <source>DTS:X</source>
+        <translation>DTS:X</translation>
+    </message>
+    <message>
+        <source>DV</source>
+        <translation>DV</translation>
+    </message>
+    <message>
+        <source>DVD</source>
+        <translation>DVD</translation>
+    </message>
+    <message>
+        <source>Danish</source>
+        <translation>Danish</translation>
+    </message>
+    <message>
+        <source>Dark Blue - Cool dark blue</source>
+        <translation>Dark Blue - Cool dark blue</translation>
+    </message>
+    <message>
+        <source>Dark Green - Forest green</source>
+        <translation>Dark Green - Forest green</translation>
+    </message>
+    <message>
+        <source>Dark Red - Burgundy/wine</source>
+        <translation>Dark Red - Burgundy/wine</translation>
+    </message>
+    <message>
+        <source>Date Added (Newest)</source>
+        <translation>Date Added (Newest)</translation>
+    </message>
+    <message>
+        <source>Delete Issue</source>
+        <translation>Delete Issue</translation>
+    </message>
+    <message>
+        <source>Describe the issue...</source>
+        <translation>Describe the issue...</translation>
+    </message>
+    <message>
+        <source>Detail Screen Style</source>
+        <translation>Detail Screen Style</translation>
+    </message>
+    <message>
+        <source>Details Screen</source>
+        <translation>Details Screen</translation>
+    </message>
+    <message>
+        <source>Diagnostic Logging</source>
+        <translation>Diagnostic Logging</translation>
+    </message>
+    <message>
+        <source>Diagnostic uploads require a server integration plugin with client log support.</source>
+        <translation>Diagnostic uploads require a server integration plugin with client log support.</translation>
+    </message>
+    <message>
+        <source>Digital</source>
+        <translation>Digital</translation>
+    </message>
+    <message>
+        <source>Disc Art</source>
+        <translation>Disc Art</translation>
+    </message>
+    <message>
+        <source>Discover</source>
+        <translation>Discover</translation>
+    </message>
+    <message>
+        <source>Discover a random item from your library.</source>
+        <translation>Discover a random item from your library.</translation>
+    </message>
+    <message>
+        <source>Discovered Servers</source>
+        <translation>Discovered Servers</translation>
+    </message>
+    <message>
+        <source>Divehi; Dhivehi; Maldivian</source>
+        <translation>Divehi; Dhivehi; Maldivian</translation>
+    </message>
+    <message>
+        <source>Dutch; Flemish</source>
+        <translation>Dutch; Flemish</translation>
+    </message>
+    <message>
+        <source>Dzongkha</source>
+        <translation>Dzongkha</translation>
+    </message>
+    <message>
+        <source>Elapsed Time</source>
+        <translation>Elapsed Time</translation>
+    </message>
+    <message>
+        <source>Emby Account</source>
+        <translation>Emby Account</translation>
+    </message>
+    <message>
+        <source>Emby Connect</source>
+        <translation>Emby Connect</translation>
+    </message>
+    <message>
+        <source>Emby Connect returned an invalid response. Please try again.</source>
+        <translation>Emby Connect returned an invalid response. Please try again.</translation>
+    </message>
+    <message>
+        <source>Emby Connect username or password is incorrect.</source>
+        <translation>Emby Connect username or password is incorrect.</translation>
+    </message>
+    <message>
+        <source>Emby server rejected the login. Use the local server account, or choose Emby Connect for your Emby account.</source>
+        <translation>Emby server rejected the login. Use the local server account, or choose Emby Connect for your Emby account.</translation>
+    </message>
+    <message>
+        <source>Emby username or email</source>
+        <translation>Emby username or email</translation>
+    </message>
+    <message>
+        <source>Enable Plugin</source>
+        <translation>Enable Plugin</translation>
+    </message>
+    <message>
+        <source>Enable Radarr Calendar</source>
+        <translation>Enable Radarr Calendar</translation>
+    </message>
+    <message>
+        <source>Enable Seerr</source>
+        <translation>Enable Seerr</translation>
+    </message>
+    <message>
+        <source>Enable Sonarr Calendar</source>
+        <translation>Enable Sonarr Calendar</translation>
+    </message>
+    <message>
+        <source>Enable additional ratings from configured sources.</source>
+        <translation>Enable additional ratings from configured sources.</translation>
+    </message>
+    <message>
+        <source>Enable or disable library-based home row categories</source>
+        <translation>Enable or disable library-based home row categories</translation>
+    </message>
+    <message>
+        <source>Ends At Time</source>
+        <translation>Ends At Time</translation>
+    </message>
+    <message>
+        <source>English</source>
+        <translation>English</translation>
+    </message>
+    <message>
+        <source>Enter Server URL</source>
+        <translation>Enter Server URL</translation>
+    </message>
+    <message>
+        <source>Enter a name between 1 and 24 characters.</source>
+        <translation>Enter a name between 1 and 24 characters.</translation>
+    </message>
+    <message>
+        <source>Enter the server name or ip address</source>
+        <translation>Enter the server name or ip address</translation>
+    </message>
+    <message>
+        <source>Enter this code on your server's web dashboard:</source>
+        <translation>Enter this code on your server's web dashboard:</translation>
+    </message>
+    <message>
+        <source>Enter your Emby server username</source>
+        <translation>Enter your Emby server username</translation>
+    </message>
+    <message>
+        <source>Enter your Emby username or email.</source>
+        <translation>Enter your Emby username or email.</translation>
+    </message>
+    <message>
+        <source>Enter your Jellyfin username</source>
+        <translation>Enter your Jellyfin username</translation>
+    </message>
+    <message>
+        <source>Episode Ratings</source>
+        <translation>Episode Ratings</translation>
+    </message>
+    <message>
+        <source>Episodes Only</source>
+        <translation>Episodes Only</translation>
+    </message>
+    <message>
+        <source>Episodes · Back to seasons</source>
+        <translation>Episodes · Back to seasons</translation>
+    </message>
+    <message>
+        <source>Error loading Season</source>
+        <translation>Error loading Season</translation>
+    </message>
+    <message>
+        <source>Error loading items. Please check your connection and try again.</source>
+        <translation>Error loading items. Please check your connection and try again.</translation>
+    </message>
+    <message>
+        <source>Error: </source>
+        <translation>Error: </translation>
+    </message>
+    <message>
+        <source>Esperanto</source>
+        <translation>Esperanto</translation>
+    </message>
+    <message>
+        <source>Estonian</source>
+        <translation>Estonian</translation>
+    </message>
+    <message>
+        <source>Ewe</source>
+        <translation>Ewe</translation>
+    </message>
+    <message>
+        <source>Excluded Genres</source>
+        <translation>Excluded Genres</translation>
+    </message>
+    <message>
+        <source>Existing Playlist</source>
+        <translation>Existing Playlist</translation>
+    </message>
+    <message>
+        <source>Failed</source>
+        <translation>Failed</translation>
+    </message>
+    <message>
+        <source>Failed to load requests</source>
+        <translation>Failed to load requests</translation>
+    </message>
+    <message>
+        <source>Fallback Audio Language</source>
+        <translation>Fallback Audio Language</translation>
+    </message>
+    <message>
+        <source>Fallback Subtitle Language</source>
+        <translation>Fallback Subtitle Language</translation>
+    </message>
+    <message>
+        <source>Faroese</source>
+        <translation>Faroese</translation>
+    </message>
+    <message>
+        <source>Favorite Albums</source>
+        <translation>Favorite Albums</translation>
+    </message>
+    <message>
+        <source>Favorite Artists</source>
+        <translation>Favorite Artists</translation>
+    </message>
+    <message>
+        <source>Favorite Songs</source>
+        <translation>Favorite Songs</translation>
+    </message>
+    <message>
+        <source>Features</source>
+        <translation>Features</translation>
+    </message>
+    <message>
+        <source>Fijian</source>
+        <translation>Fijian</translation>
+    </message>
+    <message>
+        <source>Filter home screen recommendations according to user parental rating limits</source>
+        <translation>Filter home screen recommendations according to user parental rating limits</translation>
+    </message>
+    <message>
+        <source>Filters</source>
+        <translation>Filters</translation>
+    </message>
+    <message>
+        <source>Finnish</source>
+        <translation>Finnish</translation>
+    </message>
+    <message>
+        <source>First Air Date</source>
+        <translation>First Air Date</translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation>Folder</translation>
+    </message>
+    <message>
+        <source>Folder view</source>
+        <translation>Folder view</translation>
+    </message>
+    <message>
+        <source>Force Transcode (Allow Remux) - disabled because of selected force transcoding setting</source>
+        <translation>Force Transcode (Allow Remux) - disabled because of selected force transcoding setting</translation>
+    </message>
+    <message>
+        <source>Force Transcode (Remux Disabled) - disabled because of selected force transcoding setting</source>
+        <translation>Force Transcode (Remux Disabled) - disabled because of selected force transcoding setting</translation>
+    </message>
+    <message>
+        <source>French</source>
+        <translation>French</translation>
+    </message>
+    <message>
+        <source>French (Canada)</source>
+        <translation>French (Canada)</translation>
+    </message>
+    <message>
+        <source>Fulah</source>
+        <translation>Fulah</translation>
+    </message>
+    <message>
+        <source>Fullscreen</source>
+        <translation>Fullscreen</translation>
+    </message>
+    <message>
+        <source>Future seasons can be requested</source>
+        <translation>Future seasons can be requested</translation>
+    </message>
+    <message>
+        <source>GENRES SHUFFLE</source>
+        <translation>GENRES SHUFFLE</translation>
+    </message>
+    <message>
+        <source>Gaelic; Scottish Gaelic</source>
+        <translation>Gaelic; Scottish Gaelic</translation>
+    </message>
+    <message>
+        <source>Galician</source>
+        <translation>Galician</translation>
+    </message>
+    <message>
+        <source>Ganda</source>
+        <translation>Ganda</translation>
+    </message>
+    <message>
+        <source>General Style</source>
+        <translation>General Style</translation>
+    </message>
+    <message>
+        <source>Genre: ^0</source>
+        <translation>Genre: ^0</translation>
+    </message>
+    <message>
+        <source>Georgian</source>
+        <translation>Georgian</translation>
+    </message>
+    <message>
+        <source>German</source>
+        <translation>German</translation>
+    </message>
+    <message>
+        <source>Go To Season</source>
+        <translation>Go To Season</translation>
+    </message>
+    <message>
+        <source>Gray - Standard gray</source>
+        <translation>Gray - Standard gray</translation>
+    </message>
+    <message>
+        <source>Greek</source>
+        <translation>Greek</translation>
+    </message>
+    <message>
+        <source>Grid &amp; Display</source>
+        <translation>Grid &amp; Display</translation>
+    </message>
+    <message>
+        <source>Group Items into Collections</source>
+        <translation>Group Items into Collections</translation>
+    </message>
+    <message>
+        <source>Guarani</source>
+        <translation>Guarani</translation>
+    </message>
+    <message>
+        <source>Guide unavailable</source>
+        <translation>Guide unavailable</translation>
+    </message>
+    <message>
+        <source>Gujarati</source>
+        <translation>Gujarati</translation>
+    </message>
+    <message>
+        <source>HD</source>
+        <translation>HD</translation>
+    </message>
+    <message>
+        <source>HDR10</source>
+        <translation>HDR10</translation>
+    </message>
+    <message>
+        <source>HDR10+</source>
+        <translation>HDR10+</translation>
+    </message>
+    <message>
+        <source>Haitian; Haitian Creole</source>
+        <translation>Haitian; Haitian Creole</translation>
+    </message>
+    <message>
+        <source>Hausa</source>
+        <translation>Hausa</translation>
+    </message>
+    <message>
+        <source>Heavy (15)</source>
+        <translation>Heavy (15)</translation>
+    </message>
+    <message>
+        <source>Hebrew</source>
+        <translation>Hebrew</translation>
+    </message>
+    <message>
+        <source>Herero</source>
+        <translation>Herero</translation>
+    </message>
+    <message>
+        <source>Hide Unwatched</source>
+        <translation>Hide Unwatched</translation>
+    </message>
+    <message>
+        <source>Highlighted Color:</source>
+        <translation>Highlighted Color:</translation>
+    </message>
+    <message>
+        <source>Hindi</source>
+        <translation>Hindi</translation>
+    </message>
+    <message>
+        <source>Hiri Motu</source>
+        <translation>Hiri Motu</translation>
+    </message>
+    <message>
+        <source>Holidays</source>
+        <translation>Holidays</translation>
+    </message>
+    <message>
+        <source>Home Row Display</source>
+        <translation>Home Row Display</translation>
+    </message>
+    <message>
+        <source>Home Row Sections</source>
+        <translation>Home Row Sections</translation>
+    </message>
+    <message>
+        <source>Home Row Toggles</source>
+        <translation>Home Row Toggles</translation>
+    </message>
+    <message>
+        <source>Home Screen Rows</source>
+        <translation>Home Screen Rows</translation>
+    </message>
+    <message>
+        <source>How home rows are laid out</source>
+        <translation>How home rows are laid out</translation>
+    </message>
+    <message>
+        <source>How many milliseconds the Up Next card stays up before it acts on its own. Set to 0 to leave it up.</source>
+        <translation>How many milliseconds the Up Next card stays up before it acts on its own. Set to 0 to leave it up.</translation>
+    </message>
+    <message>
+        <source>How recently watched titles are shown</source>
+        <translation>How recently watched titles are shown</translation>
+    </message>
+    <message>
+        <source>How the clock is shown in the app</source>
+        <translation>How the clock is shown in the app</translation>
+    </message>
+    <message>
+        <source>How the media bar advances and displays</source>
+        <translation>How the media bar advances and displays</translation>
+    </message>
+    <message>
+        <source>How the media bar behaves</source>
+        <translation>How the media bar behaves</translation>
+    </message>
+    <message>
+        <source>How the navigation bar looks and behaves</source>
+        <translation>How the navigation bar looks and behaves</translation>
+    </message>
+    <message>
+        <source>How the skip and Up Next prompts count themselves down.</source>
+        <translation>How the skip and Up Next prompts count themselves down.</translation>
+    </message>
+    <message>
+        <source>Hungarian</source>
+        <translation>Hungarian</translation>
+    </message>
+    <message>
+        <source>Hybrid</source>
+        <translation>Hybrid</translation>
+    </message>
+    <message>
+        <source>IMDb Lowest Rated Movies</source>
+        <translation>IMDb Lowest Rated Movies</translation>
+    </message>
+    <message>
+        <source>IMDb Most Popular Movies</source>
+        <translation>IMDb Most Popular Movies</translation>
+    </message>
+    <message>
+        <source>IMDb Most Popular TV Shows</source>
+        <translation>IMDb Most Popular TV Shows</translation>
+    </message>
+    <message>
+        <source>IMDb Top 250 Movies</source>
+        <translation>IMDb Top 250 Movies</translation>
+    </message>
+    <message>
+        <source>IMDb Top 250 TV Shows</source>
+        <translation>IMDb Top 250 TV Shows</translation>
+    </message>
+    <message>
+        <source>IMDb Top English Movies</source>
+        <translation>IMDb Top English Movies</translation>
+    </message>
+    <message>
+        <source>IMDb Top Rated English Movies</source>
+        <translation>IMDb Top Rated English Movies</translation>
+    </message>
+    <message>
+        <source>ISO</source>
+        <translation>ISO</translation>
+    </message>
+    <message>
+        <source>Icelandic</source>
+        <translation>Icelandic</translation>
+    </message>
+    <message>
+        <source>Ido</source>
+        <translation>Ido</translation>
+    </message>
+    <message>
+        <source>If no Outro media segment exists, set how many seconds before the end of an episode the Skip Outro button should appear. Set to 0 to disable.</source>
+        <translation>If no Outro media segment exists, set how many seconds before the end of an episode the Skip Outro button should appear. Set to 0 to disable.</translation>
+    </message>
+    <message>
+        <source>If thumbnails are selected in Home Row Image, show series instead of episode thumbnails.</source>
+        <translation>If thumbnails are selected in Home Row Image, show series instead of episode thumbnails.</translation>
+    </message>
+    <message>
+        <source>Igbo</source>
+        <translation>Igbo</translation>
+    </message>
+    <message>
+        <source>Ignore preferred language setting and play the default language for each media item</source>
+        <translation>Ignore preferred language setting and play the default language for each media item</translation>
+    </message>
+    <message>
+        <source>Image size</source>
+        <translation>Image size</translation>
+    </message>
+    <message>
+        <source>Importing</source>
+        <translation>Importing</translation>
+    </message>
+    <message>
+        <source>Indigo - Deep blue</source>
+        <translation>Indigo - Deep blue</translation>
+    </message>
+    <message>
+        <source>Indonesian</source>
+        <translation>Indonesian</translation>
+    </message>
+    <message>
+        <source>Instant Mix Album</source>
+        <translation>Instant Mix Album</translation>
+    </message>
+    <message>
+        <source>Interlingua (International Auxiliary Language Association)</source>
+        <translation>Interlingua (International Auxiliary Language Association)</translation>
+    </message>
+    <message>
+        <source>Interlingue; Occidental</source>
+        <translation>Interlingue; Occidental</translation>
+    </message>
+    <message>
+        <source>Internal</source>
+        <translation>Internal</translation>
+    </message>
+    <message>
+        <source>Inuktitut</source>
+        <translation>Inuktitut</translation>
+    </message>
+    <message>
+        <source>Inupiaq</source>
+        <translation>Inupiaq</translation>
+    </message>
+    <message>
+        <source>Irish</source>
+        <translation>Irish</translation>
+    </message>
+    <message>
+        <source>Issue reported.</source>
+        <translation>Issue reported.</translation>
+    </message>
+    <message>
+        <source>Issues</source>
+        <translation>Issues</translation>
+    </message>
+    <message>
+        <source>Italian</source>
+        <translation>Italian</translation>
+    </message>
+    <message>
+        <source>Japanese</source>
+        <translation>Japanese</translation>
+    </message>
+    <message>
+        <source>Javanese</source>
+        <translation>Javanese</translation>
+    </message>
+    <message>
+        <source>Jellyfin Account</source>
+        <translation>Jellyfin Account</translation>
+    </message>
+    <message>
+        <source>Jellyfin Recommends</source>
+        <translation>Jellyfin Recommends</translation>
+    </message>
+    <message>
+        <source>Kalaallisut; Greenlandic</source>
+        <translation>Kalaallisut; Greenlandic</translation>
+    </message>
+    <message>
+        <source>Kannada</source>
+        <translation>Kannada</translation>
+    </message>
+    <message>
+        <source>Kanuri</source>
+        <translation>Kanuri</translation>
+    </message>
+    <message>
+        <source>Kashmiri</source>
+        <translation>Kashmiri</translation>
+    </message>
+    <message>
+        <source>Kazakh</source>
+        <translation>Kazakh</translation>
+    </message>
+    <message>
+        <source>Keep Request</source>
+        <translation>Keep Request</translation>
+    </message>
+    <message>
+        <source>Keep a copy of the recent log so it can be sent to your own server after a crash. Nothing is sent anywhere else.</source>
+        <translation>Keep a copy of the recent log so it can be sent to your own server after a crash. Nothing is sent anywhere else.</translation>
+    </message>
+    <message>
+        <source>Keep the navigation bar open instead of hiding it when idle</source>
+        <translation>Keep the navigation bar open instead of hiding it when idle</translation>
+    </message>
+    <message>
+        <source>Keep you signed in on this device after you enter your password</source>
+        <translation>Keep you signed in on this device after you enter your password</translation>
+    </message>
+    <message>
+        <source>Kikuyu; Gikuyu</source>
+        <translation>Kikuyu; Gikuyu</translation>
+    </message>
+    <message>
+        <source>Kinyarwanda</source>
+        <translation>Kinyarwanda</translation>
+    </message>
+    <message>
+        <source>Kirghiz; Kyrgyz</source>
+        <translation>Kirghiz; Kyrgyz</translation>
+    </message>
+    <message>
+        <source>Known For (Top Picks)</source>
+        <translation>Known For (Top Picks)</translation>
+    </message>
+    <message>
+        <source>Komi</source>
+        <translation>Komi</translation>
+    </message>
+    <message>
+        <source>Kongo</source>
+        <translation>Kongo</translation>
+    </message>
+    <message>
+        <source>Korean</source>
+        <translation>Korean</translation>
+    </message>
+    <message>
+        <source>Kuanyama; Kwanyama</source>
+        <translation>Kuanyama; Kwanyama</translation>
+    </message>
+    <message>
+        <source>Kurdish</source>
+        <translation>Kurdish</translation>
+    </message>
+    <message>
+        <source>LIBRARY SHUFFLE</source>
+        <translation>LIBRARY SHUFFLE</translation>
+    </message>
+    <message>
+        <source>Lao</source>
+        <translation>Lao</translation>
+    </message>
+    <message>
+        <source>Last</source>
+        <translation>Last</translation>
+    </message>
+    <message>
+        <source>Latin</source>
+        <translation>Latin</translation>
+    </message>
+    <message>
+        <source>Latvian</source>
+        <translation>Latvian</translation>
+    </message>
+    <message>
+        <source>Left (Sidebar)</source>
+        <translation>Left (Sidebar)</translation>
+    </message>
+    <message>
+        <source>Left/Right: choose profile · OK: edit name and avatar · Back: finish</source>
+        <translation>Left/Right: choose profile · OK: edit name and avatar · Back: finish</translation>
+    </message>
+    <message>
+        <source>Library row settings displayed on the home screen</source>
+        <translation>Library row settings displayed on the home screen</translation>
+    </message>
+    <message>
+        <source>Library: ^0</source>
+        <translation>Library: ^0</translation>
+    </message>
+    <message>
+        <source>Light (5)</source>
+        <translation>Light (5)</translation>
+    </message>
+    <message>
+        <source>Limburgan; Limburger; Limburgish</source>
+        <translation>Limburgan; Limburger; Limburgish</translation>
+    </message>
+    <message>
+        <source>Lingala</source>
+        <translation>Lingala</translation>
+    </message>
+    <message>
+        <source>Lithuanian</source>
+        <translation>Lithuanian</translation>
+    </message>
+    <message>
+        <source>Live TV Playback Failed</source>
+        <translation>Live TV Playback Failed</translation>
+    </message>
+    <message>
+        <source>Loading Search Data</source>
+        <translation>Loading Search Data</translation>
+    </message>
+    <message>
+        <source>Loading genres...</source>
+        <translation>Loading genres...</translation>
+    </message>
+    <message>
+        <source>Loading profiles…</source>
+        <translation>Loading profiles…</translation>
+    </message>
+    <message>
+        <source>Loading requests...</source>
+        <translation>Loading requests...</translation>
+    </message>
+    <message>
+        <source>Loading your library...</source>
+        <translation>Loading your library...</translation>
+    </message>
+    <message>
+        <source>Local Account</source>
+        <translation>Local Account</translation>
+    </message>
+    <message>
+        <source>Login endpoint not found. Check the server URL and proxy path.</source>
+        <translation>Login endpoint not found. Check the server URL and proxy path.</translation>
+    </message>
+    <message>
+        <source>Login failed. Server response:</source>
+        <translation>Login failed. Server response:</translation>
+    </message>
+    <message>
+        <source>Logs</source>
+        <translation>Logs</translation>
+    </message>
+    <message>
+        <source>Logs cleared</source>
+        <translation>Logs cleared</translation>
+    </message>
+    <message>
+        <source>Luba-Katanga</source>
+        <translation>Luba-Katanga</translation>
+    </message>
+    <message>
+        <source>Luxembourgish; Letzeburgesch</source>
+        <translation>Luxembourgish; Letzeburgesch</translation>
+    </message>
+    <message>
+        <source>MDBList Ratings</source>
+        <translation>MDBList Ratings</translation>
+    </message>
+    <message>
+        <source>MDBList, TMDB, and ratings settings</source>
+        <translation>MDBList, TMDB, and ratings settings</translation>
+    </message>
+    <message>
+        <source>Macedonian</source>
+        <translation>Macedonian</translation>
+    </message>
+    <message>
+        <source>Malagasy</source>
+        <translation>Malagasy</translation>
+    </message>
+    <message>
+        <source>Malay</source>
+        <translation>Malay</translation>
+    </message>
+    <message>
+        <source>Malayalam</source>
+        <translation>Malayalam</translation>
+    </message>
+    <message>
+        <source>Maltese</source>
+        <translation>Maltese</translation>
+    </message>
+    <message>
+        <source>Manage Requests</source>
+        <translation>Manage Requests</translation>
+    </message>
+    <message>
+        <source>Manage profiles</source>
+        <translation>Manage profiles</translation>
+    </message>
+    <message>
+        <source>Manx</source>
+        <translation>Manx</translation>
+    </message>
+    <message>
+        <source>Maori</source>
+        <translation>Maori</translation>
+    </message>
+    <message>
+        <source>Marathi</source>
+        <translation>Marathi</translation>
+    </message>
+    <message>
+        <source>Marshallese</source>
+        <translation>Marshallese</translation>
+    </message>
+    <message>
+        <source>Media Bar Source</source>
+        <translation>Media Bar Source</translation>
+    </message>
+    <message>
+        <source>Media Details and Spoilers</source>
+        <translation>Media Details and Spoilers</translation>
+    </message>
+    <message>
+        <source>Media Sources</source>
+        <translation>Media Sources</translation>
+    </message>
+    <message>
+        <source>Media Type not supported</source>
+        <translation>Media Type not supported</translation>
+    </message>
+    <message>
+        <source>Medium (10)</source>
+        <translation>Medium (10)</translation>
+    </message>
+    <message>
+        <source>Merge Continue Watching and Next Up</source>
+        <translation>Merge Continue Watching and Next Up</translation>
+    </message>
+    <message>
+        <source>Merge Radarr and Sonarr calendars into a single row on the Home Screen</source>
+        <translation>Merge Radarr and Sonarr calendars into a single row on the Home Screen</translation>
+    </message>
+    <message>
+        <source>Merge Radarr/Sonarr Calendars</source>
+        <translation>Merge Radarr/Sonarr Calendars</translation>
+    </message>
+    <message>
+        <source>Merge Recent Rows by Type</source>
+        <translation>Merge Recent Rows by Type</translation>
+    </message>
+    <message>
+        <source>Metadata &amp; Ratings</source>
+        <translation>Metadata &amp; Ratings</translation>
+    </message>
+    <message>
+        <source>Metadata Row</source>
+        <translation>Metadata Row</translation>
+    </message>
+    <message>
+        <source>Missing deep link argument</source>
+        <translation>Missing deep link argument</translation>
+    </message>
+    <message>
+        <source>Modern cards on My Media row</source>
+        <translation>Modern cards on My Media row</translation>
+    </message>
+    <message>
+        <source>Mongolian</source>
+        <translation>Mongolian</translation>
+    </message>
+    <message>
+        <source>Moonbase</source>
+        <translation>Moonbase</translation>
+    </message>
+    <message>
+        <source>Movies and TV Shows</source>
+        <translation>Movies and TV Shows</translation>
+    </message>
+    <message>
+        <source>Multi-Server Libraries</source>
+        <translation>Multi-Server Libraries</translation>
+    </message>
+    <message>
+        <source>Music Library</source>
+        <translation>Music Library</translation>
+    </message>
+    <message>
+        <source>My Requests</source>
+        <translation>My Requests</translation>
+    </message>
+    <message>
+        <source>Name (A-Z)</source>
+        <translation>Name (A-Z)</translation>
+    </message>
+    <message>
+        <source>Native uses your TV's own keyboard. Classic is the original SpeshTV keyboard. Glass is a frosted panel with larger keys. Docked fills the bottom of the screen and shows what you type above the keys.</source>
+        <translation>Native uses your TV's own keyboard. Classic is the original SpeshTV keyboard. Glass is a frosted panel with larger keys. Docked fills the bottom of the screen and shows what you type above the keys.</translation>
+    </message>
+    <message>
+        <source>Nauru</source>
+        <translation>Nauru</translation>
+    </message>
+    <message>
+        <source>Navajo; Navaho</source>
+        <translation>Navajo; Navaho</translation>
+    </message>
+    <message>
+        <source>Navbar Color</source>
+        <translation>Navbar Color</translation>
+    </message>
+    <message>
+        <source>Navbar Opacity</source>
+        <translation>Navbar Opacity</translation>
+    </message>
+    <message>
+        <source>Navigation</source>
+        <translation>Navigation</translation>
+    </message>
+    <message>
+        <source>Navigation, home screen, media bar, and visual customization.</source>
+        <translation>Navigation, home screen, media bar, and visual customization.</translation>
+    </message>
+    <message>
+        <source>Navy - Very dark blue</source>
+        <translation>Navy - Very dark blue</translation>
+    </message>
+    <message>
+        <source>Ndebele, North; North Ndebele</source>
+        <translation>Ndebele, North; North Ndebele</translation>
+    </message>
+    <message>
+        <source>Ndebele, South; South Ndebele</source>
+        <translation>Ndebele, South; South Ndebele</translation>
+    </message>
+    <message>
+        <source>Ndonga</source>
+        <translation>Ndonga</translation>
+    </message>
+    <message>
+        <source>Neon Pulse Magenta</source>
+        <translation>Neon Pulse Magenta</translation>
+    </message>
+    <message>
+        <source>Nepali</source>
+        <translation>Nepali</translation>
+    </message>
+    <message>
+        <source>Never</source>
+        <translation>Never</translation>
+    </message>
+    <message>
+        <source>Next Episode</source>
+        <translation>Next Episode</translation>
+    </message>
+    <message>
+        <source>No Blur</source>
+        <translation>No Blur</translation>
+    </message>
+    <message>
+        <source>No Requests</source>
+        <translation>No Requests</translation>
+    </message>
+    <message>
+        <source>No biography available.</source>
+        <translation>No biography available.</translation>
+    </message>
+    <message>
+        <source>No episodes loaded. Select the season to retry.</source>
+        <translation>No episodes loaded. Select the season to retry.</translation>
+    </message>
+    <message>
+        <source>No genres found</source>
+        <translation>No genres found</translation>
+    </message>
+    <message>
+        <source>No issues found</source>
+        <translation>No issues found</translation>
+    </message>
+    <message>
+        <source>No matches found</source>
+        <translation>No matches found</translation>
+    </message>
+    <message>
+        <source>No requests found</source>
+        <translation>No requests found</translation>
+    </message>
+    <message>
+        <source>No results found</source>
+        <translation>No results found</translation>
+    </message>
+    <message>
+        <source>No servers with a usable address are linked to this Emby Connect account.</source>
+        <translation>No servers with a usable address are linked to this Emby Connect account.</translation>
+    </message>
+    <message>
+        <source>No service servers configured</source>
+        <translation>No service servers configured</translation>
+    </message>
+    <message>
+        <source>No songs found</source>
+        <translation>No songs found</translation>
+    </message>
+    <message>
+        <source>No themes available.</source>
+        <translation>No themes available.</translation>
+    </message>
+    <message>
+        <source>Northern Sami</source>
+        <translation>Northern Sami</translation>
+    </message>
+    <message>
+        <source>Norwegian</source>
+        <translation>Norwegian</translation>
+    </message>
+    <message>
+        <source>Norwegian (Bokmal)</source>
+        <translation>Norwegian (Bokmal)</translation>
+    </message>
+    <message>
+        <source>Norwegian (Nynorsk)</source>
+        <translation>Norwegian (Nynorsk)</translation>
+    </message>
+    <message>
+        <source>Not configured</source>
+        <translation>Not configured</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>Not signed in</translation>
+    </message>
+    <message>
+        <source>Nothing offered for this one</source>
+        <translation>Nothing offered for this one</translation>
+    </message>
+    <message>
+        <source>Nothing recorded yet.</source>
+        <translation>Nothing recorded yet.</translation>
+    </message>
+    <message>
+        <source>OK: choose · Down: manage profiles · Back: return</source>
+        <translation>OK: choose · Down: manage profiles · Back: return</translation>
+    </message>
+    <message>
+        <source>Occitan (post 1500); Provençal</source>
+        <translation>Occitan (post 1500); Provençal</translation>
+    </message>
+    <message>
+        <source>Ojibwa</source>
+        <translation>Ojibwa</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>On</translation>
+    </message>
+    <message>
+        <source>On Watchlist</source>
+        <translation>On Watchlist</translation>
+    </message>
+    <message>
+        <source>Only Forced</source>
+        <translation>Only Forced</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Open</translation>
+    </message>
+    <message>
+        <source>Optional Requests</source>
+        <translation>Optional Requests</translation>
+    </message>
+    <message>
+        <source>Or scan this with a phone that's signed in to your server</source>
+        <translation>Or scan this with a phone that's signed in to your server</translation>
+    </message>
+    <message>
+        <source>Oriya</source>
+        <translation>Oriya</translation>
+    </message>
+    <message>
+        <source>Oromo</source>
+        <translation>Oromo</translation>
+    </message>
+    <message>
+        <source>Ossetian; Ossetic</source>
+        <translation>Ossetian; Ossetic</translation>
+    </message>
+    <message>
+        <source>Overlay Color</source>
+        <translation>Overlay Color</translation>
+    </message>
+    <message>
+        <source>Overlay Opacity</source>
+        <translation>Overlay Opacity</translation>
+    </message>
+    <message>
+        <source>PAUSED</source>
+        <translation>PAUSED</translation>
+    </message>
+    <message>
+        <source>Pali</source>
+        <translation>Pali</translation>
+    </message>
+    <message>
+        <source>Panjabi; Punjabi</source>
+        <translation>Panjabi; Punjabi</translation>
+    </message>
+    <message>
+        <source>Part of {0}</source>
+        <translation>Part of {0}</translation>
+    </message>
+    <message>
+        <source>Parts</source>
+        <translation>Parts</translation>
+    </message>
+    <message>
+        <source>Pause playback for this many seconds after it starts</source>
+        <translation>Pause playback for this many seconds after it starts</translation>
+    </message>
+    <message>
+        <source>Permission Denied</source>
+        <translation>Permission Denied</translation>
+    </message>
+    <message>
+        <source>Persian</source>
+        <translation>Persian</translation>
+    </message>
+    <message>
+        <source>Photo Albums</source>
+        <translation>Photo Albums</translation>
+    </message>
+    <message>
+        <source>Photos</source>
+        <translation>Photos</translation>
+    </message>
+    <message>
+        <source>Physical</source>
+        <translation>Physical</translation>
+    </message>
+    <message>
+        <source>Play Album</source>
+        <translation>Play Album</translation>
+    </message>
+    <message>
+        <source>Play Next</source>
+        <translation>Play Next</translation>
+    </message>
+    <message>
+        <source>Play Normally - disabled because of selected force transcoding setting</source>
+        <translation>Play Normally - disabled because of selected force transcoding setting</translation>
+    </message>
+    <message>
+        <source>Play Track</source>
+        <translation>Play Track</translation>
+    </message>
+    <message>
+        <source>Play theme songs while browsing media detail pages</source>
+        <translation>Play theme songs while browsing media detail pages</translation>
+    </message>
+    <message>
+        <source>Playback speed is not supported on this Roku model</source>
+        <translation>Playback speed is not supported on this Roku model</translation>
+    </message>
+    <message>
+        <source>Player Buttons</source>
+        <translation>Player Buttons</translation>
+    </message>
+    <message>
+        <source>Playing</source>
+        <translation>Playing</translation>
+    </message>
+    <message>
+        <source>Plays</source>
+        <translation>Plays</translation>
+    </message>
+    <message>
+        <source>Plugin connectivity, settings sync, ratings, Seerr, and Achievement Badges.</source>
+        <translation>Plugin connectivity, settings sync, ratings, Seerr, and Achievement Badges.</translation>
+    </message>
+    <message>
+        <source>Polish</source>
+        <translation>Polish</translation>
+    </message>
+    <message>
+        <source>Popular TV</source>
+        <translation>Popular TV</translation>
+    </message>
+    <message>
+        <source>Portuguese</source>
+        <translation>Portuguese</translation>
+    </message>
+    <message>
+        <source>Portuguese (Brazil)</source>
+        <translation>Portuguese (Brazil)</translation>
+    </message>
+    <message>
+        <source>Portuguese (Portugal)</source>
+        <translation>Portuguese (Portugal)</translation>
+    </message>
+    <message>
+        <source>Poster layout and columns</source>
+        <translation>Poster layout and columns</translation>
+    </message>
+    <message>
+        <source>Prefer External Subtitles</source>
+        <translation>Prefer External Subtitles</translation>
+    </message>
+    <message>
+        <source>Prefer SDH Subtitles</source>
+        <translation>Prefer SDH Subtitles</translation>
+    </message>
+    <message>
+        <source>Prefer Text Subtitles</source>
+        <translation>Prefer Text Subtitles</translation>
+    </message>
+    <message>
+        <source>Prefer Thumbnails</source>
+        <translation>Prefer Thumbnails</translation>
+    </message>
+    <message>
+        <source>Preparing trailer...</source>
+        <translation>Preparing trailer...</translation>
+    </message>
+    <message>
+        <source>Press OK to show or hide a row</source>
+        <translation>Press OK to show or hide a row</translation>
+    </message>
+    <message>
+        <source>Press OK to show or hide a row, Left or Right to move it</source>
+        <translation>Press OK to show or hide a row, Left or Right to move it</translation>
+    </message>
+    <message>
+        <source>Press again to confirm</source>
+        <translation>Press again to confirm</translation>
+    </message>
+    <message>
+        <source>Prev</source>
+        <translation>Prev</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>Preview</translation>
+    </message>
+    <message>
+        <source>Processing</source>
+        <translation>Processing</translation>
+    </message>
+    <message>
+        <source>Programs</source>
+        <translation>Programs</translation>
+    </message>
+    <message>
+        <source>Progress Bar</source>
+        <translation>Progress Bar</translation>
+    </message>
+    <message>
+        <source>Progress Bar Time</source>
+        <translation>Progress Bar Time</translation>
+    </message>
+    <message>
+        <source>Progress Bar and Timer</source>
+        <translation>Progress Bar and Timer</translation>
+    </message>
+    <message>
+        <source>Purple - Deep purple</source>
+        <translation>Purple - Deep purple</translation>
+    </message>
+    <message>
+        <source>Pushto; Pashto</source>
+        <translation>Pushto; Pashto</translation>
+    </message>
+    <message>
+        <source>Quality</source>
+        <translation>Quality</translation>
+    </message>
+    <message>
+        <source>Quality Profile</source>
+        <translation>Quality Profile</translation>
+    </message>
+    <message>
+        <source>Quechua</source>
+        <translation>Quechua</translation>
+    </message>
+    <message>
+        <source>Queue</source>
+        <translation>Queue</translation>
+    </message>
+    <message>
+        <source>Quick Connect not available.</source>
+        <translation>Quick Connect not available.</translation>
+    </message>
+    <message>
+        <source>RANDOM SHUFFLE</source>
+        <translation>RANDOM SHUFFLE</translation>
+    </message>
+    <message>
+        <source>Radarr Show Cinema Releases</source>
+        <translation>Radarr Show Cinema Releases</translation>
+    </message>
+    <message>
+        <source>Radarr Show Digital Releases</source>
+        <translation>Radarr Show Digital Releases</translation>
+    </message>
+    <message>
+        <source>Radarr Show Physical Releases</source>
+        <translation>Radarr Show Physical Releases</translation>
+    </message>
+    <message>
+        <source>Radarr Show Release Dates</source>
+        <translation>Radarr Show Release Dates</translation>
+    </message>
+    <message>
+        <source>Random content playback settings.</source>
+        <translation>Random content playback settings.</translation>
+    </message>
+    <message>
+        <source>Rate</source>
+        <translation>Rate</translation>
+    </message>
+    <message>
+        <source>Rated</source>
+        <translation>Rated</translation>
+    </message>
+    <message>
+        <source>Rating (Highest)</source>
+        <translation>Rating (Highest)</translation>
+    </message>
+    <message>
+        <source>Re-read the metadata the providers already have</source>
+        <translation>Re-read the metadata the providers already have</translation>
+    </message>
+    <message>
+        <source>Read Less</source>
+        <translation>Read Less</translation>
+    </message>
+    <message>
+        <source>Read More</source>
+        <translation>Read More</translation>
+    </message>
+    <message>
+        <source>Recent Requests</source>
+        <translation>Recent Requests</translation>
+    </message>
+    <message>
+        <source>Recently Released Series Sort By</source>
+        <translation>Recently Released Series Sort By</translation>
+    </message>
+    <message>
+        <source>Recently Released in</source>
+        <translation>Recently Released in</translation>
+    </message>
+    <message>
+        <source>Recently Watched</source>
+        <translation>Recently Watched</translation>
+    </message>
+    <message>
+        <source>Record server requests, playback and sign in activity so problems can be traced. Off by default and nothing is recorded until you turn it on.</source>
+        <translation>Record server requests, playback and sign in activity so problems can be traced. Off by default and nothing is recorded until you turn it on.</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>Refresh</translation>
+    </message>
+    <message>
+        <source>Release Date (Newest)</source>
+        <translation>Release Date (Newest)</translation>
+    </message>
+    <message>
+        <source>Remaining Time</source>
+        <translation>Remaining Time</translation>
+    </message>
+    <message>
+        <source>Remove From Playlist</source>
+        <translation>Remove From Playlist</translation>
+    </message>
+    <message>
+        <source>Reopen</source>
+        <translation>Reopen</translation>
+    </message>
+    <message>
+        <source>Report Issue</source>
+        <translation>Report Issue</translation>
+    </message>
+    <message>
+        <source>Report sent to the server</source>
+        <translation>Report sent to the server</translation>
+    </message>
+    <message>
+        <source>Reported by ^0</source>
+        <translation>Reported by ^0</translation>
+    </message>
+    <message>
+        <source>Request</source>
+        <translation>Request</translation>
+    </message>
+    <message>
+        <source>Request 4K ^0</source>
+        <translation>Request 4K ^0</translation>
+    </message>
+    <message>
+        <source>Request Failed</source>
+        <translation>Request Failed</translation>
+    </message>
+    <message>
+        <source>Request More ({0})</source>
+        <translation>Request More ({0})</translation>
+    </message>
+    <message>
+        <source>Request ^0</source>
+        <translation>Request ^0</translation>
+    </message>
+    <message>
+        <source>Request cancelled.</source>
+        <translation>Request cancelled.</translation>
+    </message>
+    <message>
+        <source>Request limit reached</source>
+        <translation>Request limit reached</translation>
+    </message>
+    <message>
+        <source>Request {0}</source>
+        <translation>Request {0}</translation>
+    </message>
+    <message>
+        <source>Resolve</source>
+        <translation>Resolve</translation>
+    </message>
+    <message>
+        <source>Resolved</source>
+        <translation>Resolved</translation>
+    </message>
+    <message>
+        <source>Restart the app to apply the language change.</source>
+        <translation>Restart the app to apply the language change.</translation>
+    </message>
+    <message>
+        <source>Resume Rewind</source>
+        <translation>Resume Rewind</translation>
+    </message>
+    <message>
+        <source>Resume from </source>
+        <translation>Resume from </translation>
+    </message>
+    <message>
+        <source>Revenue</source>
+        <translation>Revenue</translation>
+    </message>
+    <message>
+        <source>Rewatch</source>
+        <translation>Rewatch</translation>
+    </message>
+    <message>
+        <source>Romanian; Moldavian; Moldovan</source>
+        <translation>Romanian; Moldavian; Moldovan</translation>
+    </message>
+    <message>
+        <source>Romansh</source>
+        <translation>Romansh</translation>
+    </message>
+    <message>
+        <source>Root Folder</source>
+        <translation>Root Folder</translation>
+    </message>
+    <message>
+        <source>Rotten Tomatoes</source>
+        <translation>Rotten Tomatoes</translation>
+    </message>
+    <message>
+        <source>Rundi</source>
+        <translation>Rundi</translation>
+    </message>
+    <message>
+        <source>Russian</source>
+        <translation>Russian</translation>
+    </message>
+    <message>
+        <source>SD</source>
+        <translation>SD</translation>
+    </message>
+    <message>
+        <source>STUDIO</source>
+        <translation>STUDIO</translation>
+    </message>
+    <message>
+        <source>Samoan</source>
+        <translation>Samoan</translation>
+    </message>
+    <message>
+        <source>Sango</source>
+        <translation>Sango</translation>
+    </message>
+    <message>
+        <source>Sanskrit</source>
+        <translation>Sanskrit</translation>
+    </message>
+    <message>
+        <source>Sardinian</source>
+        <translation>Sardinian</translation>
+    </message>
+    <message>
+        <source>Save Credentials</source>
+        <translation>Save Credentials</translation>
+    </message>
+    <message>
+        <source>Search Seerr</source>
+        <translation>Search Seerr</translation>
+    </message>
+    <message>
+        <source>Search channels</source>
+        <translation>Search channels</translation>
+    </message>
+    <message>
+        <source>Search for the title</source>
+        <translation>Search for the title</translation>
+    </message>
+    <message>
+        <source>Search the metadata providers for a better match</source>
+        <translation>Search the metadata providers for a better match</translation>
+    </message>
+    <message>
+        <source>Search this library...</source>
+        <translation>Search this library...</translation>
+    </message>
+    <message>
+        <source>Season </source>
+        <translation>Season </translation>
+    </message>
+    <message>
+        <source>Season ^0</source>
+        <translation>Season ^0</translation>
+    </message>
+    <message>
+        <source>Seerr Browse</source>
+        <translation>Seerr Browse</translation>
+    </message>
+    <message>
+        <source>Seerr Lists</source>
+        <translation>Seerr Lists</translation>
+    </message>
+    <message>
+        <source>Seerr Popular Movies</source>
+        <translation>Seerr Popular Movies</translation>
+    </message>
+    <message>
+        <source>Seerr Popular TV Shows</source>
+        <translation>Seerr Popular TV Shows</translation>
+    </message>
+    <message>
+        <source>Seerr Settings</source>
+        <translation>Seerr Settings</translation>
+    </message>
+    <message>
+        <source>Seerr Trending</source>
+        <translation>Seerr Trending</translation>
+    </message>
+    <message>
+        <source>Seerr Upcoming Movies</source>
+        <translation>Seerr Upcoming Movies</translation>
+    </message>
+    <message>
+        <source>Seerr Upcoming TV Shows</source>
+        <translation>Seerr Upcoming TV Shows</translation>
+    </message>
+    <message>
+        <source>Seerr not configured. Please go to Settings.</source>
+        <translation>Seerr not configured. Please go to Settings.</translation>
+    </message>
+    <message>
+        <source>Select Genre</source>
+        <translation>Select Genre</translation>
+    </message>
+    <message>
+        <source>Select Library</source>
+        <translation>Select Library</translation>
+    </message>
+    <message>
+        <source>Select Part</source>
+        <translation>Select Part</translation>
+    </message>
+    <message>
+        <source>Select Server</source>
+        <translation>Select Server</translation>
+    </message>
+    <message>
+        <source>Select Version</source>
+        <translation>Select Version</translation>
+    </message>
+    <message>
+        <source>Select what to show in section 1. SpeshTV will need to be closed and reopened for change to take effect.</source>
+        <translation>Select what to show in section 1. SpeshTV will need to be closed and reopened for change to take effect.</translation>
+    </message>
+    <message>
+        <source>Select what to show in section 2. SpeshTV will need to be closed and reopened for change to take effect.</source>
+        <translation>Select what to show in section 2. SpeshTV will need to be closed and reopened for change to take effect.</translation>
+    </message>
+    <message>
+        <source>Select what to show in section 3. SpeshTV will need to be closed and reopened for change to take effect.</source>
+        <translation>Select what to show in section 3. SpeshTV will need to be closed and reopened for change to take effect.</translation>
+    </message>
+    <message>
+        <source>Select what to show in section 4. SpeshTV will need to be closed and reopened for change to take effect.</source>
+        <translation>Select what to show in section 4. SpeshTV will need to be closed and reopened for change to take effect.</translation>
+    </message>
+    <message>
+        <source>Select what to show in section 5. SpeshTV will need to be closed and reopened for change to take effect.</source>
+        <translation>Select what to show in section 5. SpeshTV will need to be closed and reopened for change to take effect.</translation>
+    </message>
+    <message>
+        <source>Select what to show in section 6. SpeshTV will need to be closed and reopened for change to take effect.</source>
+        <translation>Select what to show in section 6. SpeshTV will need to be closed and reopened for change to take effect.</translation>
+    </message>
+    <message>
+        <source>Select what to show in section 7. SpeshTV will need to be closed and reopened for change to take effect.</source>
+        <translation>Select what to show in section 7. SpeshTV will need to be closed and reopened for change to take effect.</translation>
+    </message>
+    <message>
+        <source>Select what to show in section 8. SpeshTV will need to be closed and reopened for change to take effect.</source>
+        <translation>Select what to show in section 8. SpeshTV will need to be closed and reopened for change to take effect.</translation>
+    </message>
+    <message>
+        <source>Selected Color</source>
+        <translation>Selected Color</translation>
+    </message>
+    <message>
+        <source>Selected Color:</source>
+        <translation>Selected Color:</translation>
+    </message>
+    <message>
+        <source>Send Report</source>
+        <translation>Send Report</translation>
+    </message>
+    <message>
+        <source>Sending report...</source>
+        <translation>Sending report...</translation>
+    </message>
+    <message>
+        <source>Serbian</source>
+        <translation>Serbian</translation>
+    </message>
+    <message>
+        <source>Series Continuing</source>
+        <translation>Series Continuing</translation>
+    </message>
+    <message>
+        <source>Series Genres</source>
+        <translation>Series Genres</translation>
+    </message>
+    <message>
+        <source>Series Status</source>
+        <translation>Series Status</translation>
+    </message>
+    <message>
+        <source>Server Integration</source>
+        <translation>Server Integration</translation>
+    </message>
+    <message>
+        <source>Server preferences</source>
+        <translation>Server preferences</translation>
+    </message>
+    <message>
+        <source>Shona</source>
+        <translation>Shona</translation>
+    </message>
+    <message>
+        <source>Shortcuts</source>
+        <translation>Shortcuts</translation>
+    </message>
+    <message>
+        <source>Show Favorites Button</source>
+        <translation>Show Favorites Button</translation>
+    </message>
+    <message>
+        <source>Show Genres Button</source>
+        <translation>Show Genres Button</translation>
+    </message>
+    <message>
+        <source>Show IMDb Lowest Rated Movies on the Home Screen</source>
+        <translation>Show IMDb Lowest Rated Movies on the Home Screen</translation>
+    </message>
+    <message>
+        <source>Show IMDb Most Popular Movies on the Home Screen</source>
+        <translation>Show IMDb Most Popular Movies on the Home Screen</translation>
+    </message>
+    <message>
+        <source>Show IMDb Most Popular TV Shows on the Home Screen</source>
+        <translation>Show IMDb Most Popular TV Shows on the Home Screen</translation>
+    </message>
+    <message>
+        <source>Show IMDb Top 250 Movies on the Home Screen</source>
+        <translation>Show IMDb Top 250 Movies on the Home Screen</translation>
+    </message>
+    <message>
+        <source>Show IMDb Top 250 TV Shows on the Home Screen</source>
+        <translation>Show IMDb Top 250 TV Shows on the Home Screen</translation>
+    </message>
+    <message>
+        <source>Show IMDb Top English Movies on the Home Screen</source>
+        <translation>Show IMDb Top English Movies on the Home Screen</translation>
+    </message>
+    <message>
+        <source>Show Libraries in Toolbar</source>
+        <translation>Show Libraries in Toolbar</translation>
+    </message>
+    <message>
+        <source>Show Media Details</source>
+        <translation>Show Media Details</translation>
+    </message>
+    <message>
+        <source>Show More</source>
+        <translation>Show More</translation>
+    </message>
+    <message>
+        <source>Show Seerr Availability Badges</source>
+        <translation>Show Seerr Availability Badges</translation>
+    </message>
+    <message>
+        <source>Show Seerr Button</source>
+        <translation>Show Seerr Button</translation>
+    </message>
+    <message>
+        <source>Show Seerr Movie Genres on the Home Screen</source>
+        <translation>Show Seerr Movie Genres on the Home Screen</translation>
+    </message>
+    <message>
+        <source>Show Seerr Networks on the Home Screen</source>
+        <translation>Show Seerr Networks on the Home Screen</translation>
+    </message>
+    <message>
+        <source>Show Seerr Popular Movies on the Home Screen</source>
+        <translation>Show Seerr Popular Movies on the Home Screen</translation>
+    </message>
+    <message>
+        <source>Show Seerr Popular TV on the Home Screen</source>
+        <translation>Show Seerr Popular TV on the Home Screen</translation>
+    </message>
+    <message>
+        <source>Show Seerr Recent Requests on the Home Screen</source>
+        <translation>Show Seerr Recent Requests on the Home Screen</translation>
+    </message>
+    <message>
+        <source>Show Seerr Recently Added on the Home Screen</source>
+        <translation>Show Seerr Recently Added on the Home Screen</translation>
+    </message>
+    <message>
+        <source>Show Seerr Series Genres on the Home Screen</source>
+        <translation>Show Seerr Series Genres on the Home Screen</translation>
+    </message>
+    <message>
+        <source>Show Seerr Shortcuts on the Home Screen</source>
+        <translation>Show Seerr Shortcuts on the Home Screen</translation>
+    </message>
+    <message>
+        <source>Show Seerr Studios on the Home Screen</source>
+        <translation>Show Seerr Studios on the Home Screen</translation>
+    </message>
+    <message>
+        <source>Show Seerr Trending on the Home Screen</source>
+        <translation>Show Seerr Trending on the Home Screen</translation>
+    </message>
+    <message>
+        <source>Show Seerr Upcoming Movies on the Home Screen</source>
+        <translation>Show Seerr Upcoming Movies on the Home Screen</translation>
+    </message>
+    <message>
+        <source>Show Seerr Upcoming TV on the Home Screen</source>
+        <translation>Show Seerr Upcoming TV on the Home Screen</translation>
+    </message>
+    <message>
+        <source>Show Seerr Watchlist on the Home Screen</source>
+        <translation>Show Seerr Watchlist on the Home Screen</translation>
+    </message>
+    <message>
+        <source>Show Seerr in navigation</source>
+        <translation>Show Seerr in navigation</translation>
+    </message>
+    <message>
+        <source>Show Shuffle Button</source>
+        <translation>Show Shuffle Button</translation>
+    </message>
+    <message>
+        <source>Show TMDB Airing Today TV on the Home Screen</source>
+        <translation>Show TMDB Airing Today TV on the Home Screen</translation>
+    </message>
+    <message>
+        <source>Show TMDB Now Playing Movies on the Home Screen</source>
+        <translation>Show TMDB Now Playing Movies on the Home Screen</translation>
+    </message>
+    <message>
+        <source>Show TMDB On The Air TV on the Home Screen</source>
+        <translation>Show TMDB On The Air TV on the Home Screen</translation>
+    </message>
+    <message>
+        <source>Show TMDB Popular Movies on the Home Screen</source>
+        <translation>Show TMDB Popular Movies on the Home Screen</translation>
+    </message>
+    <message>
+        <source>Show TMDB Popular TV on the Home Screen</source>
+        <translation>Show TMDB Popular TV on the Home Screen</translation>
+    </message>
+    <message>
+        <source>Show TMDB Top Rated Movies on the Home Screen</source>
+        <translation>Show TMDB Top Rated Movies on the Home Screen</translation>
+    </message>
+    <message>
+        <source>Show TMDB Top Rated TV on the Home Screen</source>
+        <translation>Show TMDB Top Rated TV on the Home Screen</translation>
+    </message>
+    <message>
+        <source>Show TMDB Trending All Weekly on the Home Screen</source>
+        <translation>Show TMDB Trending All Weekly on the Home Screen</translation>
+    </message>
+    <message>
+        <source>Show TMDB Trending Movie Daily on the Home Screen</source>
+        <translation>Show TMDB Trending Movie Daily on the Home Screen</translation>
+    </message>
+    <message>
+        <source>Show TMDB Trending Movie Weekly on the Home Screen</source>
+        <translation>Show TMDB Trending Movie Weekly on the Home Screen</translation>
+    </message>
+    <message>
+        <source>Show TMDB Trending TV Daily on the Home Screen</source>
+        <translation>Show TMDB Trending TV Daily on the Home Screen</translation>
+    </message>
+    <message>
+        <source>Show TMDB Trending TV Weekly on the Home Screen</source>
+        <translation>Show TMDB Trending TV Weekly on the Home Screen</translation>
+    </message>
+    <message>
+        <source>Show TMDB Upcoming Movies on the Home Screen</source>
+        <translation>Show TMDB Upcoming Movies on the Home Screen</translation>
+    </message>
+    <message>
+        <source>Show a row of holiday movies from your library, with Seerr suggestions when available.</source>
+        <translation>Show a row of holiday movies from your library, with Seerr suggestions when available.</translation>
+    </message>
+    <message>
+        <source>Show air dates in the Sonarr calendar items</source>
+        <translation>Show air dates in the Sonarr calendar items</translation>
+    </message>
+    <message>
+        <source>Show cinema releases in the Radarr calendar</source>
+        <translation>Show cinema releases in the Radarr calendar</translation>
+    </message>
+    <message>
+        <source>Show details of the selected item at the top of Library pages.</source>
+        <translation>Show details of the selected item at the top of Library pages.</translation>
+    </message>
+    <message>
+        <source>Show digital/streaming releases in the Radarr calendar</source>
+        <translation>Show digital/streaming releases in the Radarr calendar</translation>
+    </message>
+    <message>
+        <source>Show more ({0} left)</source>
+        <translation>Show more ({0} left)</translation>
+    </message>
+    <message>
+        <source>Show physical media releases in the Radarr calendar</source>
+        <translation>Show physical media releases in the Radarr calendar</translation>
+    </message>
+    <message>
+        <source>Show release date tags in the Radarr calendar items</source>
+        <translation>Show release date tags in the Radarr calendar items</translation>
+    </message>
+    <message>
+        <source>Show season and episode numbers in the Sonarr calendar</source>
+        <translation>Show season and episode numbers in the Sonarr calendar</translation>
+    </message>
+    <message>
+        <source>Show the favorites button in the navigation bar</source>
+        <translation>Show the favorites button in the navigation bar</translation>
+    </message>
+    <message>
+        <source>Show the genres button in the navigation bar</source>
+        <translation>Show the genres button in the navigation bar</translation>
+    </message>
+    <message>
+        <source>Show the libraries button in the navigation bar</source>
+        <translation>Show the libraries button in the navigation bar</translation>
+    </message>
+    <message>
+        <source>Show the shuffle button in the navigation bar</source>
+        <translation>Show the shuffle button in the navigation bar</translation>
+    </message>
+    <message>
+        <source>Show upcoming TV shows from Sonarr on the Home Screen</source>
+        <translation>Show upcoming TV shows from Sonarr on the Home Screen</translation>
+    </message>
+    <message>
+        <source>Show upcoming movies from Radarr on the Home Screen</source>
+        <translation>Show upcoming movies from Radarr on the Home Screen</translation>
+    </message>
+    <message>
+        <source>Shuffle Play Album</source>
+        <translation>Shuffle Play Album</translation>
+    </message>
+    <message>
+        <source>Sichuan Yi; Nuosu</source>
+        <translation>Sichuan Yi; Nuosu</translation>
+    </message>
+    <message>
+        <source>Sign Out All Users</source>
+        <translation>Sign Out All Users</translation>
+    </message>
+    <message>
+        <source>Sign in automatically with the last user on app start</source>
+        <translation>Sign in automatically with the last user on app start</translation>
+    </message>
+    <message>
+        <source>Sign in to Seerr or manage your logged-in account. Seerr is accessed through the compatible server plugin, so there is nothing to configure here beyond signing in.</source>
+        <translation>Sign in to Seerr or manage your logged-in account. Seerr is accessed through the compatible server plugin, so there is nothing to configure here beyond signing in.</translation>
+    </message>
+    <message>
+        <source>Sign in with your Emby account to find your servers.</source>
+        <translation>Sign in with your Emby account to find your servers.</translation>
+    </message>
+    <message>
+        <source>Signing in to Emby Connect...</source>
+        <translation>Signing in to Emby Connect...</translation>
+    </message>
+    <message>
+        <source>Similar Artists</source>
+        <translation>Similar Artists</translation>
+    </message>
+    <message>
+        <source>Since You Watched</source>
+        <translation>Since You Watched</translation>
+    </message>
+    <message>
+        <source>Since you watched</source>
+        <translation>Since you watched</translation>
+    </message>
+    <message>
+        <source>Sindhi</source>
+        <translation>Sindhi</translation>
+    </message>
+    <message>
+        <source>Sinhala; Sinhalese</source>
+        <translation>Sinhala; Sinhalese</translation>
+    </message>
+    <message>
+        <source>Skip Back Length</source>
+        <translation>Skip Back Length</translation>
+    </message>
+    <message>
+        <source>Skip Forward Length</source>
+        <translation>Skip Forward Length</translation>
+    </message>
+    <message>
+        <source>Slate - Cool neutral gray-blue</source>
+        <translation>Slate - Cool neutral gray-blue</translation>
+    </message>
+    <message>
+        <source>Slovak</source>
+        <translation>Slovak</translation>
+    </message>
+    <message>
+        <source>Slovenian</source>
+        <translation>Slovenian</translation>
+    </message>
+    <message>
+        <source>Smart</source>
+        <translation>Smart</translation>
+    </message>
+    <message>
+        <source>Somali</source>
+        <translation>Somali</translation>
+    </message>
+    <message>
+        <source>Something went wrong</source>
+        <translation>Something went wrong</translation>
+    </message>
+    <message>
+        <source>Sonarr Show Air Dates</source>
+        <translation>Sonarr Show Air Dates</translation>
+    </message>
+    <message>
+        <source>Sonarr Show Episode Info</source>
+        <translation>Sonarr Show Episode Info</translation>
+    </message>
+    <message>
+        <source>Song</source>
+        <translation>Song</translation>
+    </message>
+    <message>
+        <source>Sort &amp; Filter</source>
+        <translation>Sort &amp; Filter</translation>
+    </message>
+    <message>
+        <source>Sort Recently Released Series home rows by series, latest season, or latest episode air date</source>
+        <translation>Sort Recently Released Series home rows by series, latest season, or latest episode air date</translation>
+    </message>
+    <message>
+        <source>Sotho, Southern</source>
+        <translation>Sotho, Southern</translation>
+    </message>
+    <message>
+        <source>Source</source>
+        <translation>Source</translation>
+    </message>
+    <message>
+        <source>Spanish; Castilian</source>
+        <translation>Spanish; Castilian</translation>
+    </message>
+    <message>
+        <source>Spanish; Latin</source>
+        <translation>Spanish; Latin</translation>
+    </message>
+    <message>
+        <source>Spesh Cinematic</source>
+        <translation>Spesh Cinematic</translation>
+    </message>
+    <message>
+        <source>Spesh Cinematic: cinema black, warm gold actions, and cool blue focus.</source>
+        <translation>Spesh Cinematic: cinema black, warm gold actions, and cool blue focus.</translation>
+    </message>
+    <message>
+        <source>SpeshTV</source>
+        <translation>SpeshTV</translation>
+    </message>
+    <message>
+        <source>SpeshTV Cyan</source>
+        <translation>SpeshTV Cyan</translation>
+    </message>
+    <message>
+        <source>SpeshTV Logo</source>
+        <translation>SpeshTV Logo</translation>
+    </message>
+    <message>
+        <source>SpeshTV Phases</source>
+        <translation>SpeshTV Phases</translation>
+    </message>
+    <message>
+        <source>SpeshTV Settings</source>
+        <translation>SpeshTV Settings</translation>
+    </message>
+    <message>
+        <source>SpeshTV scores your own library, Jellyfin takes the picks from the server, TMDb uses Seerr, and Hybrid leads with the server then tops up locally</source>
+        <translation>SpeshTV scores your own library, Jellyfin takes the picks from the server, TMDb uses Seerr, and Hybrid leads with the server then tops up locally</translation>
+    </message>
+    <message>
+        <source>SpeshTV version </source>
+        <translation>SpeshTV version </translation>
+    </message>
+    <message>
+        <source>SpeshTV version x.x.x</source>
+        <translation>SpeshTV version x.x.x</translation>
+    </message>
+    <message>
+        <source>Sports package</source>
+        <translation>Sports package</translation>
+    </message>
+    <message>
+        <source>Starring</source>
+        <translation>Starring</translation>
+    </message>
+    <message>
+        <source>Status</source>
+        <translation>Status</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Stop</translation>
+    </message>
+    <message>
+        <source>Studios &amp; streaming services</source>
+        <translation>Studios &amp; streaming services</translation>
+    </message>
+    <message>
+        <source>Style, background blur, and tab behavior.</source>
+        <translation>Style, background blur, and tab behavior.</translation>
+    </message>
+    <message>
+        <source>Submit Request</source>
+        <translation>Submit Request</translation>
+    </message>
+    <message>
+        <source>Subtitle Download Languages</source>
+        <translation>Subtitle Download Languages</translation>
+    </message>
+    <message>
+        <source>Subtitle Language</source>
+        <translation>Subtitle Language</translation>
+    </message>
+    <message>
+        <source>Subtitle Preferences</source>
+        <translation>Subtitle Preferences</translation>
+    </message>
+    <message>
+        <source>Subtitle Track</source>
+        <translation>Subtitle Track</translation>
+    </message>
+    <message>
+        <source>Success</source>
+        <translation>Success</translation>
+    </message>
+    <message>
+        <source>Sundanese</source>
+        <translation>Sundanese</translation>
+    </message>
+    <message>
+        <source>Support Moonfin</source>
+        <translation>Support Moonfin</translation>
+    </message>
+    <message>
+        <source>Swahili</source>
+        <translation>Swahili</translation>
+    </message>
+    <message>
+        <source>Swati</source>
+        <translation>Swati</translation>
+    </message>
+    <message>
+        <source>Swedish</source>
+        <translation>Swedish</translation>
+    </message>
+    <message>
+        <source>Switch Account</source>
+        <translation>Switch Account</translation>
+    </message>
+    <message>
+        <source>Switch profile</source>
+        <translation>Switch profile</translation>
+    </message>
+    <message>
+        <source>Sync settings with plugin</source>
+        <translation>Sync settings with plugin</translation>
+    </message>
+    <message>
+        <source>TMDB</source>
+        <translation>TMDB</translation>
+    </message>
+    <message>
+        <source>TMDB Airing Today TV</source>
+        <translation>TMDB Airing Today TV</translation>
+    </message>
+    <message>
+        <source>TMDB Now Playing Movies</source>
+        <translation>TMDB Now Playing Movies</translation>
+    </message>
+    <message>
+        <source>TMDB On The Air TV</source>
+        <translation>TMDB On The Air TV</translation>
+    </message>
+    <message>
+        <source>TMDB Popular Movies</source>
+        <translation>TMDB Popular Movies</translation>
+    </message>
+    <message>
+        <source>TMDB Popular TV</source>
+        <translation>TMDB Popular TV</translation>
+    </message>
+    <message>
+        <source>TMDB Score</source>
+        <translation>TMDB Score</translation>
+    </message>
+    <message>
+        <source>TMDB Top Rated Movies</source>
+        <translation>TMDB Top Rated Movies</translation>
+    </message>
+    <message>
+        <source>TMDB Top Rated TV</source>
+        <translation>TMDB Top Rated TV</translation>
+    </message>
+    <message>
+        <source>TMDB Trending All Weekly</source>
+        <translation>TMDB Trending All Weekly</translation>
+    </message>
+    <message>
+        <source>TMDB Trending Movie Daily</source>
+        <translation>TMDB Trending Movie Daily</translation>
+    </message>
+    <message>
+        <source>TMDB Trending Movie Weekly</source>
+        <translation>TMDB Trending Movie Weekly</translation>
+    </message>
+    <message>
+        <source>TMDB Trending TV Daily</source>
+        <translation>TMDB Trending TV Daily</translation>
+    </message>
+    <message>
+        <source>TMDB Trending TV Weekly</source>
+        <translation>TMDB Trending TV Weekly</translation>
+    </message>
+    <message>
+        <source>TMDB Upcoming Movies</source>
+        <translation>TMDB Upcoming Movies</translation>
+    </message>
+    <message>
+        <source>TMDB episode rating integration via the compatible server plugin.</source>
+        <translation>TMDB episode rating integration via the compatible server plugin.</translation>
+    </message>
+    <message>
+        <source>TMDb Airing Today TV Shows</source>
+        <translation>TMDb Airing Today TV Shows</translation>
+    </message>
+    <message>
+        <source>TMDb Now Playing Movies</source>
+        <translation>TMDb Now Playing Movies</translation>
+    </message>
+    <message>
+        <source>TMDb On The Air TV Shows</source>
+        <translation>TMDb On The Air TV Shows</translation>
+    </message>
+    <message>
+        <source>TMDb Popular Movies</source>
+        <translation>TMDb Popular Movies</translation>
+    </message>
+    <message>
+        <source>TMDb Popular TV Shows</source>
+        <translation>TMDb Popular TV Shows</translation>
+    </message>
+    <message>
+        <source>TMDb Similarity</source>
+        <translation>TMDb Similarity</translation>
+    </message>
+    <message>
+        <source>TMDb Top Rated Movies</source>
+        <translation>TMDb Top Rated Movies</translation>
+    </message>
+    <message>
+        <source>TMDb Top Rated TV Shows</source>
+        <translation>TMDb Top Rated TV Shows</translation>
+    </message>
+    <message>
+        <source>TMDb Trending All Weekly</source>
+        <translation>TMDb Trending All Weekly</translation>
+    </message>
+    <message>
+        <source>TMDb Trending Movies Daily</source>
+        <translation>TMDb Trending Movies Daily</translation>
+    </message>
+    <message>
+        <source>TMDb Trending Movies Weekly</source>
+        <translation>TMDb Trending Movies Weekly</translation>
+    </message>
+    <message>
+        <source>TMDb Trending TV Daily</source>
+        <translation>TMDb Trending TV Daily</translation>
+    </message>
+    <message>
+        <source>TMDb Trending TV Weekly</source>
+        <translation>TMDb Trending TV Weekly</translation>
+    </message>
+    <message>
+        <source>TMDb Upcoming Movies</source>
+        <translation>TMDb Upcoming Movies</translation>
+    </message>
+    <message>
+        <source>Tagalog</source>
+        <translation>Tagalog</translation>
+    </message>
+    <message>
+        <source>Tags</source>
+        <translation>Tags</translation>
+    </message>
+    <message>
+        <source>Tahitian</source>
+        <translation>Tahitian</translation>
+    </message>
+    <message>
+        <source>Tajik</source>
+        <translation>Tajik</translation>
+    </message>
+    <message>
+        <source>Tamil</source>
+        <translation>Tamil</translation>
+    </message>
+    <message>
+        <source>Tatar</source>
+        <translation>Tatar</translation>
+    </message>
+    <message>
+        <source>Teal - Blue-green</source>
+        <translation>Teal - Blue-green</translation>
+    </message>
+    <message>
+        <source>Telugu</source>
+        <translation>Telugu</translation>
+    </message>
+    <message>
+        <source>Thai</source>
+        <translation>Thai</translation>
+    </message>
+    <message>
+        <source>The amount of time to jump backward when pressing D-pad Left during playback.</source>
+        <translation>The amount of time to jump backward when pressing D-pad Left during playback.</translation>
+    </message>
+    <message>
+        <source>The amount of time to jump forward when pressing D-pad Right during playback.</source>
+        <translation>The amount of time to jump forward when pressing D-pad Right during playback.</translation>
+    </message>
+    <message>
+        <source>The server did not respond. Check the connection and try again.</source>
+        <translation>The server did not respond. Check the connection and try again.</translation>
+    </message>
+    <message>
+        <source>The server isnt accepting client logs. Turn them on in the server dashboard.</source>
+        <translation>The server isnt accepting client logs. Turn them on in the server dashboard.</translation>
+    </message>
+    <message>
+        <source>The sign in request timed out. Try again.</source>
+        <translation>The sign in request timed out. Try again.</translation>
+    </message>
+    <message>
+        <source>Theme Music</source>
+        <translation>Theme Music</translation>
+    </message>
+    <message>
+        <source>Theme Songs</source>
+        <translation>Theme Songs</translation>
+    </message>
+    <message>
+        <source>Theme Videos</source>
+        <translation>Theme Videos</translation>
+    </message>
+    <message>
+        <source>There are no pending requests to cancel.</source>
+        <translation>There are no pending requests to cancel.</translation>
+    </message>
+    <message>
+        <source>There was an error detecting Quick Connect. Quick Connect is disabled on your server.</source>
+        <translation>There was an error detecting Quick Connect. Quick Connect is disabled on your server.</translation>
+    </message>
+    <message>
+        <source>This title is missing a valid provider ID. Reopen its details and retry.</source>
+        <translation>This title is missing a valid provider ID. Reopen its details and retry.</translation>
+    </message>
+    <message>
+        <source>This title was already requested.</source>
+        <translation>This title was already requested.</translation>
+    </message>
+    <message>
+        <source>Tibetan</source>
+        <translation>Tibetan</translation>
+    </message>
+    <message>
+        <source>Tigrinya</source>
+        <translation>Tigrinya</translation>
+    </message>
+    <message>
+        <source>Timer</source>
+        <translation>Timer</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation>Title</translation>
+    </message>
+    <message>
+        <source>Titles under posters</source>
+        <translation>Titles under posters</translation>
+    </message>
+    <message>
+        <source>Today &amp; upcoming</source>
+        <translation>Today &amp; upcoming</translation>
+    </message>
+    <message>
+        <source>Tonga (Tonga Islands)</source>
+        <translation>Tonga (Tonga Islands)</translation>
+    </message>
+    <message>
+        <source>Total Duration</source>
+        <translation>Total Duration</translation>
+    </message>
+    <message>
+        <source>Try Again</source>
+        <translation>Try Again</translation>
+    </message>
+    <message>
+        <source>Trying another trailer...</source>
+        <translation>Trying another trailer...</translation>
+    </message>
+    <message>
+        <source>Tsonga</source>
+        <translation>Tsonga</translation>
+    </message>
+    <message>
+        <source>Tswana</source>
+        <translation>Tswana</translation>
+    </message>
+    <message>
+        <source>Turkish</source>
+        <translation>Turkish</translation>
+    </message>
+    <message>
+        <source>Turkmen</source>
+        <translation>Turkmen</translation>
+    </message>
+    <message>
+        <source>Turn on Diagnostic Logging to start recording.</source>
+        <translation>Turn on Diagnostic Logging to start recording.</translation>
+    </message>
+    <message>
+        <source>Twi</source>
+        <translation>Twi</translation>
+    </message>
+    <message>
+        <source>Uighur; Uyghur</source>
+        <translation>Uighur; Uyghur</translation>
+    </message>
+    <message>
+        <source>Ukrainian</source>
+        <translation>Ukrainian</translation>
+    </message>
+    <message>
+        <source>Unable to connect to server</source>
+        <translation>Unable to connect to server</translation>
+    </message>
+    <message>
+        <source>Unable to load item details. Check the server connection and try again.</source>
+        <translation>Unable to load item details. Check the server connection and try again.</translation>
+    </message>
+    <message>
+        <source>United States</source>
+        <translation>United States</translation>
+    </message>
+    <message>
+        <source>Unpause Rewind</source>
+        <translation>Unpause Rewind</translation>
+    </message>
+    <message>
+        <source>Unreleased</source>
+        <translation>Unreleased</translation>
+    </message>
+    <message>
+        <source>Untick a holiday to hide its row</source>
+        <translation>Untick a holiday to hide its row</translation>
+    </message>
+    <message>
+        <source>Up Next Card Timeout</source>
+        <translation>Up Next Card Timeout</translation>
+    </message>
+    <message>
+        <source>Upcoming Calendars</source>
+        <translation>Upcoming Calendars</translation>
+    </message>
+    <message>
+        <source>Upcoming Episodes</source>
+        <translation>Upcoming Episodes</translation>
+    </message>
+    <message>
+        <source>Upcoming Releases</source>
+        <translation>Upcoming Releases</translation>
+    </message>
+    <message>
+        <source>Upcoming TV</source>
+        <translation>Upcoming TV</translation>
+    </message>
+    <message>
+        <source>Urdu</source>
+        <translation>Urdu</translation>
+    </message>
+    <message>
+        <source>Username or password is incorrect, or access is denied.</source>
+        <translation>Username or password is incorrect, or access is denied.</translation>
+    </message>
+    <message>
+        <source>Uzbek</source>
+        <translation>Uzbek</translation>
+    </message>
+    <message>
+        <source>Venda</source>
+        <translation>Venda</translation>
+    </message>
+    <message>
+        <source>Very Heavy (20)</source>
+        <translation>Very Heavy (20)</translation>
+    </message>
+    <message>
+        <source>Video Playback Preferences</source>
+        <translation>Video Playback Preferences</translation>
+    </message>
+    <message>
+        <source>Video Start Delay</source>
+        <translation>Video Start Delay</translation>
+    </message>
+    <message>
+        <source>Videos</source>
+        <translation>Videos</translation>
+    </message>
+    <message>
+        <source>Vietnamese</source>
+        <translation>Vietnamese</translation>
+    </message>
+    <message>
+        <source>View</source>
+        <translation>View</translation>
+    </message>
+    <message>
+        <source>View Collection</source>
+        <translation>View Collection</translation>
+    </message>
+    <message>
+        <source>View Full List</source>
+        <translation>View Full List</translation>
+    </message>
+    <message>
+        <source>View Logs</source>
+        <translation>View Logs</translation>
+    </message>
+    <message>
+        <source>Viewing profiles require SpeshTV Core 3.1.0.9 or newer. Press OK to continue with your original account, or Back to return.</source>
+        <translation>Viewing profiles require SpeshTV Core 3.1.0.9 or newer. Press OK to continue with your original account, or Back to return.</translation>
+    </message>
+    <message>
+        <source>Volapük</source>
+        <translation>Volapük</translation>
+    </message>
+    <message>
+        <source>WRITERS</source>
+        <translation>WRITERS</translation>
+    </message>
+    <message>
+        <source>Waiting for authorization...</source>
+        <translation>Waiting for authorization...</translation>
+    </message>
+    <message>
+        <source>Walloon</source>
+        <translation>Walloon</translation>
+    </message>
+    <message>
+        <source>Watch Full Screen</source>
+        <translation>Watch Full Screen</translation>
+    </message>
+    <message>
+        <source>Watched Indicators</source>
+        <translation>Watched Indicators</translation>
+    </message>
+    <message>
+        <source>Watchlist</source>
+        <translation>Watchlist</translation>
+    </message>
+    <message>
+        <source>Welsh</source>
+        <translation>Welsh</translation>
+    </message>
+    <message>
+        <source>Western Frisian</source>
+        <translation>Western Frisian</translation>
+    </message>
+    <message>
+        <source>What metadata is shown on home rows</source>
+        <translation>What metadata is shown on home rows</translation>
+    </message>
+    <message>
+        <source>Where the media bar pulls content from</source>
+        <translation>Where the media bar pulls content from</translation>
+    </message>
+    <message>
+        <source>Which buttons appear in the navigation bar</source>
+        <translation>Which buttons appear in the navigation bar</translation>
+    </message>
+    <message>
+        <source>Which country's holidays the row follows. Automatic uses the country this device is set to.</source>
+        <translation>Which country's holidays the row follows. Automatic uses the country this device is set to.</translation>
+    </message>
+    <message>
+        <source>Which rows are shown and how they are ordered</source>
+        <translation>Which rows are shown and how they are ordered</translation>
+    </message>
+    <message>
+        <source>White - Pure white</source>
+        <translation>White - Pure white</translation>
+    </message>
+    <message>
+        <source>Who's watching?</source>
+        <translation>Who's watching?</translation>
+    </message>
+    <message>
+        <source>Who’s watching?</source>
+        <translation>Who’s watching?</translation>
+    </message>
+    <message>
+        <source>Wolof</source>
+        <translation>Wolof</translation>
+    </message>
+    <message>
+        <source>Xhosa</source>
+        <translation>Xhosa</translation>
+    </message>
+    <message>
+        <source>Yiddish</source>
+        <translation>Yiddish</translation>
+    </message>
+    <message>
+        <source>Yoruba</source>
+        <translation>Yoruba</translation>
+    </message>
+    <message>
+        <source>You don't have permission to make this request. Ask your Seerr administrator to adjust your permissions.</source>
+        <translation>You don't have permission to make this request. Ask your Seerr administrator to adjust your permissions.</translation>
+    </message>
+    <message>
+        <source>You will need to sign in again to use this account.</source>
+        <translation>You will need to sign in again to use this account.</translation>
+    </message>
+    <message>
+        <source>Your Watchlist</source>
+        <translation>Your Watchlist</translation>
+    </message>
+    <message>
+        <source>Your library appears to be empty</source>
+        <translation>Your library appears to be empty</translation>
+    </message>
+    <message>
+        <source>Zhuang; Chuang</source>
+        <translation>Zhuang; Chuang</translation>
+    </message>
+    <message>
+        <source>Zulu</source>
+        <translation>Zulu</translation>
+    </message>
+    <message>
+        <source>^0 HD</source>
+        <translation>^0 HD</translation>
+    </message>
+    <message>
+        <source>^0 cancelled, ^1 failed.</source>
+        <translation>^0 cancelled, ^1 failed.</translation>
+    </message>
+    <message>
+        <source>^0 of ^1 movie requests remaining</source>
+        <translation>^0 of ^1 movie requests remaining</translation>
+    </message>
+    <message>
+        <source>^0 of ^1 season requests remaining</source>
+        <translation>^0 of ^1 season requests remaining</translation>
+    </message>
+    <message>
+        <source>^0 reported</source>
+        <translation>^0 reported</translation>
+    </message>
+    <message>
+        <source>^0 request submitted.</source>
+        <translation>^0 request submitted.</translation>
+    </message>
+    <message>
+        <source>^0 requests cancelled.</source>
+        <translation>^0 requests cancelled.</translation>
+    </message>
+    <message>
+        <source>and</source>
+        <translation>and</translation>
+    </message>
+    <message>
+        <source>as </source>
+        <translation>as </translation>
+    </message>
+    <message>
+        <source>episodes</source>
+        <translation>episodes</translation>
+    </message>
+    <message>
+        <source>excluded</source>
+        <translation>excluded</translation>
+    </message>
+    <message>
+        <source>selected</source>
+        <translation>selected</translation>
+    </message>
+    <message>
+        <source>{0} Available</source>
+        <translation>{0} Available</translation>
+    </message>
+    <message>
+        <source>{0} Pending</source>
+        <translation>{0} Pending</translation>
+    </message>
+    <message>
+        <source>{0} Processing</source>
+        <translation>{0} Processing</translation>
+    </message>
+    <message>
+        <source>About</source>
+        <translation>About</translation>
+    </message>
+    <message>
+        <source>Account</source>
+        <translation>Account</translation>
+    </message>
+    <message>
+        <source>Add profile</source>
+        <translation>Add profile</translation>
+    </message>
+    <message>
+        <source>Additional Settings</source>
+        <translation>Additional Settings</translation>
+    </message>
+    <message>
+        <source>All Items</source>
+        <translation>All Items</translation>
+    </message>
+    <message>
+        <source>Audio &amp; Subtitles</source>
+        <translation>Audio &amp; Subtitles</translation>
+    </message>
+    <message>
+        <source>Available Only</source>
+        <translation>Available Only</translation>
+    </message>
+    <message>
+        <source>Bitrate, resolution, transcoding, and codec support.</source>
+        <translation>Bitrate, resolution, transcoding, and codec support.</translation>
+    </message>
+    <message>
+        <source>Clock, app language, behavior and input.</source>
+        <translation>Clock, app language, behavior and input.</translation>
+    </message>
+    <message>
+        <source>Contents</source>
+        <translation>Contents</translation>
+    </message>
+    <message>
+        <source>Decoding &amp; Rendering</source>
+        <translation>Decoding &amp; Rendering</translation>
+    </message>
+    <message>
+        <source>Deutsch</source>
+        <translation>Deutsch</translation>
+    </message>
+    <message>
+        <source>English (UK)</source>
+        <translation>English (UK)</translation>
+    </message>
+    <message>
+        <source>English (US)</source>
+        <translation>English (US)</translation>
+    </message>
+    <message>
+        <source>Español (España)</source>
+        <translation>Español (España)</translation>
+    </message>
+    <message>
+        <source>External Sources</source>
+        <translation>External Sources</translation>
+    </message>
+    <message>
+        <source>Family</source>
+        <translation>Family</translation>
+    </message>
+    <message>
+        <source>Français (Canada)</source>
+        <translation>Français (Canada)</translation>
+    </message>
+    <message>
+        <source>Heavy (20)</source>
+        <translation>Heavy (20)</translation>
+    </message>
+    <message>
+        <source>How SpeshTV handles your data</source>
+        <translation>How SpeshTV handles your data</translation>
+    </message>
+    <message>
+        <source>Integrations</source>
+        <translation>Integrations</translation>
+    </message>
+    <message>
+        <source>Italiano</source>
+        <translation>Italiano</translation>
+    </message>
+    <message>
+        <source>Layout</source>
+        <translation>Layout</translation>
+    </message>
+    <message>
+        <source>Layout, buttons, sections, ratings, and theme music</source>
+        <translation>Layout, buttons, sections, ratings, and theme music</translation>
+    </message>
+    <message>
+        <source>Library order, multi-server libraries, and library pages.</source>
+        <translation>Library order, multi-server libraries, and library pages.</translation>
+    </message>
+    <message>
+        <source>Looks</source>
+        <translation>Looks</translation>
+    </message>
+    <message>
+        <source>Maximum (25)</source>
+        <translation>Maximum (25)</translation>
+    </message>
+    <message>
+        <source>Minimum (0)</source>
+        <translation>Minimum (0)</translation>
+    </message>
+    <message>
+        <source>Player, quality, audio, subtitles, and skipping.</source>
+        <translation>Player, quality, audio, subtitles, and skipping.</translation>
+    </message>
+    <message>
+        <source>Português (Brasil)</source>
+        <translation>Português (Brasil)</translation>
+    </message>
+    <message>
+        <source>Quality &amp; Decoding</source>
+        <translation>Quality &amp; Decoding</translation>
+    </message>
+    <message>
+        <source>Row Options</source>
+        <translation>Row Options</translation>
+    </message>
+    <message>
+        <source>Rows, media bar, looks, and external sources</source>
+        <translation>Rows, media bar, looks, and external sources</translation>
+    </message>
+    <message>
+        <source>See what changed in this release.</source>
+        <translation>See what changed in this release.</translation>
+    </message>
+    <message>
+        <source>Seerr Rows</source>
+        <translation>Seerr Rows</translation>
+    </message>
+    <message>
+        <source>Seerr plugin authentication is unavailable. Ask your server admin to enable the Seerr plugin.</source>
+        <translation>Seerr plugin authentication is unavailable. Ask your server admin to enable the Seerr plugin.</translation>
+    </message>
+    <message>
+        <source>Seerr, Achievement Badges, and friends.</source>
+        <translation>Seerr, Achievement Badges, and friends.</translation>
+    </message>
+    <message>
+        <source>Settings that are not yet grouped in the new layout.</source>
+        <translation>Settings that are not yet grouped in the new layout.</translation>
+    </message>
+    <message>
+        <source>Sign in with Jellyfin</source>
+        <translation>Sign in with Jellyfin</translation>
+    </message>
+    <message>
+        <source>Sign in with Local Account</source>
+        <translation>Sign in with Local Account</translation>
+    </message>
+    <message>
+        <source>Sign out from your Seerr account.</source>
+        <translation>Sign out from your Seerr account.</translation>
+    </message>
+    <message>
+        <source>Sign-in</source>
+        <translation>Sign-in</translation>
+    </message>
+    <message>
+        <source>Signed in as </source>
+        <translation>Signed in as </translation>
+    </message>
+    <message>
+        <source>Skipping &amp; Autoplay</source>
+        <translation>Skipping &amp; Autoplay</translation>
+    </message>
+    <message>
+        <source>Skipping &amp; Queue</source>
+        <translation>Skipping &amp; Queue</translation>
+    </message>
+    <message>
+        <source>Sorting and content for each row</source>
+        <translation>Sorting and content for each row</translation>
+    </message>
+    <message>
+        <source>SpeshTV project information and upstream credits.</source>
+        <translation>SpeshTV project information and upstream credits.</translation>
+    </message>
+    <message>
+        <source>Streaming</source>
+        <translation>Streaming</translation>
+    </message>
+    <message>
+        <source>Strong (15)</source>
+        <translation>Strong (15)</translation>
+    </message>
+    <message>
+        <source>Theme</source>
+        <translation>Theme</translation>
+    </message>
+    <message>
+        <source>Use a local Seerr account (email and password).</source>
+        <translation>Use a local Seerr account (email and password).</translation>
+    </message>
+    <message>
+        <source>Use your Jellyfin credentials to sign in to Seerr.</source>
+        <translation>Use your Jellyfin credentials to sign in to Seerr.</translation>
+    </message>
+    <message>
+        <source>You are currently authenticated with Seerr.</source>
+        <translation>You are currently authenticated with Seerr.</translation>
+    </message>
+    <message>
+        <source>as [Role]</source>
+        <translation>as [Role]</translation>
+    </message>
+    <message>
+        <source>Enter server address</source>
+        <translation>Enter server address</translation>
+    </message>
+    <message>
+        <source> through </source>
+        <translation> through </translation>
+    </message>
+    <message>
+        <source>Eastern time · </source>
+        <translation>Eastern time · </translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation>Language</translation>
+    </message>
+    <message>
+        <source>No media found</source>
+        <translation>No media found</translation>
+    </message>
+    <message>
+        <source>Part 1</source>
+        <translation>Part 1</translation>
+    </message>
+    <message>
+        <source>Play next</source>
+        <translation>Play next</translation>
+    </message>
+    <message>
+        <source>Popular TV Shows</source>
+        <translation>Popular TV Shows</translation>
+    </message>
+    <message>
+        <source>Radarr Upcoming</source>
+        <translation>Radarr Upcoming</translation>
+    </message>
+    <message>
+        <source>Request 4K</source>
+        <translation>Request 4K</translation>
+    </message>
+    <message>
+        <source>Runtime &amp; Seasons</source>
+        <translation>Runtime &amp; Seasons</translation>
+    </message>
+    <message>
+        <source>Shows request and media availability status from Seerr</source>
+        <translation>Shows request and media availability status from Seerr</translation>
+    </message>
+    <message>
+        <source>Shows whether the series is continuing, ended, or returning</source>
+        <translation>Shows whether the series is continuing, ended, or returning</translation>
+    </message>
+    <message>
+        <source>Since You Watched Row 1</source>
+        <translation>Since You Watched Row 1</translation>
+    </message>
+    <message>
+        <source>Since You Watched Row 2</source>
+        <translation>Since You Watched Row 2</translation>
+    </message>
+    <message>
+        <source>Since You Watched Row 3</source>
+        <translation>Since You Watched Row 3</translation>
+    </message>
+    <message>
+        <source>Since You Watched Row 4</source>
+        <translation>Since You Watched Row 4</translation>
+    </message>
+    <message>
+        <source>Since You Watched Row 5</source>
+        <translation>Since You Watched Row 5</translation>
+    </message>
+    <message>
+        <source>Sonarr Upcoming</source>
+        <translation>Sonarr Upcoming</translation>
+    </message>
+    <message>
+        <source>SpeshTV update available</source>
+        <translation>SpeshTV update available</translation>
+    </message>
+    <message>
+        <source>TMDB Trending All (Weekly)</source>
+        <translation>TMDB Trending All (Weekly)</translation>
+    </message>
+    <message>
+        <source>TMDB Trending Movies (Daily)</source>
+        <translation>TMDB Trending Movies (Daily)</translation>
+    </message>
+    <message>
+        <source>TMDB Trending Movies (Weekly)</source>
+        <translation>TMDB Trending Movies (Weekly)</translation>
+    </message>
+    <message>
+        <source>TMDB Trending TV (Daily)</source>
+        <translation>TMDB Trending TV (Daily)</translation>
+    </message>
+    <message>
+        <source>TMDB Trending TV (Weekly)</source>
+        <translation>TMDB Trending TV (Weekly)</translation>
+    </message>
+    <message>
+        <source>Trending Now</source>
+        <translation>Trending Now</translation>
+    </message>
+    <message>
+        <source>Unable to start profiles. Reopen SpeshTV. Press Back to exit.</source>
+        <translation>Unable to start profiles. Reopen SpeshTV. Press Back to exit.</translation>
+    </message>
+    <message>
+        <source>Upcoming TV Shows</source>
+        <translation>Upcoming TV Shows</translation>
+    </message>
+    <message>
+        <source>Uses Sonarr and TMDB to show upcoming release dates</source>
+        <translation>Uses Sonarr and TMDB to show upcoming release dates</translation>
+    </message>
+    <message>
+        <source>What’s New</source>
+        <translation>What’s New</translation>
+    </message>
+    <message>
+        <source>^0 4K</source>
+        <translation>^0 4K</translation>
+    </message>
+    <message>
+        <source>Logged in as </source>
+        <translation>Logged in as </translation>
+    </message>
+    <message>
+        <source>Missing user id</source>
+        <translation>Missing user id</translation>
+    </message>
+    <message>
+        <source>No themes available</source>
+        <translation>No themes available</translation>
+    </message>
+    <message>
+        <source>Seerr plugin unavailable</source>
+        <translation>Seerr plugin unavailable</translation>
+    </message>
+    <message>
+        <source>Signed in to Seerr</source>
+        <translation>Signed in to Seerr</translation>
+    </message>
+    <message>
+        <source>The passed media type is not supported</source>
+        <translation>The passed media type is not supported</translation>
+    </message>
+    <message>
+        <source>Theme could not be loaded</source>
+        <translation>Theme could not be loaded</translation>
+    </message>
+    <message>
+        <source>To play a collection folder you must provide the collectionType</source>
+        <translation>To play a collection folder you must provide the collectionType</translation>
+    </message>
+    <message>
+        <source>To play a season you must provide the seriesID</source>
+        <translation>To play a season you must provide the seriesID</translation>
+    </message>
+    <message>
+        <source>To play a userview you must provide the collectionType</source>
+        <translation>To play a userview you must provide the collectionType</translation>
+    </message>
 </context>
 </TS>

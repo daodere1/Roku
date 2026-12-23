@@ -8,7 +8,6 @@ namespace themeStore
         req = createObject("roUrlTransfer")
         req.setUrl(url)
         req.setCertificatesFile("common:/certs/ca-bundle.crt")
-        req.initClientCertificates()
         req.enableEncodings(true)
         result = req.getToString()
         if not isValidAndNotEmpty(result) then return invalid

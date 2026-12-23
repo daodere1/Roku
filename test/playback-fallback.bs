@@ -55,7 +55,13 @@ sub testPlaybackFallback()
 
     remux = PlaybackMethod.FORCETRANSCODEALLOWREMUX
     assertEqual(retryAction(false, 0, remux, 3), "stepDown", "A stream that never played steps down rather than restarting")
-    assertEqual(retryAction(false, 5, remux, 3), "stepDown", "Steps down whatever the count while a step is left")
+    assertEqual(retryAction(false, 3, remux, 3), "fail", "Repeated startup failure stops at the retry limit")
+    m.isTranscoded = false
+    m.videoCodec = "hevc"
+    m.LoadMetaDataTask = {playbackMethod: PlaybackMethod.FORCETRANSCODEALLOWREMUX}
+    assertEqual(nextTranscodeStep(), PlaybackMethod.FORCETRANSCODEDISABLEREMUX, "Direct response to remux escalates")
+    m.LoadMetaDataTask.playbackMethod = PlaybackMethod.FORCETRANSCODEDISABLEREMUX
+    assertEqual(nextTranscodeStep(), "", "Direct response to full transcode cannot cycle")
     assertEqual(retryAction(false, 0, "", 3), "server", "A server transcode that never played gets one plain retry")
     assertEqual(retryAction(false, 1, "", 3), "fail", "Then it gives up instead of restarting forever")
     assertEqual(retryAction(true, 0, "", 3), "restart", "A stream that played restarts in place first")

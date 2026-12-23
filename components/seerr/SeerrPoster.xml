@@ -65,7 +65,7 @@
         </Group>
 
         <!-- Matches modernShiftAnim in HomeItem.xml, so Discover's rows move the way Home's do -->
-        <Animation id="modernShiftAnim" duration="0.2" repeat="false" easeFunction="outExpo">
+        <Animation id="modernShiftAnim" duration="0.12" repeat="false" easeFunction="outExpo">
             <Vector2DFieldInterpolator id="modernShiftInterp" key="[0.0, 1.0]" fieldToInterp="shiftGroup.translation" />
             <FloatFieldInterpolator id="modernShiftOpacity" key="[0.0, 1.0]" fieldToInterp="shiftGroup.opacity" />
         </Animation>

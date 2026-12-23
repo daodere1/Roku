@@ -1,6 +1,12 @@
 import "pkg:/source/utils/SeerrUtils.bs"
 
 sub init()
+    uiLabel = m.top.findNode("filmographyHeading")
+    if uiLabel <> invalid then uiLabel.text = tr("Appearances")
+    uiLabel = m.top.findNode("knownForHeading")
+    if uiLabel <> invalid then uiLabel.text = tr("Known For (Top Picks)")
+    uiLabel = m.top.findNode("loadingLabel")
+    if uiLabel <> invalid then uiLabel.text = tr("Loading...")
     m.profileImage = m.top.findNode("profileImage")
     m.personName = m.top.findNode("personName")
     m.birthInfo = m.top.findNode("birthInfo")
@@ -143,7 +149,7 @@ sub UpdateUI()
     if m.personDetails.biography <> invalid and m.personDetails.biography <> ""
         m.biography.text = m.personDetails.biography
     else
-        m.biography.text = "No biography available."
+        m.biography.text = tr("No biography available.")
     end if
 
     ' Calculate dynamic position for filmography section

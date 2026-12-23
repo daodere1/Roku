@@ -16,6 +16,8 @@ const LINK_COLOR = "#00A4DC"
 const PERSON_FILMOGRAPHY_LIMIT = 100
 
 sub init()
+    uiLabel = m.top.findNode("favoriteButtonLabel")
+    if uiLabel <> invalid then uiLabel.text = tr("Favorite")
     observeUserData()
     m.name = m.top.findNode("name")
     m.metaRow = m.top.findNode("metaRow")
@@ -441,7 +443,7 @@ sub updateFavoriteVisual()
     fave = m.isFavorite = true
 
     if isFocused
-        m.favoriteButtonBg.blendColor = ColorPalette.WHITE
+        m.favoriteButtonBg.blendColor = "#F3C564E8"
         m.favoriteButtonBg.opacity = 1.0
         if isValid(m.favoriteIcon)
             m.favoriteIcon.blendColor = fave ? "#CC3333" : "#000000"

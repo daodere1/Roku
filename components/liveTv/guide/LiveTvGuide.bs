@@ -313,7 +313,11 @@ sub drawChips()
             liveTvGuide.SetFont(chip.label, 20, false)
             chip.border.visible = true
             chip.border.blendColor = "#FFFFFF1F"
-            if focused then chip.border.blendColor = "#" + GUIDE_ACCENT
+        end if
+        if focused
+            chip.fill.blendColor = "#F3C564E8"
+            chip.label.color = "#15120D"
+            chip.border.blendColor = "#FFE5A8"
         end if
     end for
 end sub

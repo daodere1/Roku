@@ -61,6 +61,7 @@
 
     <!-- The focused card's preview runs on one timer: the dwell before it starts, then how long
          the stream gets to show a frame, then how long it plays -->
+    <Timer id="detailsTimer" duration="0.14" repeat="false" />
     <Timer id="previewTimer" repeat="false" />
 
     <Animation id="backdropFadeIn" duration="0.5" repeat="false" easeFunction="inOutQuad">

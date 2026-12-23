@@ -21,8 +21,8 @@ sub init()
     m.title.font.size = 24
     m.value.font.size = 22
 
-    m.fill.blendColor = themeChrome.Accent()
-    m.focusInk = themeChrome.IsActive() ? themeChrome.OnAccent() : "#FFFFFF"
+    m.fill.blendColor = "#F3C564E8"
+    m.focusInk = "#15120D"
     m.ink = themeChrome.OnBackground()
     m.mutedInk = themeChrome.WithAlpha(m.ink, "99")
     applyFocus()

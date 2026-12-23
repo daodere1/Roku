@@ -590,6 +590,7 @@ sub LoadItems_AddVideoContent(video as object, mediaSourceId as dynamic, audio_s
 
 
     ' 'TODO: allow user selection of subtitle track before playback initiated, for now set to no subtitles
+    video.runtimeTicks = m.playbackInfo.MediaSources[0].RunTimeTicks ?? meta.json.RunTimeTicks ?? 0&
     video.directPlaySupported = (m.playbackInfo.MediaSources[0].SupportsDirectPlay = true)
 
     ' For h264/hevc video, Roku spec states that it supports specfic encoding levels
@@ -600,6 +601,7 @@ sub LoadItems_AddVideoContent(video as object, mediaSourceId as dynamic, audio_s
     if m.playbackInfo.MediaSources[0].MediaStreams.Count() > 0 and meta.live = false
         tryDirectPlay = m.global.session.user.settings["playback.tryDirect.h264ProfileLevel"] and m.playbackInfo.MediaSources[0].MediaStreams[0].codec = "h264"
         tryDirectPlay = tryDirectPlay or (m.global.session.user.settings["playback.tryDirect.hevcProfileLevel"] and m.playbackInfo.MediaSources[0].MediaStreams[0].codec = "hevc")
+        if m.top.playbackMethod = PlaybackMethod.FORCETRANSCODEALLOWREMUX or m.top.playbackMethod = PlaybackMethod.FORCETRANSCODEDISABLEREMUX then tryDirectPlay = false
         if tryDirectPlay and isValid(m.playbackInfo.MediaSources[0].TranscodingUrl)
             transcodingReasons = getTranscodeReasons(m.playbackInfo.MediaSources[0].TranscodingUrl)
             if transcodingReasons.Count() = 1 and transcodingReasons[0] = "VideoLevelNotSupported"

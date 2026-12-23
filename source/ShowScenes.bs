@@ -8,6 +8,7 @@ import "pkg:/source/utils/minimalistRules.bs"
 import "pkg:/source/utils/misc.bs"
 import "pkg:/source/utils/parentalControls.bs"
 import "pkg:/source/utils/signInPin.bs"
+import "pkg:/source/utils/rokuSignInEmail.bs"
 
 const minimumServerVersion = [10, 9, 0]
 
@@ -26,9 +27,7 @@ function LoginFlow()
 
     m.serverSelection = "Saved"
     if startOver
-        SendPerformanceBeacon("AppDialogInitiate")
         m.serverSelection = CreateServerGroup()
-        SendPerformanceBeacon("AppDialogComplete")
         if m.serverSelection = "backPressed"
             m.global.sceneManager.callFunc("clearScenes")
             return false
@@ -56,8 +55,6 @@ function LoginFlow()
 
     if activeUser = invalid
         user_select:
-        SendPerformanceBeacon("AppDialogInitiate") ' Roku Performance monitoring - Dialog Starting
-
         publicUsers = GetPublicUsers()
         numPubUsers = 0
         if isValid(publicUsers) then numPubUsers = publicUsers.count()
@@ -105,7 +102,6 @@ function LoginFlow()
             end if
             ' push all users to the user select view
             userSelected = CreateUserSelectGroup(publicUsersNodes)
-            SendPerformanceBeacon("AppDialogComplete") ' Roku Performance monitoring - Dialog Closed
             if userSelected = "backPressed" or userSelected = "changeServer"
                 session.server.Delete()
                 unset_setting("server")
@@ -152,7 +148,6 @@ function LoginFlow()
 
         stopLoadingSpinner()
         passwordEntry = CreateSigninGroup(userSelected)
-        SendPerformanceBeacon("AppDialogComplete") ' Roku Performance monitoring - Dialog Closed
         if passwordEntry = "backPressed"
             if numPubUsers > 0
                 goto user_select
@@ -289,17 +284,25 @@ sub DeleteFromServerList(urlToDelete)
     end if
 end sub
 
-' Roku Performance monitoring
-sub SendPerformanceBeacon(signalName as string)
-    if m.global.app_loaded = false
-        m.scene.signalBeacon(signalName)
-    end if
+' Roku measures the startup dialogs as one interval per process launch.
+' These flags live on Main and survive the profile runtime rebuild.
+sub BeginStartupDialogs()
+    if m.startupDialogStarted = true or m.global.app_loaded then return
+    m.startupDialogStarted = true
+    m.scene.signalBeacon("AppDialogInitiate")
+end sub
+
+sub CompleteStartupDialogs()
+    if m.startupDialogStarted <> true or m.startupDialogFinished = true then return
+    m.startupDialogFinished = true
+    m.scene.signalBeacon("AppDialogComplete")
 end sub
 
 function CreateServerGroup() as string
     m.embyConnectAuthenticated = false
     screen = CreateObject("roSGNode", "SetServerScreen")
     m.global.sceneManager.callFunc("pushScene", screen)
+    BeginStartupDialogs()
     port = CreateObject("roMessagePort")
 
     if isValid(m.global.session.server.url)
@@ -429,6 +432,7 @@ end function
 function CreateUserSelectGroup(users = [])
     group = CreateObject("roSGNode", "UserSelect")
     m.global.sceneManager.callFunc("pushScene", group)
+    BeginStartupDialogs()
     port = CreateObject("roMessagePort")
 
     group.itemContent = users
@@ -468,6 +472,7 @@ function CreateSigninGroup(user = "")
     group.user = user
 
     m.global.sceneManager.callFunc("pushScene", group)
+    BeginStartupDialogs()
     port = CreateObject("roMessagePort")
 
     group.observeField("quickConnectAuthenticated", port)
@@ -483,6 +488,7 @@ function CreateSigninGroup(user = "")
     password = config.content.getChild(1)
 
     group.observeField("backPressed", port)
+    rokuStore = RequestRokuSignInEmail(port)
 
     while true
         msg = wait(0, port)
@@ -495,7 +501,9 @@ function CreateSigninGroup(user = "")
             return "backPressed"
         else if type(msg) = "roSGNodeEvent"
             node = msg.getNode()
-            if isStringEqual(node, "submit")
+            if isNodeEvent(msg, "userData") and rokuStore <> invalid and msg.getRoSGNode().isSameNode(rokuStore)
+                ApplyRokuSignInEmail(rokuStore, msg.getData(), username)
+            else if isStringEqual(node, "submit")
                 startLoadingSpinner()
                 ' Validate credentials
                 activeUser = get_token(username.value, password.value)
@@ -545,6 +553,7 @@ end function
 function RunSetupWizard() as boolean
     group = CreateObject("roSGNode", "SetupWizard")
     m.global.sceneManager.callFunc("pushScene", group)
+    BeginStartupDialogs()
     port = CreateObject("roMessagePort")
     group.observeField("wizardDone", port)
 
@@ -577,6 +586,7 @@ function RunPinGate() as boolean
     stopLoadingSpinner()
     group = CreateObject("roSGNode", "PinGate")
     m.global.sceneManager.callFunc("pushScene", group)
+    BeginStartupDialogs()
     port = CreateObject("roMessagePort")
     group.observeField("unlocked", port)
 

@@ -8,6 +8,10 @@ import "pkg:/source/utils/detailButtons.bs"
 import "pkg:/source/utils/misc.bs"
 
 sub init()
+    uiLabel = m.top.findNode("artistLabel")
+    if uiLabel <> invalid then uiLabel.text = tr("Artist")
+    uiLabel = m.top.findNode("albumsLabel")
+    if uiLabel <> invalid then uiLabel.text = tr("Albums")
     m.loadStatus = ViewLoadStatus.INIT
     m.top.optionsAvailable = false
     m.top.overhangVisible = false

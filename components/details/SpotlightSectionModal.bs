@@ -25,6 +25,8 @@ const MODAL_CHIP_HEIGHT = 56
 const MODAL_CHIP_PAD = 32
 
 sub init()
+    uiLabel = m.top.findNode("seasonBack")
+    if uiLabel <> invalid then uiLabel.text = tr("Back to seasons")
     m.body = m.top.findNode("modalBody")
     m.seasonBack = m.top.findNode("seasonBack")
     m.seasonBack.observeField("buttonSelected", "returnToSeasonPicker")

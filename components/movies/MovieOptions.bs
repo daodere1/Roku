@@ -7,6 +7,12 @@ import "pkg:/source/enums/SubtitleSelection.bs"
 import "pkg:/source/utils/misc.bs"
 
 sub init()
+    uiLabel = m.top.findNode("playNormally")
+    if uiLabel <> invalid then uiLabel.title = tr("Play Normally")
+    uiLabel = m.top.findNode("forceTranscodeAllowRemux")
+    if uiLabel <> invalid then uiLabel.title = tr("Force Transcode (Allow Remux)")
+    uiLabel = m.top.findNode("forceTranscodeDisableRemux")
+    if uiLabel <> invalid then uiLabel.title = tr("Force Transcode (Remux Disabled)")
 
     m.buttons = m.top.findNode("buttons")
     m.buttons.buttons = [tr("Subtitles"), tr("Audio"), tr("Video"), tr("Options")]
@@ -20,22 +26,22 @@ sub init()
     m.selectedSubtitleIndex = SubtitleSelection.NONE
 
     m.optionMenu = m.top.findNode("optionMenu")
-    m.optionMenu.focusBitmapBlendColor = chainLookupReturn(m.global.session, "user.settings.colorCursor", ColorPalette.HIGHLIGHT)
-    m.optionMenu.focusedColor = ColorPalette.WHITE
+    m.optionMenu.focusBitmapBlendColor = "#F3C564E8"
+    m.optionMenu.focusedColor = "#15120D"
 
     m.menus = [m.top.findNode("subtitleMenu"), m.top.findNode("audioMenu"), m.top.findNode("videoMenu"), m.optionMenu]
 
     m.videoNames = []
     m.audioNames = []
 
-    m.top.findNode("videoMenu").focusBitmapBlendColor = chainLookupReturn(m.global.session, "user.settings.colorCursor", ColorPalette.HIGHLIGHT)
-    m.top.findNode("videoMenu").focusedColor = ColorPalette.WHITE
+    m.top.findNode("videoMenu").focusBitmapBlendColor = "#F3C564E8"
+    m.top.findNode("videoMenu").focusedColor = "#15120D"
 
-    m.top.findNode("audioMenu").focusBitmapBlendColor = chainLookupReturn(m.global.session, "user.settings.colorCursor", ColorPalette.HIGHLIGHT)
-    m.top.findNode("audioMenu").focusedColor = ColorPalette.WHITE
+    m.top.findNode("audioMenu").focusBitmapBlendColor = "#F3C564E8"
+    m.top.findNode("audioMenu").focusedColor = "#15120D"
 
-    m.top.findNode("subtitleMenu").focusBitmapBlendColor = chainLookupReturn(m.global.session, "user.settings.colorCursor", ColorPalette.HIGHLIGHT)
-    m.top.findNode("subtitleMenu").focusedColor = ColorPalette.WHITE
+    m.top.findNode("subtitleMenu").focusBitmapBlendColor = "#F3C564E8"
+    m.top.findNode("subtitleMenu").focusedColor = "#15120D"
 
     ' Animation
     m.fadeAnim = m.top.findNode("fadeAnim")

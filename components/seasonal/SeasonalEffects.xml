@@ -6,6 +6,7 @@
     <Timer id="resumeTimer" duration="0.7" repeat="false" />
   </children>
   <interface>
+    <field id="followersActive" type="boolean" value="false" />
     <!-- Builds the effect named in the settings, or keeps the one already built, and runs it -->
     <function name="play" />
     <!-- Holds the particles where they are while the screen is covered -->

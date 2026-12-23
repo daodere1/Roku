@@ -122,6 +122,8 @@ const BANNER_DOT_GAP = 6
 const BANNER_MAX_DOTS = 7
 
 sub init()
+    uiLabel = m.top.findNode("localizedLabel0")
+    if uiLabel <> invalid then uiLabel.text = tr("PAUSED")
     m.logoImage = m.top.findNode("logoImage")
     m.logoShadow = m.top.findNode("logoShadow")
     m.titleText = m.top.findNode("titleText")

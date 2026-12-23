@@ -161,7 +161,6 @@ function fetchServerGenres(userSession as object) as object
     addServerAuthorization(request, authHeader, userSession.serverUrl)
     request.AddHeader("Content-Type", "application/json")
     request.SetCertificatesFile("common:/certs/ca-bundle.crt")
-    request.InitClientCertificates()
     request.EnableEncodings(true)
 
     responseBody = request.GetToString()
@@ -223,7 +222,6 @@ function startGenreItemsRequest(userSession as object, genre as object, port as 
     addServerAuthorization(request, authHeader, userSession.serverUrl)
     request.AddHeader("Content-Type", "application/json")
     request.SetCertificatesFile("common:/certs/ca-bundle.crt")
-    request.InitClientCertificates()
     request.SetMessagePort(port)
     request.EnableEncodings(true)
 

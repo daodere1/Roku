@@ -94,6 +94,8 @@ sub init()
 end sub
 
 sub loadLibraries()
+    m.homeStartupClock = CreateObject("roTimespan")
+    m.homeStartupClock.Mark()
     m.LoadLibrariesTask.unobserveField("content")
     m.LoadLibrariesTask.observeField("content", "onLibrariesLoaded")
     m.LoadLibrariesTask.control = "RUN"
@@ -159,6 +161,7 @@ sub updateSize()
     m.top.rowItemSpacing = [20, 0]
 
     ' Default size to movie poster (portrait primary images)
+    m.lastRowSizes = invalid
     m.top.rowItemSize = homeRowItemSizes.MOVIE_POSTER
 
     m.top.visible = true
@@ -362,17 +365,16 @@ sub processUserSections()
 
     ' Queue every configured row; SpeshTV's scheduler prioritizes nearby rows while
     ' continuing to fill offscreen rows with bounded background concurrency.
+    resolvedSections = []
     for i = 0 to homeSectionCount() - 1
         sectionName = getResolvedSectionName(i)
+        resolvedSections.push(sectionName)
         m.expectedRowCount = m.expectedRowCount + getExpectedRowContribution(sectionName)
     end for
 
     ' Add home sections in order based on user settings
     loadedSections = 0
-    for i = 0 to homeSectionCount() - 1
-        sectionName = getResolvedSectionName(i)
-
-
+    for each sectionName in resolvedSections
         sectionLoaded = false
         if sectionName <> "none"
             sectionLoaded = addHomeSection(sectionName)
@@ -395,6 +397,7 @@ end sub
 '
 sub onLibrariesLoaded()
     ' save data for other functions
+    if not m.global.app_loaded then print "[SpeshTV launch] Libraries returned (ms): "; m.homeStartupClock.TotalMilliseconds()
     m.libraryData = m.LoadLibrariesTask.content
     m.LoadLibrariesTask.unobserveField("content")
     m.LoadLibrariesTask.content = []
@@ -448,8 +451,11 @@ end function
 sub addOrUpdateHomeRow(row as object, sectionName as string, originalSectionKey as string)
     row.id = originalSectionKey
     signature = homeRowSignature(row)
-    if sectionExists(sectionName, originalSectionKey)
-        previous = m.top.content.getChild(getSectionIndex(sectionName, originalSectionKey))
+    ' getSectionIndex returns the child count when no row matches.
+    rowIndex = getSectionIndex(sectionName, originalSectionKey)
+    hasMatch = rowIndex >= 0 and rowIndex < m.top.content.getChildCount()
+    if hasMatch
+        previous = m.top.content.getChild(rowIndex)
         previousSignature = previous.hasField("speshHomeSignature") ? previous.speshHomeSignature : homeRowSignature(previous)
         if not isHomePlaceholderRow(previous) and previousSignature = signature then return
     else
@@ -463,8 +469,8 @@ sub addOrUpdateHomeRow(row as object, sectionName as string, originalSectionKey 
         end for
     end if
     row.addFields({speshHomeSignature: signature})
-    if sectionExists(sectionName, originalSectionKey)
-        m.top.content.replaceChild(row, getSectionIndex(sectionName, originalSectionKey))
+    if hasMatch
+        m.top.content.replaceChild(row, rowIndex)
     else
         m.top.content.insertChild(row, getOriginalSectionIndex(originalSectionKey))
     end if
@@ -472,8 +478,7 @@ sub addOrUpdateHomeRow(row as object, sectionName as string, originalSectionKey 
     setRowItemSize()
     if row.getChildCount() > 0
         if not m.global.app_loaded
-            m.top.signalBeacon("AppLaunchComplete")
-            m.global.app_loaded = true
+            signalHomeReady(row.id)
         end if
         loadingTimerComplete()
     end if
@@ -493,6 +498,7 @@ sub sortHomeRows()
 
     ' Score every row once rather than recomputing during each comparison
     indexes = []
+    orderChanged = false
     for each child in children
         indexes.push(getOriginalSettingIndexForNode(child, matchers))
     end for
@@ -504,6 +510,7 @@ sub sortHomeRows()
         j = i - 1
         while j >= 0
             if indexes[j] > keyIndex
+                orderChanged = true
                 children[j + 1] = children[j]
                 indexes[j + 1] = indexes[j]
                 j = j - 1
@@ -516,14 +523,6 @@ sub sortHomeRows()
     end for
 
     ' Rebuilding the row list drops focus, so only do it when the order actually changed
-    existingChildren = m.top.content.getChildren(-1, 0)
-    orderChanged = false
-    for i = 0 to numChildren - 1
-        if not existingChildren[i].isSameNode(children[i])
-            orderChanged = true
-            exit for
-        end if
-    end for
     if not orderChanged then return
 
     m.top.content.removeChildren(children)
@@ -639,11 +638,15 @@ sub setRowItemSize()
 
     for i = 0 to homeSections.count() - 1
         if homeSections[i].getChildCount() > 0 then m.emptySections.Delete(LCase(homeSections[i].title).Replace(" ", ""))
-        cursor = isValid(homeSections[i].cursorSize) ? homeSections[i].cursorSize : homeRowItemSizes.MOVIE_POSTER
+        cursor = homeSections[i].cursorSize ?? homeRowItemSizes.MOVIE_POSTER
         if modern and useModernCardsForRow(homeSections[i].id) then cursor = forceModernPortraitRow(homeSections[i], cursor)
         newSizeArray[i] = cursor
     end for
-    m.top.rowItemSize = newSizeArray
+    ' Reassigning identical dimensions can make RowList lay out all visible cells.
+    if speshRowSizesChanged(m.lastRowSizes, newSizeArray)
+        m.top.rowItemSize = newSizeArray
+        m.lastRowSizes = newSizeArray
+    end if
 
     ' If we have processed the expected number of content rows, stop the loading timer and run the complete function
     if m.expectedRowCount = m.processedRowCount
@@ -674,12 +677,19 @@ end function
 
 ' loadingTimerComplete: Event handler for when loading wait time has expired
 '
+sub signalHomeReady(section as string)
+    if isValid(m.homeStartupClock)
+        print "[SpeshTV launch] First Home row ("; section; ") from library request (ms): "; m.homeStartupClock.TotalMilliseconds()
+    end if
+    m.top.signalBeacon("AppLaunchComplete")
+    m.global.app_loaded = true
+end sub
+
 sub loadingTimerComplete()
     if not m.global.app_loaded
         for each row in m.top.content.getChildren(-1, 0)
             if row.getChildCount() > 0 and not isHomePlaceholderRow(row)
-                m.top.signalBeacon("AppLaunchComplete")
-                m.global.app_loaded = true
+                signalHomeReady(row.id)
                 exit for
             end if
         end for

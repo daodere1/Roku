@@ -12,6 +12,9 @@ sub main()
     check(parsed <> invalid, "valid JSON")
     check(InStr(1, payload, Chr(34) + "mediaId" + Chr(34)) > 0, "camelCase preserved")
     check(parsed.mediaId = 123, "numeric media ID")
+    tv = SeerrJsonFromPairs([{key: "mediaType", value: "tv"}, {key: "mediaId", value: "12345"}, {key: "seasons", value: [1, 2]}])
+    check(RequestBodyString({bodyJson: tv}) = "{""mediaType"":""tv"",""mediaId"":12345,""seasons"":[1,2]}", "TV request sends unquoted mediaId")
+    check(SeerrJsonFromPairs([{key: "tmdbId", value: "456"}]) = "{""tmdbId"":456}", "watchlist numeric TMDB ID")
     check(parsed.serverId = 1 and parsed.profileId = 2, "numeric server/profile IDs")
     check(parsed.is4k = false, "HD boolean")
     check(parsed.rootFolder = folder, "escaped folder round trip")
@@ -23,6 +26,7 @@ sub main()
     check(PluginRequestError("{""message"":""No HD server configured""}") = "No HD server configured", "server message")
     check(PluginRequestError("{""FileContents"":""eyJtZXNzYWdlIjoiTWlzc2luZyBzZXJ2ZXIifQ==""}") = "Missing server", "proxy envelope")
     check(PluginRequestError("{}") = "Plugin request failed", "empty response")
+    check(PluginRequestError("{""errors"":[{""path"":""/body/profileId"",""message"":""must be integer""}]}") = "/body/profileId: must be integer", "validation array")
     print "SPESHTV SEERR REQUEST TESTS PASSED"
 end sub
 

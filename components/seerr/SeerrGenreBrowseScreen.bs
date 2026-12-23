@@ -4,6 +4,14 @@ import "pkg:/source/utils/themeChrome.bs"
 import "pkg:/source/utils/tvKeyboard.bs"
 
 sub init()
+    uiLabel = m.top.findNode("sortButton")
+    if uiLabel <> invalid then uiLabel.text = tr("Sort")
+    uiLabel = m.top.findNode("filterButton")
+    if uiLabel <> invalid then uiLabel.text = tr("Filter")
+    uiLabel = m.top.findNode("loadingLabel")
+    if uiLabel <> invalid then uiLabel.text = tr("Loading...")
+    uiLabel = m.top.findNode("noResultsLabel")
+    if uiLabel <> invalid then uiLabel.text = tr("No results found")
     m.genreNameLabel = m.top.findNode("genreNameLabel")
     m.mediaGrid = m.top.findNode("mediaGrid")
     m.backdrop = m.top.findNode("backdrop")
@@ -388,9 +396,9 @@ sub UpdateInfoSection(item as object)
     ' Update type
     if item.mediaType <> invalid and item.mediaType <> ""
         if item.mediaType = "movie"
-            m.metaType.text = "Movie"
+            m.metaType.text = tr("Movie")
         else if item.mediaType = "tv"
-            m.metaType.text = "TV Series"
+            m.metaType.text = tr("TV Series")
         else
             m.metaType.text = item.mediaType
         end if

@@ -233,6 +233,8 @@ sub focusButton(index as integer)
 end sub
 
 sub focusFirstButton()
+    nav = getActiveNav(m.top.getScene())
+    if isValid(nav) and nav.isInFocusChain() then return
     if m.buttonGroups.count() > 0
         m.buttonGroups[0].setFocus(true)
         highlightButton(0)

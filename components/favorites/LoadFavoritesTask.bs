@@ -230,7 +230,6 @@ function startRequest(userSession as object, params as object, port as object) a
     addServerAuthorization(request, buildAuthHeaderForSession(userSession), userSession.serverUrl)
     request.AddHeader("Content-Type", "application/json")
     request.SetCertificatesFile("common:/certs/ca-bundle.crt")
-    request.InitClientCertificates()
     request.SetMessagePort(port)
     request.EnableEncodings(true)
 

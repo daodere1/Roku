@@ -4,6 +4,8 @@ sub init()
     m.top.focusedIconUri = ""
     m.top.showFocusFootprint = true
     m.top.minWidth = 0
+    m.top.focusBitmapUri = "pkg:/images/spesh-gold.9.png"
+    m.top.focusedTextColor = "#15120D"
 end sub
 
 '

@@ -274,6 +274,8 @@ sub onTrailerReturnFocus()
     if not isValid(target) or not isValid(active) then return
     if not active.isSameNode(target) or not target.visible then return
     if isValid(m.scene.dialog) then return
+    nav = getActiveNav(m.scene)
+    if isValid(nav) and nav.isInFocusChain() then return
     restoreFocusToNode(target)
 end sub
 

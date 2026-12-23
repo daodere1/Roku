@@ -11,7 +11,7 @@ sub loadThemes()
     m.top.errorMessage = ""
     themes = themeRegistry.GetAvailableThemes()
     if not isValidAndNotEmpty(themes)
-        m.top.errorMessage = "No themes available"
+        m.top.errorMessage = tr("No themes available")
         return
     end if
     m.top.themes = themes

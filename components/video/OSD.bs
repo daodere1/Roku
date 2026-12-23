@@ -272,12 +272,9 @@ sub buildSecondaryControls()
 end sub
 
 ' A previewPosition below zero means use the live playback position
-function formatOSDTimeSlot(slotKey as string, previewPosition as float) as string
-    slotMode = m.global.session.user.settings[slotKey] ?? "none"
+function formatOSDTimeSlot(slotMode as dynamic, previewPosition as float, position as dynamic, totalTime as dynamic) as string
+    slotMode = slotMode ?? "none"
     if slotMode = "none" or slotMode = "" then return ""
-
-    totalTime = m.top.positionTime + m.top.remainingPositionTime
-    position = previewPosition >= 0 ? previewPosition : m.top.positionTime
 
     if slotMode = "elapsed" then return secondsToHuman(position, true)
     if slotMode = "endsAt" then return tr("Ends at") + " " + endingTimeAt(previewPosition, totalTime - position)
@@ -296,12 +293,17 @@ end function
 
 ' Every slot is assigned so that switching one to None clears whatever it was holding
 sub renderOSDTimeSlots(previewPosition as float)
-    m.aboveLeft.text = formatOSDTimeSlot("playback.timeAboveLeft", previewPosition)
-    m.aboveRight.text = formatOSDTimeSlot("playback.timeAboveRight", previewPosition)
-    m.belowLeft.text = formatOSDTimeSlot("playback.timeBelowLeft", previewPosition)
-    m.belowRight.text = formatOSDTimeSlot("playback.timeBelowRight", previewPosition)
-    m.aboveCenter.text = formatOSDTimeSlot("playback.timeAboveCenter", previewPosition)
-    m.belowCenter.text = formatOSDTimeSlot("playback.timeBelowCenter", previewPosition)
+    ' Share one snapshot across the six labels, refreshed on every render.
+    settings = m.global.session.user.settings
+    position = m.top.positionTime
+    totalTime = position + m.top.remainingPositionTime
+    if previewPosition >= 0 then position = previewPosition
+    m.aboveLeft.text = formatOSDTimeSlot(settings["playback.timeAboveLeft"], previewPosition, position, totalTime)
+    m.aboveRight.text = formatOSDTimeSlot(settings["playback.timeAboveRight"], previewPosition, position, totalTime)
+    m.belowLeft.text = formatOSDTimeSlot(settings["playback.timeBelowLeft"], previewPosition, position, totalTime)
+    m.belowRight.text = formatOSDTimeSlot(settings["playback.timeBelowRight"], previewPosition, position, totalTime)
+    m.aboveCenter.text = formatOSDTimeSlot(settings["playback.timeAboveCenter"], previewPosition, position, totalTime)
+    m.belowCenter.text = formatOSDTimeSlot(settings["playback.timeBelowCenter"], previewPosition, position, totalTime)
 end sub
 
 ' Observer callbacks receive an event argument when they declare a parameter, so this stays bare

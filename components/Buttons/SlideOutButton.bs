@@ -21,16 +21,20 @@ end sub
 sub onFocusChanged()
     if m.top.hasFocus()
         m.buttonText.visible = true
-        m.buttonBackground.blendColor = m.top.focusBackground
+        m.buttonBackground.blendColor = "#14171EE8"
+        m.buttonText.color = "#F3C564"
+        m.buttonIcon.blendColor = "#F3C564"
         m.top.width = 275
     else
         m.buttonText.visible = false
+        m.buttonIcon.blendColor = "#FFFFFF"
         m.top.width = m.originalWidth
         onHighlightChanged()
     end if
 end sub
 
 sub onHighlightChanged()
+    if m.top.hasFocus() then return
     if m.top.highlighted
         m.buttonBackground.blendColor = m.top.highlightBackground
     else

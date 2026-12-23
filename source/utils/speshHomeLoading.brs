@@ -17,6 +17,14 @@ function speshHomeJobIndex(pending as object, running as object, focusedRow as i
     return -1
 end function
 
+function speshRowSizesChanged(previous as dynamic, sizes as object) as boolean
+    if previous = invalid or previous.Count() <> sizes.Count() then return true
+    for i = 0 to sizes.Count() - 1
+        if previous[i][0] <> sizes[i][0] or previous[i][1] <> sizes[i][1] then return true
+    end for
+    return false
+end function
+
 function speshHomeItemSignature(item as object) as string
     data = item.json
     if data = invalid then data = {}

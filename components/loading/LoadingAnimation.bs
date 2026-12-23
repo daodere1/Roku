@@ -186,7 +186,8 @@ sub buildArt(image as string, facingLeft as boolean)
         base.width = px * 2
         base.height = px * 2
         base.translation = [-px / 2, -px / 2]
-        buildSheet(`pkg:/images/loading/moon_${palette}_${px}.webp`, MOON_FRAMES, MOON_COLUMNS, 6)
+        sheetSize = (px = 170) ? 110 : px
+        buildSheet(`pkg:/images/loading/moon_${palette}_${sheetSize}.webp`, MOON_FRAMES, MOON_COLUMNS, 6)
     end if
 end sub
 

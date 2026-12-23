@@ -36,7 +36,7 @@
       <Vector2DFieldInterpolator key="[0.0, .5]" keyValue="[[0, -200], [0, 0]]" fieldToInterp="overhangContent.translation" />
     </Animation>
 
-    <Animation id="focusPillAnim" duration="0.15" repeat="false" easeFunction="outCubic">
+    <Animation id="focusPillAnim" duration="0.10" repeat="false" easeFunction="outCubic">
       <Vector2DFieldInterpolator id="focusPillPosInterp" key="[0.0, 1.0]" fieldToInterp="focusPill.translation" />
       <FloatFieldInterpolator id="focusPillWidthInterp" key="[0.0, 1.0]" fieldToInterp="focusPill.width" />
     </Animation>

@@ -3,6 +3,7 @@ import "pkg:/source/utils/misc.bs"
 namespace fontRegistry
 
     function FamilyToFont(family as dynamic) as dynamic
+        if family = "SpeshUISC" then return { uri: "pkg:/fonts/SpeshUISC.otf", scale: 1.0, separator: "·" }
         if not isValidAndNotEmpty(family) then return invalid
 
         ' Orbitron has no middle dot, so it names the separator it can draw

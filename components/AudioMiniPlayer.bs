@@ -190,6 +190,7 @@ sub paint()
     for i = 0 to m.actions.count() - 1
         button = m.buttons.getChild(i)
         buttonFocused = focused and m.focusIndex = i + 1
+        button.getChild(0).blendColor = "#F3C564E8"
         button.getChild(0).visible = buttonFocused
 
         icon = button.getChild(1)

@@ -25,7 +25,7 @@ sub resetProfileViews()
         end if
     end for
     errorLabel = m.top.createChild("Label")
-    errorLabel.setFields({id:"profileStartupError",translation:[220,360],width:1480,height:300,text:"Unable to start profiles. Reopen SpeshTV. Press Back to exit.",wrap:true,maxLines:5,horizAlign:"center",color:"#F3F5F6",visible:false})
+    errorLabel.setFields({id:"profileStartupError",translation:[220,360],width:1480,height:300,text:tr("Unable to start profiles. Reopen SpeshTV. Press Back to exit."),wrap:true,maxLines:5,horizAlign:"center",color:"#F3F5F6",visible:false})
     themeApply.ApplyToItem(m.top)
     m.top.disableRemote = false
     m.top.isLoading = false

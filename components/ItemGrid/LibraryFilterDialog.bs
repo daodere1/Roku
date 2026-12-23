@@ -7,6 +7,10 @@ import "pkg:/source/enums/TaskControl.bs"
 import "pkg:/source/utils/misc.bs"
 
 sub init()
+    uiLabel = m.top.findNode("headerText")
+    if uiLabel <> invalid then uiLabel.text = tr("TAB_FILTER")
+    uiLabel = m.top.findNode("submitButton")
+    if uiLabel <> invalid then uiLabel.text = tr("OK")
     m.top.filter = "All"
     m.originalOptions = {}
     m.submitButton = m.top.findNode("submitButton")
@@ -28,17 +32,17 @@ sub init()
     headerBorder.color = ColorPalette.LIGHTBLUE
 
     m.filterMenu = m.top.findNode("filterMenu")
-    m.filterMenu.focusBitmapBlendColor = chainLookupReturn(m.global.session, "user.settings.colorCursor", ColorPalette.HIGHLIGHT)
+    m.filterMenu.focusBitmapBlendColor = "#F3C564E8"
     m.filterMenu.focusFootprintBlendColor = ColorPalette.LIGHTHIGHLIGHT
-    m.filterMenu.focusedColor = ColorPalette.WHITE
+    m.filterMenu.focusedColor = "#15120D"
 
     filterOptionsBackdrop = m.top.findNode("filterOptionsBackdrop")
     filterOptionsBackdrop.color = ColorPalette.LIGHTGREY
 
     m.filterOptionsMenu = m.top.findNode("filterOptionsMenu")
-    m.filterOptionsMenu.focusBitmapBlendColor = chainLookupReturn(m.global.session, "user.settings.colorCursor", ColorPalette.HIGHLIGHT)
+    m.filterOptionsMenu.focusBitmapBlendColor = "#F3C564E8"
     m.filterOptionsMenu.focusFootprintBlendColor = ColorPalette.LIGHTHIGHLIGHT
-    m.filterOptionsMenu.focusedColor = ColorPalette.WHITE
+    m.filterOptionsMenu.focusedColor = "#15120D"
 
     m.filterMenu.observeField("itemFocused", "onFilterFocusChange")
 

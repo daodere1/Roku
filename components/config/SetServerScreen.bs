@@ -7,6 +7,18 @@ import "pkg:/source/utils/misc.bs"
 import "pkg:/source/utils/tvKeyboard.bs"
 
 sub init()
+    uiLabel = m.top.findNode("discoveredLabel")
+    if uiLabel <> invalid then uiLabel.text = tr("Discovered Servers")
+    uiLabel = m.top.findNode("addServerButton")
+    if uiLabel <> invalid then uiLabel.text = tr("Enter Server URL")
+    uiLabel = m.top.findNode("serverUrlTextbox")
+    if uiLabel <> invalid then uiLabel.hintText = tr("Enter server address")
+    uiLabel = m.top.findNode("connectButton")
+    if uiLabel <> invalid then uiLabel.text = tr("Connect")
+    uiLabel = m.top.findNode("cancelButton")
+    if uiLabel <> invalid then uiLabel.text = tr("Cancel")
+    uiLabel = m.top.findNode("versionLabel")
+    if uiLabel <> invalid then uiLabel.text = tr("SpeshTV version x.x.x")
     m.top.optionsAvailable = false
     m.top.setFocus(true)
 
@@ -60,7 +72,7 @@ sub init()
     m.cancelButton.observeField("buttonSelected", "onCancelButtonSelected")
 
     if isValid(m.versionLabel)
-        m.versionLabel.text = "SpeshTV version " + LCase(m.global.app.version)
+        m.versionLabel.text = tr("SpeshTV version ") + LCase(m.global.app.version)
     end if
 
     m.isManualEntryMode = false

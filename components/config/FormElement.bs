@@ -30,7 +30,7 @@ end sub
 sub onTextChanged()
     ' Change text color to white if there's text, otherwise grey for placeholder
     if m.value.text <> "" and m.value.text <> invalid
-        m.value.textColor = ColorPalette.WHITE
+        m.value.textColor = m.top.itemHasFocus ? "#15120D" : "#FFFFFF"
     else
         m.value.textColor = ColorPalette.DARKGREY
     end if
@@ -48,12 +48,14 @@ sub itemContentChanged()
 
     ' Update color based on whether text is present
     if data.value <> "" and data.value <> invalid
-        m.value.textColor = ColorPalette.WHITE
+        m.value.textColor = m.top.itemHasFocus ? "#15120D" : "#FFFFFF"
     else
         m.value.textColor = ColorPalette.DARKGREY
     end if
 end sub
 
 sub onFocusChanged()
-    m.pill.blendColor = m.top.itemHasFocus ? themeChrome.Token("inputBorderFocused", "0x00A4DCFF") : FORM_PILL_IDLE
+    m.value.hintTextColor = m.top.itemHasFocus ? "#15120D" : "#DDDDDD"
+    m.pill.blendColor = m.top.itemHasFocus ? "#F3C564E8" : FORM_PILL_IDLE
+    onTextChanged()
 end sub

@@ -2,6 +2,14 @@ import "pkg:/source/utils/misc.bs"
 import "pkg:/source/utils/SeerrUtils.bs"
 
 sub init()
+    uiLabel = m.top.findNode("discoverButton")
+    if uiLabel <> invalid then uiLabel.text = tr("Discover")
+    uiLabel = m.top.findNode("myRequestsButton")
+    if uiLabel <> invalid then uiLabel.text = tr("My Requests")
+    uiLabel = m.top.findNode("settingsButton")
+    if uiLabel <> invalid then uiLabel.text = tr("Settings")
+    uiLabel = m.top.findNode("warningLabel")
+    if uiLabel <> invalid then uiLabel.text = tr("Seerr not configured. Please go to Settings.")
     m.discoverButton = m.top.findNode("discoverButton")
     m.myRequestsButton = m.top.findNode("myRequestsButton")
     m.settingsButton = m.top.findNode("settingsButton")
@@ -20,13 +28,13 @@ sub UpdateStatus()
     config = GetSeerrConfig()
 
     if config.enabled
-        m.statusLabel.text = "Connected via server integration"
+        m.statusLabel.text = tr("Connected via server integration")
         m.warningLabel.visible = false
 
         m.discoverButton.visible = true
         m.myRequestsButton.visible = true
     else
-        m.statusLabel.text = "Not configured"
+        m.statusLabel.text = tr("Not configured")
         m.warningLabel.visible = true
 
         ' Disable all but settings

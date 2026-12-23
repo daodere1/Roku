@@ -1,5 +1,11 @@
 import "pkg:/source/utils/speshProfiles.bs"
 sub init()
+    uiLabel = m.top.findNode("heading")
+    if uiLabel <> invalid then uiLabel.text = tr("Who’s watching?")
+    uiLabel = m.top.findNode("status")
+    if uiLabel <> invalid then uiLabel.text = tr("Loading profiles…")
+    uiLabel = m.top.findNode("help")
+    if uiLabel <> invalid then uiLabel.text = tr("OK: choose · Down: manage profiles · Back: return")
     m.tiles = m.top.findNode("tiles")
     m.status = m.top.findNode("status")
     m.profiles = []
@@ -17,7 +23,7 @@ end sub
 
 sub requestProfiles(op as string)
     m.busy = true
-    m.status.text = "Loading profiles…"
+    m.status.text = tr("Loading profiles…")
     task = CreateObject("roSGNode", "SpeshProfilesTask")
     data = {op:op,owner:m.top.owner,serverUrl:m.top.serverUrl}
     if op = "select" then data.profileId = m.profiles[m.index].id
@@ -41,7 +47,7 @@ sub onReply(event as object)
     if not answer.ok
         if answer.op = "list" and (answer.status = 404 or answer.status = 405 or answer.status = 501)
             m.compatible = true
-            m.status.text = "Viewing profiles require SpeshTV Core 3.1.0.9 or newer. Press OK to continue with your original account, or Back to return."
+            m.status.text = tr("Viewing profiles require SpeshTV Core 3.1.0.9 or newer. Press OK to continue with your original account, or Back to return.")
             return
         end if
         m.mode = "profiles"
@@ -153,7 +159,7 @@ end sub
 sub onName()
     name = m.keyboard.text.Trim()
     if not speshProfiles.ValidName(name)
-        m.status.text = "Enter a name between 1 and 24 characters."
+        m.status.text = tr("Enter a name between 1 and 24 characters.")
         return
     end if
     m.edit.name = name

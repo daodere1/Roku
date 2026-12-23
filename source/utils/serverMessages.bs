@@ -223,7 +223,9 @@ namespace serverMessages
     sub LoadCache()
         m.global.serverMessagesRead = serverMessages.ReadIds()
 
-        cached = ReadAsciiFile(serverMessages.CachePath())
+        messagesCacheFile = serverMessages.CachePath()
+        if not CreateObject("roFileSystem").Exists(messagesCacheFile) then return
+        cached = ReadAsciiFile(messagesCacheFile)
         if not isValidAndNotEmpty(cached) then return
 
         list = serverMessages.ParseList(ParseJSON(cached))

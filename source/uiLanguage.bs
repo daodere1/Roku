@@ -1,0 +1,12 @@
+' The package builder redirects UI tr() calls here. Keep dynamic server
+' titles and unrecognised keys intact, including their original casing.
+function speshUiText(key as dynamic) as string
+    if key = invalid then return ""
+    globals = m.global
+    if globals = invalid then globals = GetGlobalAA().global
+    if globals = invalid then return tr(key)
+    if not globals.hasField("speshLocale") then return tr(key)
+    lang = globals.speshLanguage
+    if lang = invalid then return key
+    return lang.callFunc("lookupText", key) ?? key
+end function

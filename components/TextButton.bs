@@ -21,8 +21,7 @@ sub init()
 end sub
 
 sub onTextColorChanged()
-    m.top.unobserveField("textColor")
-    m.buttonText.color = m.top.textColor
+    onFocusChanged()
 end sub
 
 sub onFontSizeChanged()
@@ -39,15 +38,17 @@ end sub
 sub onFocusChanged()
     if m.top.disabled
         m.buttonBackground.blendColor = m.top.focus ? ColorPalette.DARKGREY : ColorPalette.MIDGREY
-        m.buttonText.color = m.top.focus ? ColorPalette.MIDGREY : m.top.textColor
+        m.buttonText.color = "#EFEFEF"
         return
     end if
 
     if m.top.focus
-        m.buttonText.color = m.top.focusTextColor
-        m.buttonBackground.blendColor = m.top.focusBackground
+        m.buttonText.color = "#15120D"
+        m.buttonBackground.blendColor = "#F3C564E8"
+        m.buttonIcon.blendColor = "#15120D"
         m.buttonIcon.uri = m.top.focusIcon <> "" ? m.top.focusIcon : m.top.icon
     else
+        m.buttonIcon.blendColor = m.top.iconBlendColor
         m.buttonText.color = m.top.textColor
         m.buttonBackground.blendColor = m.top.background
         m.buttonIcon.uri = m.top.icon
@@ -60,8 +61,7 @@ sub onDisabledChanged()
 end sub
 
 sub onBackgroundChanged()
-    m.top.unobserveField("background")
-    m.buttonBackground.blendColor = m.top.background
+    onFocusChanged()
 end sub
 
 sub onIconChanged()
@@ -70,7 +70,7 @@ sub onIconChanged()
 end sub
 
 sub onIconBlendColorChanged()
-    m.buttonIcon.blendcolor = m.top.iconBlendColor
+    m.buttonIcon.blendcolor = m.top.focus ? "#15120D" : m.top.iconBlendColor
 end sub
 
 sub onTextChanged()

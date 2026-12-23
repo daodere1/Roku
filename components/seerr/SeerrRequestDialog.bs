@@ -283,6 +283,9 @@ function rootFolderLabel() as string
 end function
 
 sub clearAdvancedSelection()
+    m.serverChosen = false
+    m.profileChosen = false
+    m.folderChosen = false
     m.selectedServer = invalid
     m.selectedProfileId = invalid
     m.selectedRootFolder = ""
@@ -442,9 +445,12 @@ sub submit()
         is4k: m.selected4k,
         seasons: seasons
     }
-    if isValid(m.selectedServer) then result.serverId = m.selectedServer.id
-    if isValid(m.selectedProfileId) then result.profileId = m.selectedProfileId
-    if isValidAndNotEmpty(m.selectedRootFolder) then result.rootFolder = m.selectedRootFolder
+    ' Display inferred defaults, but only override Seerr when the viewer chose an option.
+    if m.serverChosen or m.profileChosen or m.folderChosen
+        if isValid(m.selectedServer) then result.serverId = m.selectedServer.id.ToStr().ToInt()
+    end if
+    if m.profileChosen and isValid(m.selectedProfileId) then result.profileId = m.selectedProfileId.ToStr().ToInt()
+    if m.folderChosen and isValidAndNotEmpty(m.selectedRootFolder) then result.rootFolder = m.selectedRootFolder
 
     releaseFocus()
     m.top.result = result
@@ -520,11 +526,14 @@ sub onPickerResponse(event as object)
         option = m.pickerOptions[index]
         if m.pickerKey = "server"
             clearAdvancedSelection()
+            m.serverChosen = true
             m.selectedServer = option.value
             loadServerDetails()
         else if m.pickerKey = "profile"
+            m.profileChosen = true
             m.selectedProfileId = option.value
         else
+            m.folderChosen = true
             m.selectedRootFolder = option.value
         end if
     end if

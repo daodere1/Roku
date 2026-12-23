@@ -2,6 +2,8 @@ import "pkg:/source/api/Image.bs"
 import "pkg:/source/utils/misc.bs"
 
 sub init()
+    uiLabel = m.top.findNode("title")
+    if uiLabel <> invalid then uiLabel.text = tr("Next Episode")
     m.title = m.top.findNode("title")
     m.seasonEpisode = m.top.findNode("seasonEpisode")
     m.episodeName = m.top.findNode("episodeName")
@@ -21,7 +23,7 @@ sub onEpisodeDataChanged()
 
     ' Set season and episode number
     if isValid(episodeData.SeasonNumber) and isValid(episodeData.IndexNumber)
-        m.seasonEpisode.text = "Season " + str(episodeData.SeasonNumber) + ", Episode " + str(episodeData.IndexNumber)
+        m.seasonEpisode.text = tr("Season ") + str(episodeData.SeasonNumber) + ", Episode " + str(episodeData.IndexNumber)
     end if
 
     ' Set episode name

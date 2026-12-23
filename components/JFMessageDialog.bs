@@ -3,9 +3,9 @@ import "pkg:/source/utils/misc.bs"
 
 sub init()
     options = m.top.findNode("optionList")
-    options.focusBitmapBlendColor = chainLookupReturn(m.global.session, "user.settings.colorCursor", ColorPalette.HIGHLIGHT)
+    options.focusBitmapBlendColor = "#F3C564E8"
     options.color = "0xffffff"
-    options.focusedColor = "0xffffff"
+    options.focusedColor = "#15120D"
     options.setFocus(true)
 end sub
 

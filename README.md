@@ -4,12 +4,18 @@ SpeshTV is a customized Roku client for Jellyfin and compatible Emby servers, ba
 
 ![SpeshTV](images/logo.png)
 
+[Changelog](CHANGELOG.md) · [Localized Roku Store descriptions](store/roku-descriptions.md)
+
+## App language
+
+Open **Settings → General → Behavior → App Language** to follow the Roku language or choose English (US or UK), German, Spanish, Canadian French, Italian, Brazilian Portuguese, or Simplified Chinese. Restart SpeshTV to apply the selection. This setting changes the interface and leaves audio and subtitle preferences alone.
+
 ## SpeshTV features
 
 - Up to three viewing profiles with editable names and avatars, a launch picker, and Switch profile. Requires SpeshTV Core 3.1.0.9 or newer.
 - Profile 1 preserves existing history; additional profiles use isolated Jellyfin identities and session-only credentials. Continue Watching requests are explicitly scoped to the selected profile.
 
-- SpeshTV icons, splash screens, loading graphics, and the unified Spesh Cinematic theme: cinema black, gold actions, and blue focus.
+- SpeshTV icons, splash screens, loading graphics, and a cinema-black theme with translucent controls and gold focus highlights.
 - Studios chooser with nine streaming-service icons and network discovery.
 - Full-color service artwork, translucent navigation, and episode grids focused on the current/resumable episode or first unwatched episode.
 - Hold OK on episode cards (or press *) for permitted context actions, with watched/favorite/artwork updates preserving the open season panel. Physical Roku verification of the new episode hold behavior is pending.
@@ -32,6 +38,8 @@ Use Node.js 24 or later:
 npm ci
 npm test
 npm run build
+node test/package-audit.mjs
+node test/ui-locales.mjs
 ```
 
 The sideload ZIP is written to `out/`. Enable Developer Mode on your Roku, open its developer installer in a browser, and upload the ZIP. Developer credentials are configured locally and must never be committed.

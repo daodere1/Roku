@@ -144,6 +144,8 @@ end function
 sub writeRatingsCache(key as string, value as dynamic)
     cache = m.global.moonfinRatingsCache
     if not isValid(cache) then cache = {}
+    ' SceneGraph copies the whole associative array across threads on every write.
+    if cache.Count() >= 256 and not cache.DoesExist(key) then cache = {}
     cache[key] = value
     m.global.moonfinRatingsCache = cache
 end sub

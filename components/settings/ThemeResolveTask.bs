@@ -11,7 +11,7 @@ sub resolveTheme()
     m.top.errorMessage = ""
     theme = themeRegistry.GetThemeById(m.top.themeId)
     if not isValid(theme)
-        m.top.errorMessage = "Theme could not be loaded"
+        m.top.errorMessage = tr("Theme could not be loaded")
         return
     end if
     m.top.theme = theme

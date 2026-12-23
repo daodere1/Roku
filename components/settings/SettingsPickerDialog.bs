@@ -18,6 +18,16 @@ sub open()
     style = m.top.style
     palette = style.palette
     options = m.top.options
+    ' Display the native Chinese name even when the current Roku font is Latin.
+    for each option in options
+        if option.id = "zh_Hans"
+            pickerFont = CreateObject("roSGNode", "Font")
+            pickerFont.uri = "pkg:/fonts/SpeshUISC.otf"
+            pickerFont.size = palette.fonts.title.size
+            palette.fonts.title = pickerFont
+            exit for
+        end if
+    end for
     multi = m.top.multi
     checked = m.top.checked ?? []
 

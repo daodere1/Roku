@@ -813,7 +813,6 @@ function fetchTmdbRecommendations(tmdbId as string, mediaType as string) as obje
     url = "https://api.themoviedb.org/3/" + mediaType + "/" + tmdbId + "/recommendations?language=en-US&page=1"
     transfer = CreateObject("roUrlTransfer")
     transfer.SetCertificatesFile("common:/certs/ca-bundle.crt")
-    transfer.InitClientCertificates()
     transfer.AddHeader("Accept", "application/json")
     transfer.AddHeader("User-Agent", "SpeshTV/1.0")
 

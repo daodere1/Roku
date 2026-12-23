@@ -77,7 +77,6 @@ sub executeMultiServerRequests()
         request.SetUrl(url)
         request.SetMessagePort(port)
         request.SetCertificatesFile("common:/certs/ca-bundle.crt")
-        request.InitClientCertificates()
 
         ' Add auth header
         authHeader = buildAuthHeaderForSession(userSession)

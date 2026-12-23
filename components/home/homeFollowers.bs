@@ -4,6 +4,7 @@ import "pkg:/source/utils/misc.bs"
 ' scope, so m is the screen.
 
 sub followersInit()
+    m.seasonalEffects.observeFieldScoped("followersActive", "pointFollowers")
     m.followerLabelHeight = invalid
     m.homeRows.observeFieldScoped("rowItemFocused", "pointFollowers")
     m.homeRows.observeFieldScoped("focusedChild", "pointFollowers")
@@ -12,6 +13,7 @@ sub followersInit()
 end sub
 
 sub pointFollowers()
+    if not m.seasonalEffects.followersActive then return
     m.seasonalEffects.callFunc("pointAt", followersTarget())
 end sub
 

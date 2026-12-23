@@ -71,6 +71,7 @@ sub init()
     ' The rows borrow this font, so it is sized before any of them are built
     m.navLabelFont = m.top.findNode("navLabelFont").font
     m.navLabelFont.size = LABEL_SIZE
+    if m.global.speshLocale = "zh_Hans" then m.navLabelFont.uri = "pkg:/fonts/SpeshUISC.otf"
 
     m.isExpanded = false
     m.scrollY = 0
@@ -89,19 +90,19 @@ sub init()
     m.bgOpacity = 0.76
     m.bgColor = "0x0D0F13FF"
 
-    m.homeItem = createNavItem("home", "pkg:/images/icons/home.webp", "Home")
-    m.searchItem = createNavItem("search", "pkg:/images/icons/search-light.webp", "Search")
-    m.shuffleItem = createNavItem("shuffle", "pkg:/images/icons/shuffle.webp", "Shuffle", "0xFFFFFF")
-    m.favoritesItem = createNavItem("favorites", "pkg:/images/icons/heart.webp", "Favorites", "0xFFFFFF")
-    m.genresItem = createNavItem("genres", "pkg:/images/icons/masks.webp", "Genres", "0xFFFFFF")
-    m.liveTvItem = createNavItem("livetv", "pkg:/images/icons/livetv.webp", "Live TV", "0xFFFFFF")
-    m.seerrItem = createNavItem("seerr", "pkg:/images/icons/settings/seerr.webp", "Seerr")
-    m.librariesItem = createNavItem("libraries", "pkg:/images/icons/library.webp", "Libraries")
-    m.studiosItem = createNavItem("studios", "pkg:/images/achievements/movie_creation.webp", "Studios")
-    m.calendarItem = createNavItem("calendar", "pkg:/images/icons/osd/guide.webp", "Calendar")
-    m.messagesItem = createNavItem("messages", "pkg:/images/icons/messages.webp", "Messages")
-    m.friendsItem = createNavItem("friends", "pkg:/images/icons/friends.webp", "Friends")
-    m.settingsItem = createNavItem("settings", "pkg:/images/icons/settings.webp", "Settings")
+    m.homeItem = createNavItem("home", "pkg:/images/icons/home.webp", tr("Home"))
+    m.searchItem = createNavItem("search", "pkg:/images/icons/search-light.webp", tr("Search"))
+    m.shuffleItem = createNavItem("shuffle", "pkg:/images/icons/shuffle.webp", tr("Shuffle"), "0xFFFFFF")
+    m.favoritesItem = createNavItem("favorites", "pkg:/images/icons/heart.webp", tr("Favorites"), "0xFFFFFF")
+    m.genresItem = createNavItem("genres", "pkg:/images/icons/masks.webp", tr("Genres"), "0xFFFFFF")
+    m.liveTvItem = createNavItem("livetv", "pkg:/images/icons/livetv.webp", tr("Live TV"), "0xFFFFFF")
+    m.seerrItem = createNavItem("seerr", "pkg:/images/icons/settings/seerr.webp", tr("Requests"))
+    m.librariesItem = createNavItem("libraries", "pkg:/images/icons/library.webp", tr("Libraries"))
+    m.studiosItem = createNavItem("studios", "pkg:/images/achievements/movie_creation.webp", tr("Studios"))
+    m.calendarItem = createNavItem("calendar", "pkg:/images/icons/osd/guide.webp", tr("Calendar"))
+    m.messagesItem = createNavItem("messages", "pkg:/images/icons/messages.webp", tr("Messages"))
+    m.friendsItem = createNavItem("friends", "pkg:/images/icons/friends.webp", tr("Friends"))
+    m.settingsItem = createNavItem("settings", "pkg:/images/icons/settings.webp", tr("Settings"))
 
     loadNavbarSettings()
     m.global.observeField("session", "onSessionChanged")
@@ -298,10 +299,28 @@ function navContentHeight() as integer
     return total
 end function
 
+sub paintNavFocus(item as object, isFocused as boolean)
+    if isValid(item.icon)
+        item.icon.opacity = isFocused ? 1.0 : 0.6
+    end if
+    item.label.color = isFocused ? "#FFE5A8" : "#FFFFFF"
+    item.label.opacity = isFocused ? 1.0 : (item.isLibChild ? 0.5 : 0.6)
+end sub
+
+' A directional move changes selection only. Structural changes still run layoutSidebar.
+sub moveNavFocus(index as integer)
+    paintNavFocus(m.navItems[m.selectedIndex], false)
+    m.selectedIndex = index
+    paintNavFocus(m.navItems[index], true)
+    scrollToFocusedItem()
+    positionFocusPill()
+end sub
+
 sub layoutSidebar()
     ' The rail holds its items in the middle, and only gives that up once there
     ' are more of them than the band can show
     total = navContentHeight()
+    m.navHeight = total
     yCursor = 0
     if total < m.navAreaHeight then yCursor = (m.navAreaHeight - total) / 2
 
@@ -309,12 +328,8 @@ sub layoutSidebar()
         item = m.navItems[i]
         isFocused = (not m.avatarSelected and m.cardFocus < 0 and i = m.selectedIndex and m.sidebarHasFocus)
 
-        if isValid(item.icon)
-            item.icon.opacity = isFocused ? 1.0 : 0.6
-        end if
-
+        paintNavFocus(item, isFocused)
         item.label.visible = m.isExpanded
-        item.label.opacity = isFocused ? 1.0 : (item.isLibChild ? 0.5 : 0.6)
 
         yCursor += itemMargin(item)
         item.y = yCursor
@@ -340,9 +355,10 @@ sub scrollToFocusedItem()
     itemTop = focusedItem.y
     itemBottom = itemTop + itemHeight(focusedItem)
 
-    totalContentHeight = navContentHeight()
+    totalContentHeight = m.navHeight
     if totalContentHeight <= m.navAreaHeight
         if m.scrollY <> 0
+            m.scrollAnim.control = "stop"
             m.scrollY = 0
             m.navItemsGroup.translation = [0, 0]
         end if
@@ -370,6 +386,7 @@ sub scrollToFocusedItem()
         m.scrollY = targetScroll
         if isValid(m.scrollPosInterp) and isValid(m.scrollAnim)
             currentPos = m.navItemsGroup.translation
+            m.scrollAnim.control = "stop"
             m.scrollPosInterp.keyValue = [[currentPos[0], currentPos[1]], [0, targetScroll]]
             m.scrollAnim.control = "start"
         else
@@ -380,12 +397,14 @@ end sub
 
 sub positionFocusPill()
     if m.avatarSelected or m.cardFocus >= 0 or not m.sidebarHasFocus
+        m.focusPillAnim.control = "stop"
         m.focusPill.visible = false
         m.top.focusRect = []
         return
     end if
 
     if m.selectedIndex < 0 or m.selectedIndex >= m.navItems.count()
+        m.focusPillAnim.control = "stop"
         m.focusPill.visible = false
         m.top.focusRect = []
         return
@@ -411,6 +430,7 @@ sub positionFocusPill()
         currentWidth = m.focusPill.width
 
         if isValid(m.focusPillPosInterp) and isValid(m.focusPillWidthInterp) and isValid(m.focusPillAnim)
+            m.focusPillAnim.control = "stop"
             m.focusPillPosInterp.keyValue = [[currentPos[0], currentPos[1]], [pillX, pillY]]
             m.focusPillWidthInterp.keyValue = [currentWidth, pillWidth]
             m.focusPillAnim.control = "start"
@@ -753,11 +773,14 @@ sub onVisibleChange()
         if isValid(m.sidebarContent) then m.sidebarContent.translation = [0, 0]
         return
     end if
+    current = m.sidebarContent.translation
+    m.slideUpAnim.control = "stop"
+    m.slideDownAnim.control = "stop"
     if m.top.isVisible
-        m.slideUpAnim.control = "stop"
+        m.top.findNode("slideInPos").keyValue = [current, [0, 0]]
         m.slideDownAnim.control = "start"
     else
-        m.slideDownAnim.control = "stop"
+        m.top.findNode("slideOutPos").keyValue = [current, [-400, 0]]
         m.slideUpAnim.control = "start"
     end if
 end sub
@@ -809,8 +832,7 @@ function onKeyEvent(key as string, press as boolean) as boolean
             layoutSidebar()
             return true
         else
-            m.selectedIndex = m.selectedIndex - 1
-            layoutSidebar()
+            moveNavFocus(m.selectedIndex - 1)
             return true
         end if
 
@@ -821,8 +843,7 @@ function onKeyEvent(key as string, press as boolean) as boolean
             layoutSidebar()
             return true
         else if m.selectedIndex < maxIndex
-            m.selectedIndex = m.selectedIndex + 1
-            layoutSidebar()
+            moveNavFocus(m.selectedIndex + 1)
         else if m.musicCard.visible
             m.cardFocus = 0
             layoutSidebar()
@@ -1063,6 +1084,7 @@ sub paintMusicCard()
         button = m.musicCardButtons.getChild(i)
         focused = m.cardFocus = i + 1
         disc = button.getChild(0)
+        disc.blendColor = focused ? "#F3C564E8" : "#FFFFFF"
         disc.opacity = focused ? 1.0 : 0.1
 
         icon = button.getChild(1)

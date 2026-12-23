@@ -8,6 +8,24 @@ import "pkg:/source/enums/ViewLoadStatus.bs"
 import "pkg:/source/utils/misc.bs"
 
 sub init()
+    uiLabel = m.top.findNode("play")
+    if uiLabel <> invalid then uiLabel.text = tr("Play")
+    uiLabel = m.top.findNode("addToQueue")
+    if uiLabel <> invalid then uiLabel.text = tr("Queue")
+    uiLabel = m.top.findNode("shuffle")
+    if uiLabel <> invalid then uiLabel.text = tr("Shuffle")
+    uiLabel = m.top.findNode("instantMix")
+    if uiLabel <> invalid then uiLabel.text = tr("Instant Mix")
+    uiLabel = m.top.findNode("dotDotDot")
+    if uiLabel <> invalid then uiLabel.text = tr("More")
+    uiLabel = m.top.findNode("trackHeading")
+    if uiLabel <> invalid then uiLabel.text = tr("Track")
+    uiLabel = m.top.findNode("titleHeading")
+    if uiLabel <> invalid then uiLabel.text = tr("Title")
+    uiLabel = m.top.findNode("lengthHeading")
+    if uiLabel <> invalid then uiLabel.text = tr("Length")
+    uiLabel = m.top.findNode("playsHeading")
+    if uiLabel <> invalid then uiLabel.text = tr("Plays")
     m.loadStatus = ViewLoadStatus.INIT
 
     ' Load background image

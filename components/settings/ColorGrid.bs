@@ -2,6 +2,10 @@ import "pkg:/source/enums/String.bs"
 import "pkg:/source/utils/misc.bs"
 
 sub init()
+    uiLabel = m.top.findNode("highlightedColor")
+    if uiLabel <> invalid then uiLabel.text = tr("Highlighted Color:")
+    uiLabel = m.top.findNode("selectedColor")
+    if uiLabel <> invalid then uiLabel.text = tr("Selected Color:")
     m.highlightedColor = m.top.findNode("highlightedColor")
     m.highlightedColor.font.size = 20
 

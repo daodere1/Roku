@@ -6,6 +6,12 @@ import "pkg:/source/utils/config.bs"
 import "pkg:/source/utils/misc.bs"
 
 sub init()
+    uiLabel = m.top.findNode("loadingLabel")
+    if uiLabel <> invalid then uiLabel.text = tr("Loading genres...")
+    uiLabel = m.top.findNode("emptyLabel")
+    if uiLabel <> invalid then uiLabel.text = tr("No items found")
+    uiLabel = m.top.findNode("emptySubLabel")
+    if uiLabel <> invalid then uiLabel.text = tr("Your library appears to be empty")
     m.top.optionsAvailable = false
     m.top.overhangVisible = false
 

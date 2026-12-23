@@ -16,8 +16,8 @@
       <Rectangle id="scrollTrack" width="6" color="#FFFFFF26" visible="false" />
       <Rectangle id="scrollThumb" width="6" color="#FFFFFF99" visible="false" />
       <Group id="okButton">
-        <Poster id="okFill" uri="pkg:/images/playback/surface26.9.png" blendColor="#E6E6E6" />
-        <Label id="okLabel" horizAlign="center" vertAlign="center" color="#4C5059" />
+        <Poster id="okFill" uri="pkg:/images/playback/surface26.9.png" blendColor="#F3C564E8" />
+        <Label id="okLabel" horizAlign="center" vertAlign="center" color="#15120D" />
       </Group>
     </Group>
   </children>

@@ -93,7 +93,7 @@
 
       <Group id="quickConnectGroup" visible="false" translation="[40, 170]">
         <Label
-          text="Enter this code on your server's web dashboard:"
+          id="localizedLabel6" text="Enter this code on your server's web dashboard:"
           width="1120"
           height="35"
           font="font:SmallestSystemFont"

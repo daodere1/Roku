@@ -444,7 +444,7 @@ end sub
 ' Playback state change event handlers
 sub onStateChange()
     if isValid(m.view) and m.view.isSubtype("VideoPlayerView")
-        if m.view.speshManaged then return
+        if m.view.speshManaged or m.view.vodStartupPending then return
     end if
     ' If the state changed due to an error, we don't want to continue the queue
     if m.view.errorCode <> 0

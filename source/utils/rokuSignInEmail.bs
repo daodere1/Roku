@@ -1,0 +1,18 @@
+function RequestRokuSignInEmail(port as object) as dynamic
+    store = CreateObject("roSGNode", "ChannelStore")
+    if store = invalid then return invalid
+
+    info = CreateObject("roSGNode", "ContentNode")
+    info.addFields({ context: "signin" })
+    store.requestedUserDataInfo = info
+    store.requestedUserData = "email"
+    store.observeField("userData", port)
+    store.command = "getUserData"
+    return store
+end function
+
+sub ApplyRokuSignInEmail(store as object, result as dynamic, username as object)
+    store.unobserveField("userData")
+    if result = invalid or username.value <> "" then return
+    if isValidAndNotEmpty(result.email) then username.value = result.email
+end sub

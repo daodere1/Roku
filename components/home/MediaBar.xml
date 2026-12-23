@@ -260,7 +260,7 @@
             />
             <Label
                 translation="[12, 10]"
-                text="PAUSED"
+                id="localizedLabel0" text="PAUSED"
                 font="font:SmallBoldSystemFont"
                 color="0xFFFFFFFF"
             />

@@ -162,7 +162,6 @@ namespace upcomingEpisode
         url = "https://api.themoviedb.org/3/tv/" + tmdbId
         req = CreateObject("roUrlTransfer")
         req.SetCertificatesFile("common:/certs/ca-bundle.crt")
-        req.InitClientCertificates()
 
         ' v4 tokens go in the Authorization header, v3 keys go in the query string
         if Left(apiKey, 3) = "eyJ"

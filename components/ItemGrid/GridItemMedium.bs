@@ -108,8 +108,9 @@ sub itemContentChanged()
 
     if not isValid(itemData) then return
 
+    itemJson = itemData.json
     m.playedIndicator.data = {
-        played: playedState.ShowsWatchedCheck(itemData.json),
+        played: playedState.ShowsWatchedCheck(itemJson),
         favorite: chainLookupReturn(itemData, "json.UserData.IsFavorite", chainLookupReturn(itemData, "favorite", false)),
         unplayedCount: chainLookupReturn(itemData, "json.UserData.UnplayedItemCount", 0)
     }
@@ -117,12 +118,12 @@ sub itemContentChanged()
 
     ' Set Series and Episode Number for Extra Text
     extraPrefix = string.EMPTY
-    if isValid(itemData.json.ParentIndexNumber)
-        extraPrefix = "S" + StrI(itemData.json.ParentIndexNumber).trim()
+    if isValid(itemJson.ParentIndexNumber)
+        extraPrefix = "S" + StrI(itemJson.ParentIndexNumber).trim()
     end if
 
-    if isValid(itemData.json.IndexNumber)
-        extraPrefix = extraPrefix + "E" + StrI(itemData.json.IndexNumber).trim()
+    if isValid(itemJson.IndexNumber)
+        extraPrefix = extraPrefix + "E" + StrI(itemJson.IndexNumber).trim()
     end if
 
     if extraPrefix.len() > 0
@@ -131,34 +132,35 @@ sub itemContentChanged()
 
     m.itemTextExtra.text = extraPrefix + itemData.title
 
-    if isValidAndNotEmpty(itemData.json.Type)
-        if isStringEqual(itemData.json.Type, ItemType.STUDIO)
-            m.itemTextExtra.text = `${itemData.json.SeriesCount} ${tr("Series")}`
+    if isValidAndNotEmpty(itemJson.Type)
+        if isStringEqual(itemJson.Type, ItemType.STUDIO)
+            m.itemTextExtra.text = `${itemJson.SeriesCount} ${tr("Series")}`
         end if
 
-        if inArray([ItemType.MOVIE, ItemType.SERIES, ItemType.MUSICALBUM, ItemType.AUDIO, ItemType.PLAYLIST, ItemType.PROGRAM, ItemType.MUSICVIDEO], itemData.json.Type)
+        if inArray([ItemType.MOVIE, ItemType.SERIES, ItemType.MUSICALBUM, ItemType.AUDIO, ItemType.PLAYLIST, ItemType.PROGRAM, ItemType.MUSICVIDEO], itemJson.Type)
             m.itemTextExtra.text = itemData.SubTitle
         end if
     end if
 
     m.itemIcon.uri = string.EMPTY
 
-    if isValidAndNotEmpty(itemData.LookupCI("type"))
-        if isStringEqual(itemData.LookupCI("type"), ItemType.PHOTO)
+    contentType = itemData.LookupCI("type")
+    if isValidAndNotEmpty(contentType)
+        if isStringEqual(contentType, ItemType.PHOTO)
             m.itemIcon.uri = "pkg:/images/media_type_icons/photo.webp"
         end if
 
-        if isStringEqual(itemData.LookupCI("type"), ItemType.FOLDER)
+        if isStringEqual(contentType, ItemType.FOLDER)
             m.itemIcon.uri = "pkg:/images/media_type_icons/photoFolder.webp"
         end if
 
-        if isStringEqual(itemData.LookupCI("type"), ItemType.VIDEO)
+        if isStringEqual(contentType, ItemType.VIDEO)
             m.itemIcon.uri = "pkg:/images/media_type_icons/movie.webp"
         end if
     end if
 
     showLegacyTypeIcon = m.itemIcon.uri <> string.EMPTY
-    if isStringEqual(itemData.LookupCI("type"), ItemType.FOLDER)
+    if isStringEqual(contentType, ItemType.FOLDER)
         showLegacyTypeIcon = false
     end if
 
@@ -199,7 +201,7 @@ sub itemContentChanged()
         m.itemPoster.loadDisplayMode = m.topParent.imageDisplayMode
     end if
 
-    titleText = isValidAndNotEmpty(itemData.json.SeriesName) ? itemData.json.SeriesName : itemData.title
+    titleText = isValidAndNotEmpty(itemJson.SeriesName) ? itemJson.SeriesName : itemData.title
 
     posterURL = itemData.PosterUrl
     if not isSeerrResult

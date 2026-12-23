@@ -17,7 +17,7 @@ sub itemContentChanged(event as object)
 
     ' Set character name with "as " prefix
     if content.description <> invalid
-        m.characterName.text = "as " + content.description
+        m.characterName.text = tr("as ") + content.description
     end if
 
     ' Set profile image

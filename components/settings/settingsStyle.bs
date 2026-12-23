@@ -19,7 +19,7 @@ function BuildSettingsStyle(clean as boolean) as object
     accent = settingsArgb(themeChrome.Accent(), "#FF00A4DC")
     onSurface = settingsArgb(tokens.onSurface, "#FFFFFFFF")
     surface = settingsArgb(tokens.surface, "#FF1A1A1A")
-    buttonFocused = settingsArgb(tokens.buttonFocused, "#FFFFFFFF")
+    buttonFocused = settingsArgb("0xF3C564E8", "#FFF3C564")
     ink = settingsInkOn(buttonFocused)
 
     pixel = themeId = "8bit_hero"
@@ -220,7 +220,7 @@ function settingsFonts(clean as boolean, scale as float) as object
     }
 
     family = get_user_setting("ui.theme.fontFamily")
-    if not clean and fontRegistry.HasFamily(family)
+    if not clean and m.global.speshLocale <> "zh_Hans" and fontRegistry.HasFamily(family)
         ' The registry shrinks a face to sit where the system one would, so it's handed the size
         ' the system face would have had
         fonts.appTitle = fontRegistry.GetFont(family, sizes.appTitle)
@@ -231,6 +231,7 @@ function settingsFonts(clean as boolean, scale as float) as object
 end function
 
 function settingsFont(uri as string, size as integer) as object
+    if m.global.speshLocale = "zh_Hans" and uri <> settingsGlyphs.FONT_URI then uri = "pkg:/fonts/SpeshUISC.otf"
     key = uri + ":" + size.ToStr()
     if not isValid(m.settingsFontCache) then m.settingsFontCache = {}
     font = m.settingsFontCache[key]

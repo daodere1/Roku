@@ -1,4 +1,5 @@
 import "pkg:/source/api/EmbyConnect.bs"
+import "pkg:/source/utils/rokuSignInEmail.bs"
 import "pkg:/source/utils/session.bs"
 
 ' The normal scene loop stays responsive while the account/server requests run
@@ -41,6 +42,7 @@ function CreateEmbyConnectGroup() as boolean
     password = config.content.GetChild(1)
     config.setFocus(true)
     config.jumpToItem = 0
+    rokuStore = RequestRokuSignInEmail(port)
     succeeded = false
     canceled = false
 
@@ -48,6 +50,10 @@ function CreateEmbyConnectGroup() as boolean
         msg = wait(0, port)
         if isNodeEvent(msg, "backPressed") or (type(msg) = "roSGScreenEvent" and msg.isScreenClosed())
             exit while
+        end if
+        if isNodeEvent(msg, "userData") and rokuStore <> invalid and msg.getRoSGNode().isSameNode(rokuStore)
+            ApplyRokuSignInEmail(rokuStore, msg.getData(), username)
+            continue while
         end if
         if not isNodeEvent(msg, "buttonSelected") then continue while
         if username.value.Trim() = ""

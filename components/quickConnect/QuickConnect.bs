@@ -10,8 +10,8 @@ sub init()
 end sub
 
 sub runQuickConnect()
-    if isStringEqual(m.top.mode, "initiate")
-        initiateQuickConnect()
+    if isStringEqual(m.top.mode, "availability")
+        checkQuickConnectAvailability()
         return
     end if
 
@@ -19,22 +19,14 @@ sub runQuickConnect()
 end sub
 
 ' Runs on the task thread because roUrlTransfer can't be created on the render thread.
-sub initiateQuickConnect()
+sub checkQuickConnectAvailability()
     if isEmbyServer()
         m.top.initResult = { enabled: false }
         return
     end if
     resp = APIRequest("QuickConnect/Enabled")
 
-    if isStringEqual(getString(resp), "true")
-        json = initQuickConnect()
-        if isValid(json)
-            m.top.initResult = { enabled: true, json: json }
-            return
-        end if
-    end if
-
-    m.top.initResult = { enabled: false }
+    m.top.initResult = { enabled: isStringEqual(getString(resp), "true") }
 end sub
 
 sub monitorQuickConnect()

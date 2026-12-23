@@ -36,6 +36,7 @@ namespace fontApply
         if not isValid(root) then return
 
         family = get_user_setting("ui.theme.fontFamily")
+        if m.global.speshLocale = "zh_Hans" then family = "SpeshUISC"
         active = fontRegistry.HasFamily(family)
         if not active and not restore then return
 
@@ -66,6 +67,7 @@ namespace fontApply
 
         baseFont = node.themeBaseFont
         if not isValid(baseFont) then return
+        if family = "SpeshUISC" and baseFont.uri = "pkg:/fonts/SettingsIcons.ttf" then return
 
         if active
             baseSize = baseFont.size

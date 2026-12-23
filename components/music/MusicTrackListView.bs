@@ -9,6 +9,12 @@ import "pkg:/source/utils/detailButtons.bs"
 import "pkg:/source/utils/misc.bs"
 
 sub init()
+    uiLabel = m.top.findNode("libraryLabel")
+    if uiLabel <> invalid then uiLabel.text = tr("Music Library")
+    uiLabel = m.top.findNode("itemsLabel")
+    if uiLabel <> invalid then uiLabel.text = tr("Songs")
+    uiLabel = m.top.findNode("emptyText")
+    if uiLabel <> invalid then uiLabel.text = tr("No songs found")
     m.loadStatus = ViewLoadStatus.INIT
     m.top.optionsAvailable = false
     m.top.overhangVisible = false

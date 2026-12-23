@@ -45,7 +45,7 @@ sub init()
 
     m.lineHeights = {}
     m.scrollTop = 0
-    notes = ReadAsciiFile("pkg:/source/static/whatsNew/" + version + ".md")
+    notes = m.global.whatsNewNotes ?? ""
     if notes.Trim() = "" then notes = "Release notes are not bundled for this version. Visit github.com/daodere1/Roku/releases for details."
     m.noteBlocks = messageMarkdown.ParseBlocks(notes)
     layout()

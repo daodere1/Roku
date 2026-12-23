@@ -49,6 +49,7 @@ sub play()
     m.running = true
     m.top.visible = m.animations.count() > 0
     setFollowersRunning(true)
+    m.top.followersActive = m.followers.getChildCount() > 0
 end sub
 
 ' Kept for followers built later, so they show in the right place once their effect is picked
@@ -66,6 +67,7 @@ sub setFollowersRunning(running as boolean)
 end sub
 
 sub halt()
+    m.top.followersActive = false
     if m.running and not m.held then setControl("pause")
     m.resumeTimer.control = "stop"
     m.held = false

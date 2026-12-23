@@ -14,7 +14,7 @@ sub loadOptions()
     userId = m.top.userId
 
     if not isValidAndNotEmpty(userId)
-        m.top.errorMessage = "Missing user id"
+        m.top.errorMessage = tr("Missing user id")
         m.top.options = []
         return
     end if

@@ -853,7 +853,15 @@ function SeerrJsonFromPairs(pairs as object) as string
         if i > 0
             json = json + ","
         end if
-        json = json + SeerrEscapeJsonString(pairs[i].key) + ":" + SeerrFormatJsonValue(pairs[i].value)
+        key = pairs[i].key
+        value = pairs[i].value
+        json = json + SeerrEscapeJsonString(key) + ":"
+        ' SceneGraph can supply IDs as strings or boxed integers. Emit only integer tokens.
+        if (key = "mediaId" or key = "tmdbId") and value <> invalid
+            json = json + value.ToStr().ToInt().ToStr()
+        else
+            json = json + SeerrFormatJsonValue(value)
+        end if
     end for
 
     return json + "}"
@@ -887,7 +895,7 @@ function SeerrFormatJsonValue(value as dynamic) as string
         return "null"
     else if type(value) = "String" or type(value) = "roString"
         return SeerrEscapeJsonString(value)
-    else if type(value) = "Integer" or type(value) = "roInt"
+    else if type(value) = "Integer" or type(value) = "roInt" or type(value) = "roInteger"
         return value.ToStr()
     else if type(value) = "Boolean" or type(value) = "roBoolean"
         if value

@@ -25,6 +25,7 @@ sub Main (args as dynamic) as void
     m.global = m.screen.getGlobalNode()
     SaveAppToGlobal()
     SaveDeviceToGlobal()
+    installUiLanguage()
 
     session.Init()
     session.setRuntimeRequestContextValue("moonfin.userId", invalid)
@@ -71,6 +72,21 @@ sub Main (args as dynamic) as void
     if not isValid(m.profileRestartSelection) then m.global.speshProfileFence.callFunc("resumeRequests")
     'vscode_rdb_on_device_component_entry
 
+    ' The dialog runs on the render thread, so read the notes here on Main.
+    if m.whatsNewNotes = invalid
+        m.whatsNewNotes = ""
+        notesPath = "pkg:/source/static/whatsNew/" + m.global.app.version.ToStr().Trim() + ".md"
+        if CreateObject("roFileSystem").Exists(notesPath)
+            m.whatsNewNotes = ReadAsciiFile(notesPath)
+        else
+            releaseData = ParseJson(ReadAsciiFile("pkg:/source/static/release.json"))
+            if releaseData <> invalid
+                m.releaseHistory = releaseData.history
+                if m.releaseHistory.Count() > 0 then m.whatsNewNotes = m.releaseHistory[0].notes
+            end if
+        end if
+    end if
+
     playstateTask = CreateObject("roSGNode", "PlaystateTask")
     playstateTask.id = "playstateTask"
 
@@ -86,6 +102,7 @@ sub Main (args as dynamic) as void
 
     m.global.addFields({
         app_loaded: false,
+        whatsNewNotes: m.whatsNewNotes,
         homeNeedsRefresh: false,
         playstateTask: playstateTask,
         sceneManager: sceneManager,
@@ -123,6 +140,8 @@ sub Main (args as dynamic) as void
 
     app_start:
     stopAchievementsPoll()
+    homeStartupClock = CreateObject("roTimespan")
+    homeStartupClock.Mark()
     m.accessWatcher.userId = ""
 
     ' Hide both nav elements before login to prevent flash/overlap
@@ -174,9 +193,12 @@ sub Main (args as dynamic) as void
         set_user_setting("LastRunVersion", m.global.app.version)
         setUserColors()
         stopLoadingSpinner()
-        if not RunSetupWizard() then return
+        setupComplete = RunSetupWizard()
+        if not setupComplete then return
         startLoadingSpinner()
     end if
+
+    CompleteStartupDialogs()
 
     navPosition = get_user_setting("navbar.position")
     if isValid(sidebar)
@@ -196,9 +218,10 @@ sub Main (args as dynamic) as void
     sceneManager.callFunc("clearScenes")
 
     group = CreateHomeGroup()
-    group.callFunc("loadLibraries")
     stopLoadingSpinner()
     sceneManager.callFunc("pushScene", group)
+    print "[SpeshTV launch] Home mounted after runtime setup (ms): "; homeStartupClock.TotalMilliseconds()
+    group.callFunc("loadLibraries")
 
     m.scene.observeField("exit", m.port)
 
@@ -216,8 +239,12 @@ sub Main (args as dynamic) as void
     end if
 
     displayWhatsNewPopup(args)
-    startServerMessages()
-    startAchievementsPoll()
+    m.global.observeField("app_loaded", m.port)
+    startupFallback = m.scene.createChild("Timer")
+    startupFallback.duration = 15
+    startupFallback.observeField("fire", m.port)
+    startupFallback.control = "start"
+    startupJobsPending = true
 
     ' Handle input messages
     input = CreateObject("roInput")
@@ -227,7 +254,26 @@ sub Main (args as dynamic) as void
     device.setMessagePort(m.port)
     device.EnableScreensaverExitedEvent(true)
     device.EnableAudioGuideChangedEvent(true)
-    device.EnableLowGeneralMemoryEvent(true)
+    memoryMonitor = invalid
+    subscribed = false
+    osInfo = device.GetOSVersion()
+    majorOS = Val(osInfo.major)
+    if majorOS >= 13 or (majorOS = 12 and Val(osInfo.minor) >= 5)
+        memoryMonitor = CreateObject("roAppMemoryMonitor")
+        if memoryMonitor <> invalid
+            memoryMonitor.SetMessagePort(m.port)
+            availableKB = memoryMonitor.GetChannelAvailableMemory()
+            if majorOS >= 13
+                limits = memoryMonitor.GetChannelMemoryLimit()
+                if limits <> invalid then print "[SpeshTV memory] available KB "; availableKB; " limits "; FormatJson(limits)
+            end if
+            if majorOS > 15 or (majorOS = 15 and Val(osInfo.minor) >= 2)
+                subscribed = memoryMonitor.EnableMemoryWarningEvent(true)
+                if subscribed then handleMemoryUsage(memoryMonitor.GetMemoryLimitPercent())
+            end if
+        end if
+    end if
+    if not subscribed then device.EnableLowGeneralMemoryEvent(true)
     device.EnableCodecCapChangedEvent(true)
 
     ' Check if we were sent content to play with the startup command (Deep Link)
@@ -253,11 +299,23 @@ sub Main (args as dynamic) as void
             return
         end if
 
+        if startupJobsPending
+            if m.global.app_loaded or (isNodeEvent(msg, "fire") and msg.getRoSGNode().isSameNode(startupFallback))
+                startupJobsPending = false
+                startupFallback.control = "stop"
+                startupFallback.unobserveField("fire")
+                m.scene.removeChild(startupFallback)
+                m.global.unobserveField("app_loaded")
+                startServerMessages()
+                startAchievementsPoll()
+            end if
+        end if
+
         if isNodeEvent(msg, "availableVersion")
             banner = m.scene.findNode("notificationBanner")
             if isValid(banner)
                 banner.callFunc("enqueue", [{
-                    title: "SpeshTV update available",
+                    title: tr("SpeshTV update available"),
                     body: msg.getData() + " is on the SpeshTV Roku releases page."
                 }])
             end if
@@ -420,6 +478,8 @@ sub Main (args as dynamic) as void
             accountDialog.callFunc("showDialog")
         else if isNodeEvent(msg, "state")
             onStateEvent(msg)
+        else if type(msg) = "roAppMemoryNotificationEvent"
+            handleMemoryUsage(memoryMonitor.GetMemoryLimitPercent())
         else if type(msg) = "roDeviceInfoEvent"
             onRoDeviceInfoEvent(msg)
         else if type(msg) = "roInputEvent"
@@ -571,6 +631,18 @@ function unlockNotices(unlocks as object) as object
     return notices
 end function
 
+function releaseNotesSince(previous as dynamic) as string
+    if m.releaseHistory = invalid or not isValidAndNotEmpty(previous) then return m.whatsNewNotes
+    blocks = [m.whatsNewNotes]
+    if previous = m.global.app.version then return m.whatsNewNotes
+    for i = 1 to m.releaseHistory.Count() - 1
+        entry = m.releaseHistory[i]
+        if entry.version = previous then exit for
+        blocks.push("## Version " + entry.version + Chr(10) + Chr(10) + entry.notes)
+    end for
+    return blocks.Join(Chr(10) + Chr(10))
+end function
+
 sub displayWhatsNewPopup(args)
     ' Bypass What's New popup if server is Jellyfin demo
     if isStringEqual(m.global.session.server.url, "https://demo.jellyfin.org/stable")
@@ -584,6 +656,7 @@ sub displayWhatsNewPopup(args)
 
     ' Has the current user run this version before?
     usersLastRunVersion = m.global.session.user.settings.lastRunVersion
+    m.global.whatsNewNotes = releaseNotesSince(usersLastRunVersion)
     if ChannelVersionUpdated(usersLastRunVersion)
         set_user_setting("LastRunVersion", m.global.app.version)
         ' show what's new popup
@@ -658,4 +731,35 @@ sub MigrateSettings()
     for each key in ["playback.timeAboveCenter", "playback.timeBelowCenter"]
         if isStringEqual(get_user_setting(key), "remaining") then set_user_setting(key, "timeRemaining")
     end for
+end sub
+
+sub handleMemoryUsage(percent as integer)
+    if percent < 80 then return
+    ' Drop disposable metadata without rebuilding the visible screen or interrupting playback.
+    m.global.moonfinRatingsCache = {}
+    diagnostics.General("Memory usage " + percent.ToStr() + "%, released ratings cache", diagnostics.LEVEL_WARN)
+end sub
+
+' Called from Main before any screens are created. Only the selected
+' language is read. A profile restart rebuilds the global node fields.
+sub installUiLanguage()
+    section = CreateObject("roRegistrySection", "SpeshTV")
+    choice = section.read("uiLanguage")
+    supported = { en_US: true, en_GB: true, de_DE: true, es_ES: true, fr_CA: true, it_IT: true, pt_BR: true, zh_Hans: true }
+    if not supported.doesExist(choice) then choice = m.global.device.locale
+    if choice = "es_MX" then choice = "es_ES"
+    if choice = "en_AU" then choice = "en_GB"
+    if not supported.doesExist(choice) then choice = "en_US"
+    m.global.addField("speshLanguage", "node", false)
+    m.global.addFields({ speshLocale: choice })
+
+    keys = ParseJson(ReadAsciiFile("pkg:/locale/en_US/keys.json"))
+    path = "pkg:/locale/" + choice + "/strings.json"
+    if choice = "zh_Hans" then path = "pkg:/source/static/zh_Hans.json"
+    values = ParseJson(ReadAsciiFile(path))
+    if keys = invalid or values = invalid then return
+    translator = CreateObject("roSGNode", "SpeshLanguage")
+    if translator.callFunc("configureLanguage", {keys: keys, values: values})
+        m.global.speshLanguage = translator
+    end if
 end sub

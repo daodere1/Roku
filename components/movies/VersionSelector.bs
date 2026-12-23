@@ -3,9 +3,11 @@ import "pkg:/source/enums/KeyCode.bs"
 import "pkg:/source/utils/misc.bs"
 
 sub init()
+    uiLabel = m.top.findNode("localizedLabel0")
+    if uiLabel <> invalid then uiLabel.text = tr("Select Version")
     m.versionMenu = m.top.findNode("versionMenu")
-    m.versionMenu.focusBitmapBlendColor = chainLookupReturn(m.global.session, "user.settings.colorCursor", ColorPalette.HIGHLIGHT)
-    m.versionMenu.focusedColor = ColorPalette.WHITE
+    m.versionMenu.focusBitmapBlendColor = "#F3C564E8"
+    m.versionMenu.focusedColor = "#15120D"
     m.versionMenu.observeField("itemSelected", "onVersionItemSelected")
 
     m.selectedVersionIndex = 0

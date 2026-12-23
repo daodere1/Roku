@@ -109,7 +109,7 @@ namespace MainAction
                 id: chainLookup(activeScene, "additionalParts.masterID"),
                 type: "partselect",
                 Track: {
-                    description: "Part 1"
+                    description: tr("Part 1")
                 }
             }]
         }

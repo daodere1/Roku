@@ -2,6 +2,20 @@ import "pkg:/source/utils/SeerrUtils.bs"
 import "pkg:/source/utils/tvKeyboard.bs"
 
 sub init()
+    uiLabel = m.top.findNode("titleLabel")
+    if uiLabel <> invalid then uiLabel.text = tr("Seerr Settings")
+    uiLabel = m.top.findNode("authLabel")
+    if uiLabel <> invalid then uiLabel.text = tr("Authentication Account Type:")
+    uiLabel = m.top.findNode("jellyffinSsoButton")
+    if uiLabel <> invalid then uiLabel.text = tr("Jellyfin Account")
+    uiLabel = m.top.findNode("localLoginButton")
+    if uiLabel <> invalid then uiLabel.text = tr("Local Account")
+    uiLabel = m.top.findNode("authStatusLabel")
+    if uiLabel <> invalid then uiLabel.text = tr("Not signed in")
+    uiLabel = m.top.findNode("signOutButton")
+    if uiLabel <> invalid then uiLabel.text = tr("Sign Out")
+    uiLabel = m.top.findNode("backButton")
+    if uiLabel <> invalid then uiLabel.text = tr("Back")
     m.jellyffinSsoButton = m.top.findNode("jellyffinSsoButton")
     if isEmbyServer() then m.jellyffinSsoButton.text = tr("Emby Account")
     m.localLoginButton = m.top.findNode("localLoginButton")
@@ -430,16 +444,16 @@ sub UpdateAuthStatusLabel()
         isAuthenticated = true
     end if
 
-    statusText = "Not signed in"
+    statusText = tr("Not signed in")
 
     if not IsPluginAuthAvailable(config)
-        statusText = "Seerr plugin unavailable"
+        statusText = tr("Seerr plugin unavailable")
         isAuthenticated = false
     else if isAuthenticated
         if userConfig.displayName <> invalid and userConfig.displayName <> ""
-            statusText = "Logged in as " + userConfig.displayName
+            statusText = tr("Logged in as ") + userConfig.displayName
         else
-            statusText = "Signed in to Seerr"
+            statusText = tr("Signed in to Seerr")
         end if
     end if
 

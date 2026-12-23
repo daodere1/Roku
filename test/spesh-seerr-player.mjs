@@ -11,7 +11,15 @@ const program = new bsc.Program({ rootDir: folder, sourceMap: false });
 try {
     let source = 'namespace bslib\n' + bslib.source + '\nend namespace\n';
     source += await readFile('source/enums/KeyCode.bs', 'utf8');
+    const discovery = await readFile('components/seerr/SeerrDiscoveryScreen.bs', 'utf8');
+    const init = discovery.match(/sub init\(\)[\s\S]*?end sub/i)[0];
+    const layout = init.indexOf('applyModernLayout()');
+    for (const id of ['searchButton', 'requestsButton']) {
+        const lookup = init.indexOf(`m.${id} = m.top.findNode("${id}")`);
+        assert.ok(lookup >= 0 && lookup < layout, `${id} must exist before modern layout`);
+    }
     const extracts = [
+        ['source/utils/misc.bs', ['getActiveNav'], 'unused'],
         ['components/home/TrailerPreviewTask.bs', ['trailerFileSize', 'trailerHeaderSize'], 'unused'],
         ['components/data/SceneManager.bs', ['trailerPathExpired', 'onTrailerReturnFocus'], 'unused'],
         ['components/video/VideoPlayerView.bs', ['subtitleDownloadOwnsInput'], 'unused'],

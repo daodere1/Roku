@@ -9,6 +9,10 @@ import "pkg:/source/utils/detailSectionLayout.bs"
 import "pkg:/source/utils/misc.bs"
 
 sub init()
+    uiLabel = m.top.findNode("albumLabel")
+    if uiLabel <> invalid then uiLabel.text = tr("Album")
+    uiLabel = m.top.findNode("tracksLabel")
+    if uiLabel <> invalid then uiLabel.text = tr("Tracks")
     m.loadStatus = ViewLoadStatus.INIT
     m.top.optionsAvailable = false
     m.top.overhangVisible = false

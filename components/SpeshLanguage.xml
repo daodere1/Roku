@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component name="SpeshLanguage" extends="Node">
+  <interface>
+    <function name="configureLanguage" />
+    <function name="lookupText" />
+  </interface>
+</component>

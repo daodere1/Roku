@@ -32,31 +32,31 @@
     </Group>
     <!-- The info comes up as the neighbouring cells slide, so this matches
          modernShiftAnim in HomeItem.xml -->
-    <Animation id="mfInfoFadeIn" duration="0.2" repeat="false" easeFunction="outExpo">
+    <Animation id="mfInfoFadeIn" duration="0.12" repeat="false" easeFunction="outExpo">
       <FloatFieldInterpolator id="mfInfoOp" key="[0.0, 1.0]" keyValue="[0.0, 1.0]" fieldToInterp="mfInfo.opacity" />
     </Animation>
 
     <!-- Moving to another card fades the old info out before the new one eases in -->
-    <Animation id="mfInfoFadeOut" duration="0.15" repeat="false" easeFunction="linear">
+    <Animation id="mfInfoFadeOut" duration="0.08" repeat="false" easeFunction="linear">
       <FloatFieldInterpolator id="mfInfoFadeOutOp" key="[0.0, 1.0]" keyValue="[1.0, 0.0]" fieldToInterp="mfInfo.opacity" />
     </Animation>
 
-    <Animation id="mfInfoSwapIn" duration="0.3" repeat="false" easeFunction="inOutQuad">
+    <Animation id="mfInfoSwapIn" duration="0.16" repeat="false" easeFunction="inOutQuad">
       <FloatFieldInterpolator id="mfInfoSwapInOp" key="[0.0, 1.0]" keyValue="[0.0, 1.0]" fieldToInterp="mfInfo.opacity" />
     </Animation>
 
-    <Animation id="mfDetailsFadeIn" duration="0.3" repeat="false" easeFunction="inOutQuad">
+    <Animation id="mfDetailsFadeIn" duration="0.16" repeat="false" easeFunction="inOutQuad">
       <FloatFieldInterpolator id="mfDetailsOp" key="[0.0, 1.0]" keyValue="[0.0, 1.0]" fieldToInterp="mfDetails.opacity" />
     </Animation>
 
     <!-- One crossfade per poster, named for the poster coming in -->
-    <Animation id="mfImageACrossfade" duration="0.3" repeat="false" easeFunction="inOutQuad">
+    <Animation id="mfImageACrossfade" duration="0.16" repeat="false" easeFunction="inOutQuad">
       <FloatFieldInterpolator id="mfImageAIn" key="[0.0, 1.0]" keyValue="[0.0, 1.0]" fieldToInterp="mfImageA.opacity" />
       <FloatFieldInterpolator id="mfImageAOut" key="[0.0, 1.0]" keyValue="[1.0, 0.0]" fieldToInterp="mfImageB.opacity" />
       <FloatFieldInterpolator id="mfImageABackdrop" key="[0.0, 1.0]" keyValue="[0.0, 0.0]" fieldToInterp="mfBackdrop.opacity" />
     </Animation>
 
-    <Animation id="mfImageBCrossfade" duration="0.3" repeat="false" easeFunction="inOutQuad">
+    <Animation id="mfImageBCrossfade" duration="0.16" repeat="false" easeFunction="inOutQuad">
       <FloatFieldInterpolator id="mfImageBIn" key="[0.0, 1.0]" keyValue="[0.0, 1.0]" fieldToInterp="mfImageB.opacity" />
       <FloatFieldInterpolator id="mfImageBOut" key="[0.0, 1.0]" keyValue="[1.0, 0.0]" fieldToInterp="mfImageA.opacity" />
       <FloatFieldInterpolator id="mfImageBBackdrop" key="[0.0, 1.0]" keyValue="[0.0, 0.0]" fieldToInterp="mfBackdrop.opacity" />

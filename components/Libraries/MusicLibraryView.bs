@@ -74,6 +74,14 @@ sub setupNodes()
 end sub
 
 sub init()
+    uiLabel = m.top.findNode("sortLabel")
+    if uiLabel <> invalid then uiLabel.text = tr("Sort By")
+    uiLabel = m.top.findNode("sortOrderLabel")
+    if uiLabel <> invalid then uiLabel.text = tr("Sort Order")
+    uiLabel = m.top.findNode("filterLabel")
+    if uiLabel <> invalid then uiLabel.text = tr("TAB_FILTER")
+    uiLabel = m.top.findNode("viewLabel")
+    if uiLabel <> invalid then uiLabel.text = tr("TAB_VIEW")
     m.top.imageDisplayMode = "scaleToZoom"
     m.top.showItemTitles = "showonhover"
 

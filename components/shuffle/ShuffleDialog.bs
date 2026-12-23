@@ -17,6 +17,16 @@ const ROW_WIDTH = 1528
 const TICKS_PER_MINUTE = 600000000
 
 sub init()
+    uiLabel = m.top.findNode("badgeLabel")
+    if uiLabel <> invalid then uiLabel.text = tr("RANDOM SHUFFLE")
+    uiLabel = m.top.findNode("retryBtn")
+    if uiLabel <> invalid then uiLabel.text = tr("Try Again")
+    uiLabel = m.top.findNode("libraryShuffleBtn")
+    if uiLabel <> invalid then uiLabel.text = tr("LIBRARY SHUFFLE")
+    uiLabel = m.top.findNode("randomShuffleBtn")
+    if uiLabel <> invalid then uiLabel.text = tr("RANDOM SHUFFLE")
+    uiLabel = m.top.findNode("genresShuffleBtn")
+    if uiLabel <> invalid then uiLabel.text = tr("GENRES SHUFFLE")
     m.posterGroups = []
     m.posterScales = []
     m.posterImages = []

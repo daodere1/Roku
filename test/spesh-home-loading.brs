@@ -1,4 +1,10 @@
 sub main()
+    sizes = [[180,270], [464,270]]
+    check(speshRowSizesChanged(invalid, sizes), "initial dimensions")
+    check(not speshRowSizesChanged(sizes, [[180,270],[464,270]]), "same dimensions skip reflow")
+    check(speshRowSizesChanged(sizes, [[180,270]]), "removed row")
+    check(speshRowSizesChanged(sizes, [[464,270],[180,270]]), "rows reordered")
+    check(speshRowSizesChanged(sizes, [[180,271],[464,270]]), "height changed")
     early = {priority: 1, rowIndex: 0}
     late = {priority: 1, rowIndex: 8}
     progress = {priority: 0, rowIndex: 9}

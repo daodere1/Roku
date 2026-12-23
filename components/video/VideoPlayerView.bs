@@ -1351,8 +1351,10 @@ end sub
 ' A file the device wont open is asked for as a server remux first, then with its video
 ' transcoded to another codec. Empty once neither is left to try.
 function nextTranscodeStep() as string
-    if not m.isTranscoded then return PlaybackMethod.FORCETRANSCODEALLOWREMUX
-    if m.videoCodec = "" or m.LoadMetaDataTask.playbackMethod = PlaybackMethod.FORCETRANSCODEDISABLEREMUX then return string.EMPTY
+    method = m.LoadMetaDataTask.playbackMethod
+    if method = PlaybackMethod.FORCETRANSCODEDISABLEREMUX then return string.EMPTY
+    if not m.isTranscoded and method <> PlaybackMethod.FORCETRANSCODEALLOWREMUX then return PlaybackMethod.FORCETRANSCODEALLOWREMUX
+    if m.videoCodec = "" then return string.EMPTY
     return PlaybackMethod.FORCETRANSCODEDISABLEREMUX
 end function
 
@@ -1373,6 +1375,7 @@ end function
 ' @param {integer} maxRetries - how many retries a stream that played gets
 function retryAction(played as boolean, retries as integer, nextStep as string, maxRetries as integer) as string
     if not played
+        if retries >= maxRetries then return "fail"
         if nextStep <> "" then return "stepDown"
         if retries = 0 then return "server"
         return "fail"
@@ -1481,6 +1484,10 @@ sub onVideoContentLoaded(event as object)
         videoContent[0].content.SubtitleTracks = []
     end if
 
+    m.playbackCompleted = false
+    m.playbackReportFailed = false
+    m.playbackRuntimeTicks = videoContent[0].runtimeTicks ?? 0&
+    m.top.vodStartupPending = videoContent[0].content.live <> true and not isValid(m.liveChannel) and m.LoadMetaDataTask.isIntro <> true and not m.top.speshPreview and not m.hasPlayed
     m.top.content = videoContent[0].content
     m.top.PlaySessionId = videoContent[0].PlaySessionId
     m.top.videoId = videoContent[0].id
@@ -2394,7 +2401,26 @@ sub onState()
         ' start timer
         m.bufferCheckTimer.control = "start"
         m.bufferCheckTimer.ObserveField("fire", "bufferCheck")
+    else if m.top.vodStartupPending and (state = MediaPlaybackState.FINISHED or state = MediaPlaybackState.ERROR)
+        ' Some decoders send FINISHED immediately after ERROR. Keep the same queue entry.
+        if m.loadInFlight or m.startupFailed = true then return
+        m.playbackReportFailed = true
+        m.streamLoading = false
+        m.bufferCheckTimer.control = "stop"
+        if state = MediaPlaybackState.ERROR then noteAccessRefused()
+        diagnostics.Playback(`Stream ended before playback: ${state} ${m.top.errorCode} ${m.top.errorMsg} ${m.streamSummary}`, diagnostics.LEVEL_WARN)
+        nextStep = nextTranscodeStep()
+        if retryAction(false, m.playbackRetries, nextStep, REPLAY_RETRIES) = "fail"
+            m.startupFailed = true
+            m.top.control = VideoControl.STOP
+            showPlaybackErrorDialog(tr("Error During Playback"))
+        else
+            m.playbackRetries++
+            retryFromServer(nextStep, "Stream failed to start")
+        end if
+        return
     else if isStringEqual(m.top.state, MediaPlaybackState.ERROR)
+        m.playbackReportFailed = true
         errorInfo = FormatJson(m.top.errorInfo ?? {})
         diagnostics.Playback(`Player error ${m.top.errorCode} ${m.top.errorMsg}, ${m.top.errorStr}, ${errorInfo}, during ${m.streamSummary}`, diagnostics.LEVEL_WARN)
 
@@ -2464,6 +2490,8 @@ sub onState()
         end if
     else if isStringEqual(m.top.state, MediaPlaybackState.PLAYING)
         m.hasPlayed = true
+        m.top.vodStartupPending = false
+        m.playbackReportFailed = false
 
         ' Reset retry counter when playback is successful
         if m.playbackRetries > 0
@@ -2517,7 +2545,13 @@ sub onState()
         m.playbackTimer.control = "stop"
         ' A live stream has no end, so reaching one means the source starved, and the live recovery
         ' asks for the channel again
-        if not isValid(m.liveChannel) then ReportPlayback("stop")
+        if not isValid(m.liveChannel)
+            if m.top.content?.live <> true and m.playReported and m.playbackReportFailed <> true
+                reportPlaybackCompletion()
+            else
+                ReportPlayback("stop")
+            end if
+        end if
         m.playReported = false
     end if
 
@@ -2631,7 +2665,7 @@ end sub
 '
 ' Report playback to server
 sub ReportPlayback(state = "update" as string, ownTask = false as boolean)
-
+    if m.playbackCompleted = true then return
     if m.top.position = invalid then return
 
     params = playbackReportParams()
@@ -2646,11 +2680,23 @@ sub ReportPlayback(state = "update" as string, ownTask = false as boolean)
     sendPlaystate(state, params, ownTask or (state = "stop" and isValidAndNotEmpty(params.LiveStreamId)))
 end sub
 
+sub reportPlaybackCompletion()
+    if m.playbackCompleted = true then return
+    m.playbackCompleted = true
+    params = playbackReportParams()
+    durationTicks = m.playbackRuntimeTicks ?? 0&
+    if durationTicks <= 0 then durationTicks = int(m.top.duration ?? 0) * 10000000&
+    if durationTicks > 0 then params.PositionTicks = durationTicks
+    if not isValid(params.serverData) then params.serverData = activeServerContext()
+    restoreCaptionMode()
+    sendPlaystate("stop", params, true, false, m.videoReportTask)
+end sub
+
 function playbackReportParams() as object
     params = {
         "ItemId": m.top.id,
         "PlaySessionId": m.top.PlaySessionId,
-        "PositionTicks": int(m.top.position) * 10000000&, 'Ensure a LongInteger is used
+        "PositionTicks": int(m.top.position ?? 0) * 10000000&, 'Ensure a LongInteger is used
         "IsPaused": isStringEqual(m.top.state, MediaPlaybackState.PAUSED),
         "UserId": m.global.session.user.id
     }
@@ -2675,13 +2721,17 @@ sub restoreCaptionMode()
     m.originalClosedCaptionState = invalid
 end sub
 
-function sendPlaystate(state as string, params as object, ownTask as boolean, closeLiveStream = false as boolean) as object
+function sendPlaystate(state as string, params as object, ownTask as boolean, closeLiveStream = false as boolean, priorReport = invalid as dynamic) as object
     playstateTask = m.global.playstateTask
     if ownTask
         ' Held until it finishes, or a task nothing references can be collected mid flight
         playstateTask = CreateObject("roSGNode", "PlaystateTask")
         m.ownReportTasks.push(playstateTask)
         playstateTask.observeField("state", "onOwnReportTaskState")
+        playstateTask.priorReport = priorReport
+    else if not isValid(m.liveChannel) and m.top.content?.live <> true
+        if not isValid(m.videoReportTask) then m.videoReportTask = CreateObject("roSGNode", "PlaystateTask")
+        playstateTask = m.videoReportTask
     end if
     ' Set every time, or the shared task would keep the value from the last report
     playstateTask.setFields({ status: state, params: params, closeLiveStream: closeLiveStream })
