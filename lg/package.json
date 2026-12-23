@@ -1,0 +1,14 @@
+{
+  "name": "speshtv-webos",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "build": "ares-package app -o out",
+    "test": "node test.cjs",
+    "prebuild": "node -e \"require('fs').mkdirSync('out',{recursive:true})\""
+  },
+  "devDependencies": {
+    "@webos-tools/cli": "3.2.6",
+    "playwright-core": "1.66.1"
+  }
+}

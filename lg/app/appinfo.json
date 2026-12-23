@@ -1,0 +1,12 @@
+{
+  "id": "cc.oriemplx.speshtv",
+  "version": "0.1.0",
+  "vendor": "SpeshTV",
+  "type": "web",
+  "main": "index.html",
+  "title": "SpeshTV",
+  "icon": "icon.png",
+  "requiredACG": [],
+  "resolution": "1920x1080",
+  "disableBackHistoryAPI": true
+}
