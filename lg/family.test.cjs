@@ -91,3 +91,20 @@ test('TV PIN, Kids Mode, account scope, remote routes, rating inheritance, playb
     assert.deepEqual(errors,[]);
   } finally {await browser.close();}
 });
+
+test('discard stale responses after reauthentication and honor inherited custom ratings',async()=>{
+  const account={base:'https://tv',uid:'u',token:'one'};
+  const api={session:()=>({...account}),uid:'u',list:async()=>({Id:'s',OfficialRating:'G',CustomRating:'R'})};
+  const ctx={api,localStorage:{getItem(){},setItem(){}},home(){},t:s=>s};
+  ctx.window=ctx;
+  require('node:vm').runInNewContext(require('node:fs').readFileSync(__dirname+'/app/family.js','utf8'),ctx);
+  const pending=api.list('/Items');
+  account.token='two';
+  await assert.rejects(pending,/Restricted/);
+  ctx.family.save({ratings:['R']},false,'hash');
+  const episodes=[{Type:'Episode',SeriesId:'s'}];
+  assert.equal((await ctx.family.allowed(episodes)).length,0);
+  const filtered=ctx.family.allowed(episodes);
+  account.token='three';
+  await assert.rejects(filtered,/Restricted/);
+});

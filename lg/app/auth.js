@@ -3,10 +3,13 @@
   const translate = typeof window !== 'undefined' && window.t || (value => value);
   const key = 'spesh.lg.accounts.v1';
   const id = value => String(value || '').replace(/-/g, '').toLowerCase();
-  const same = (a,b) => a && b && a.base === b.base && id(a.uid) === id(b.uid);
+  const server = s => String(s.base).replace(/\/+$/, '');
+  const same = (a,b) => a && b && server(a) === server(b) && id(a.uid) === id(b.uid);
+  let storageFailed = false;
   function accounts() {
+    if (storageFailed) return [];
     try {
-      return JSON.parse(localStorage.getItem(key)).filter(s => s && s.uid && s.token && s.base);
+      return JSON.parse(localStorage.getItem(key)).filter(s => s && !s.owner && [s.uid,s.token,s.base].every(v => typeof v === "string" && v.trim()));
     } catch (_) { return []; }
   }
   function save(s, remove) {
@@ -16,7 +19,17 @@
   }
   window.forgetActiveAccount = function () {
     const s = api.session();
-    if (s) save(s.owner || s,true);
+    try {
+      if (s) {
+        const rows = accounts().filter(row => !same(row,s) && !same(row,s.owner));
+        localStorage.setItem(key, JSON.stringify(rows));
+      }
+      if (localStorage.removeItem) localStorage.removeItem('spesh.lg.profileActive');
+    } catch (_) {
+      // A failed storage write must not prevent the caller from logging out.
+      storageFailed = true;
+      notice(translate('Could not clear saved accounts on this TV.'));
+    }
   };
 
   // Validate without exposing a candidate session to other screens.
@@ -37,18 +50,22 @@
   }
 
   function picker(parent,cancel,live) {
+    let selection = 0;
     accounts().forEach(s => {
       const row = el(parent,'div','','auth-row');
       const label = (s.name || s.uid) + ' · ' + s.base;
       button(row,label,async () => {
-        if (cancel) cancel();
+        const attempt = ++selection;
+        const valid = cancel && cancel();
         await verify(s,false);
-        if (!live()) return;
+        if (!live() || selection !== attempt || (valid && !valid()) ||
+            !accounts().some(row => same(row,s) && row.token === s.token)) return;
         api.use(s);
         home();
       }).type = 'button';
       button(row,translate('Forget'),() => {
         if (!window.confirm(translate('Forget {0} on this TV?').replace('{0}', () => label))) return;
+        selection++;
         save(s,true);
         row.remove();
         parent.querySelector('button').focus();
@@ -104,7 +121,15 @@
     const cancel = () => { if (attempt % 2) reset(); };
     input.addEventListener('input',cancel);
     form.addEventListener('submit',cancel,true);
-    picker(box,cancel,() => form.isConnected);
+    let revision = 0;
+    const invalidate = () => { revision++; };
+    input.addEventListener('input',invalidate);
+    form.addEventListener('submit',invalidate,true);
+    picker(box,() => {
+      cancel();
+      const start = revision, run = attempt;
+      return () => start === revision && run === attempt;
+    },() => form.isConnected);
   };
 
   const colors = {blue:'#427AC7', gold:'#B88729', teal:'#237E82', purple:'#7955A8',
@@ -126,9 +151,16 @@
     const s = api.session();
     if (!s) return login();
     const main = screen(translate('Profiles'),root !== true);
-    const live = () => main.isConnected && api.session() && api.session().token === s.token;
+    const live = () => main.isConnected && same(api.session(),s) && api.session().token === s.token;
     const box = el(main,'section','','auth-options');
     button(box,translate('Back'),back).focus();
+    if (s.owner) {
+      button(box,translate('Return to main account'),async () => {
+        await verify(s.owner,false);
+        if (live()) { api.use(s.owner); home(); }
+      });
+      return;
+    }
     const pref = startupKey(s);
     const enabled = () => localStorage.getItem(pref) !== '0';
     const label = () => enabled() ? translate('Show profiles at launch: On') : translate('Show profiles at launch: Off');
@@ -141,20 +173,12 @@
     el(box,'h2',translate('Accounts'));
     el(box,'p',(s.name || s.uid) + ' · ' + s.base);
     button(box,translate('Add account or server'),async () => {
-      const owner = s.owner || s;
-      const name = await verify(owner,false);
+      const name = await verify(s,false);
       if (!live() || !window.confirm(translate('Keep {0} available without a password on this TV?').replace('{0}', () => name))) return;
-      save(Object.assign({},owner,{name}));
+      save({base:s.base,uid:s.uid,token:s.token,name});
       login();
     });
     picker(box,null,live);
-    if (s.owner) {
-      button(profiles,translate('Return to main account'),async () => {
-        await verify(s.owner,false);
-        if (live()) { api.use(s.owner); home(); }
-      });
-      return;
-    }
     function decorate() {
       if (!main.parentNode) return;
       const shell=main.parentNode;
@@ -254,12 +278,13 @@
           const select = button(line,name,async () => {
             if (!live()) return;
             const result = await api.post('/Spesh/Profiles/' + pid + '/Select',{});
+            if (!live()) return;
             const profile = result.profile || result.Profile || {};
             const uid = result.userId || result.UserId;
             const token = result.accessToken || result.AccessToken;
             const primary = pid === 'main';
             if ((profile.id || profile.Id) !== pid || !uid ||
-                (primary ? token || id(uid) !== id(s.uid) : !token || id(uid) === id(s.uid)))
+                (primary ? token || id(uid) !== id(s.uid) : !token || token === s.token || id(uid) === id(s.uid)))
               throw new Error(translate('Invalid viewing profile.'));
             const next = primary ? s : {base:s.base,uid,token,owner:s,name:profile.name || profile.Name};
             await verify(next,!primary);

@@ -92,3 +92,22 @@ test('ignore stale denial after profile change', async () => {
   assert.equal(await previous,false);
   assert.equal(c.generation,0);
 });
+
+test('401 blocks both lookups even during allowed hours and disabled users stay blocked',async()=>{
+  for(const mode of ['failure','status','disabled']){
+    const c=setup();
+    c.policy.AccessSchedules[0].DayOfWeek='Everyday';
+    if(mode==='disabled') c.policy.IsDisabled=true;
+    else c[mode]=401;
+    assert.equal(await c.accessCheck(),false);
+  }
+});
+
+test('storage failure cannot skip logout',async()=>{
+  const c=setup();
+  c.failure=403;
+  await c.accessCheck();
+  c.forgetActiveAccount=()=>{throw Error('storage')};
+  await assert.rejects(c.buttons['Sign out'](),/storage/);
+  assert.ok(c.loginShown && !c.account);
+});

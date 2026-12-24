@@ -7,6 +7,7 @@ const { pathToFileURL } = require('node:url');
     const p = await browser.newPage({ viewport:{width:1920,height:1080} });
     p.setDefaultTimeout(4500);
     const errors = [], reports = [], completed = [], watched = [];
+    p.on('console', m => { if (/content security policy/i.test(m.text())) errors.push(m.text()); });
     p.on('pageerror', e => errors.push(e.message));
     const clip = require('node:child_process').execFileSync('ffmpeg',[
       '-loglevel','error','-f','lavfi','-i','color=c=gold:s=320x180:d=1',
@@ -39,7 +40,7 @@ const { pathToFileURL } = require('node:url');
         {Items:[movie,{...movie,Id:'second',Name:'Second'}],TotalRecordCount:2};
       await r.fulfill({json:data,headers:{'Access-Control-Allow-Origin':'*'}});
     });
-    await p.goto(pathToFileURL(__dirname+'/app/index.html').href);
+    await p.goto(pathToFileURL(__dirname+(process.argv.includes('--ipk')?'/out/verified-'+require('./app/appinfo.json').version:'/app')+'/index.html').href);
     const key = k => p.keyboard.press(k);
     await p.fill('input[type=url]','https://example.invalid');
     await p.fill('input[type=text]','demo');
@@ -197,6 +198,10 @@ const { pathToFileURL } = require('node:url');
     await p.reload();
     await p.waitForSelector('nav');
     await settings.click();
+    assert.ok((await p.locator('main .metadata').last().textContent()).includes(require('./app/appinfo.json').version));
+    await p.click('main button:text-is("Privacy")');
+    await p.waitForSelector('main p:text("HTTPS")');
+    await key('Escape');
     p.once('dialog',d=>d.accept());
     await p.click('main button:text-is("Sign out")');
     await p.waitForSelector('form');

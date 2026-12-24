@@ -7,6 +7,7 @@
   const device = localStorage.getItem(key + '.device') ||
     'lg-' + Date.now() + '-' + Math.random().toString(36).slice(2);
   localStorage.setItem(key + '.device', device);
+  const version='0.4.0';
   let session = null;
   let active = null;
   let liveQueue = Promise.resolve();
@@ -24,7 +25,7 @@
     if (!s) throw new Error('Sign in to Jellyfin first');
     const headers = {
       Authorization: 'MediaBrowser Client="SpeshTV", Device="LG webOS", DeviceId="' +
-        device + '", Version="0.3.21"' + (s.token ? ', Token="' + s.token + '"' : '')
+        device + '", Version="'+version+'"' + (s.token ? ', Token="' + s.token + '"' : '')
     };
     const options = { headers, method: method || "GET" };
     if (body !== undefined) {
@@ -80,11 +81,16 @@
       const saved = JSON.parse(localStorage.getItem(key));
       if (!saved || !saved.base || !saved.token || !saved.uid) return false;
       const user = await request(saved, '/Users/Me');
-      if (user.Id !== saved.uid) return false;
+      if (!user || user.Id !== saved.uid || (user.Policy && user.Policy.IsDisabled)) {
+        localStorage.removeItem(key);
+        return false;
+      }
       session = saved;
       return true;
     } catch (error) {
-      if (error.status === 401 || error instanceof SyntaxError) localStorage.removeItem(key);
+      if ([401,403].includes(error.status) || error instanceof SyntaxError) {
+        try { localStorage.removeItem(key); } catch (_) {}
+      } else throw error;
       return false;
     }
   }
@@ -93,7 +99,8 @@
     const old = session;
     const finished = stop();
     session = null;
-    localStorage.removeItem(key);
+    try { localStorage.removeItem(key); }
+    catch (_) { if(typeof notice==='function')notice('Could not clear saved accounts on this TV.'); }
     await finished;
     if (old) await request(old, '/Sessions/Logout', null, null).catch(() => {});
   }
@@ -142,7 +149,9 @@
   }
 
   function stop() {
-    if (active) return active.finish(false);
+    // Logout must keep credentials valid until late tuner opens are closed.
+    const finished = active && active.finish(false);
+    return Promise.all([finished, liveQueue]).then(() => {});
   }
 
   function deviceProfile(video,live=false,force=false) {
@@ -227,7 +236,12 @@
       // Seek on loadedmetadata so the video timeline and progress reports stay absolute.
       const body = { DeviceProfile: profile, AlwaysBurnInSubtitleWhenTranscoding: !!burn };
       const result = await request(s, '/Items/' + item.Id + '/PlaybackInfo', params, body, 'POST', live);
-      if (result.ErrorCode) throw new Error(message('Jellyfin playback error ({0})',result.ErrorCode));
+      if (result.ErrorCode) {
+        const failedSource = result.MediaSources && result.MediaSources[0];
+        info.LiveStreamId = failedSource && failedSource.LiveStreamId;
+        await release();
+        throw new Error(message('Jellyfin playback error ({0})',result.ErrorCode));
+      }
       let media = result.MediaSources && result.MediaSources[0];
       if (!media && (live || result.MediaSources)) throw new Error('No playable media source');
       media = media || source || {};
@@ -263,7 +277,7 @@
       CanSeek: !live, PlayMethod: 'DirectPlay'
     };
     let position = !live && item.UserData && item.UserData.PlaybackPositionTicks || 0;
-    let started = false, ready = false, fallback = false, timer, hls;
+    let loading = false, started = false, ready = false, fallback = false, timer, hls;
     let pending = Promise.resolve();
     const listeners = [];
     const player = { finish };
@@ -272,6 +286,11 @@
     const playback = new Promise((ok, fail) => { resolve = ok; reject = fail; });
 
     function on(event, handler) {
+      // The shared video element can still dispatch events during negotiation.
+      const listener = handler;
+      handler = event => {
+        if (loading && active === player) listener(event);
+      };
       listeners.push([event, handler]);
       video.addEventListener(event, handler);
     }
@@ -337,6 +356,7 @@
     }
 
     function loadSource() {
+      loading = true;
       const attempt = fallback;
       const params = {
         api_key: s.token, DeviceId: device, MediaSourceId: info.MediaSourceId,
@@ -387,7 +407,7 @@
     }
 
     on('loadedmetadata', () => {
-      if (position > 0 && !(position >= video.duration * ticks)) video.currentTime = position / ticks;
+      if (!live && position > 0 && !(position >= video.duration * ticks)) video.currentTime = position / ticks;
       ready = true;
     });
     on('playing', () => {
@@ -414,6 +434,7 @@
   }
 
   window.api = {
+    version,
     verifySession: candidate=>request(candidate,'/Users/Me'),
     trailerUrl: id=>url(session,'/Videos/'+encodeURIComponent(id)+'/stream',{Static:true,api_key:session.token}),
     get uid() { return session && session.uid; },

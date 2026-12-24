@@ -34,7 +34,7 @@ require('./app/tracks.js');
   assert.equal(api.uid,'abc');
   await api.connect(saved.base+'/', '/Public');
   assert.doesNotMatch(calls.at(-1).headers.Authorization,/secret/);
-  assert.match(calls.at(-1).headers.Authorization,/0\.3\.21/);
+  assert.ok(calls.at(-1).headers.Authorization.includes('Version="'+require('./app/appinfo.json').version+'"'));
   await api.post('/Test',undefined,{a:0});
   assert.equal(calls.at(-1).method,'POST');
   await api.remove('/Test',{a:0});
@@ -121,5 +121,48 @@ require('./app/tracks.js');
   assert.ok(calls.some(c=>c.url.pathname.includes('/last/PlaybackInfo')));
   assert.ok(!calls.some(c=>c.url.pathname.includes('/skip/PlaybackInfo')));
   await api.stop();
+  global.fetch=originalFetch;
+  result={MediaSources:[{LiveStreamId:'retry',TranscodingUrl:'/Videos/retry/master.m3u8'}]};
+  await api.play({Id:'retry',Type:'TvChannel'},video);
+  video.dispatchEvent(new Event('loadedmetadata'));
+  video.currentTime=42;
+  video.dispatchEvent(new Event('timeupdate'));
+  video.error={code:3};
+  video.dispatchEvent(new Event('error'));
+  video.error=null;
+  assert.match(video.src,/AllowVideoStreamCopy=false/);
+  video.currentTime=0;
+  video.dispatchEvent(new Event('loadedmetadata'));
+  assert.equal(video.currentTime,0);
+  await api.stop();
+  assert.equal(calls.filter(c=>c.url.searchParams.get('LiveStreamId')==='retry').length,1);
+
+  result={ErrorCode:'NoCompatibleStream',MediaSources:[{LiveStreamId:'failed'}]};
+  await assert.rejects(api.play({Id:'bad',Type:'TvChannel'},video),/NoCompatibleStream/);
+  assert.equal(calls.at(-1).url.searchParams.get('LiveStreamId'),'failed');
+
+  result={MediaSources:[{RequiresOpening:true,OpenToken:'open'}]};
+  let respond, opening;
+  const opened=new Promise(resolve=>{respond=resolve;});
+  const requested=new Promise(resolve=>{opening=resolve;});
+  global.fetch=(path,options)=>{
+    if(path.includes('LiveStreams/Open')){
+      opening();
+      return opened;
+    }
+    return originalFetch(path,options);
+  };
+  const tune=api.play({Id:'late',Type:'TvChannel'},video);
+  await requested;
+  video.dispatchEvent(new Event('playing'));
+  const logout=api.logout();
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.ok(!calls.some(c=>c.url.pathname.endsWith('/Sessions/Logout')));
+  respond(Response.json({MediaSource:{LiveStreamId:'late-tuner'}}));
+  await Promise.all([tune,logout]);
+  assert.equal(calls.filter(c=>c.url.searchParams.get('LiveStreamId')==='late-tuner').length,1);
+  assert.match(calls.at(-2).url.href,/LiveStreams\/Close\?LiveStreamId=late-tuner/);
+  assert.match(calls.at(-1).url.pathname,/Sessions\/Logout$/);
+  assert.ok(!calls.some(c=>c.url.pathname.includes('/Sessions/Playing') && JSON.parse(c.body).ItemId==='late'));
   console.log('Passed API, tracks, direct play, negotiated HLS, fallback and live cleanup');
 })().catch(e=>{console.error(e);process.exit(1);});

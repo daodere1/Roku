@@ -139,3 +139,27 @@ test('three profiles hide creation',async()=>{
   await c.openProfiles();
   assert.throws(()=>c.click('Create profile'),TypeError);
 });
+
+test('profile hides saved accounts and sign out forgets both identities only on this server',async()=>{
+  const c=fixture(), key='spesh.lg.accounts.v1';
+  const owner={base:'https://tv',uid:'A-B',token:'one'};
+  c.saved={base:owner.base,uid:'child',token:'two',owner};
+  const other={...owner,base:'https://other',name:'Private'};
+  c.localStorage.setItem(key,JSON.stringify([other,{...owner,base:'https://tv/',uid:'ab'},{...c.saved,owner:null}]));
+  await c.openProfiles();
+  for(const label of ['Private','Add account','Show profiles']) assert.throws(()=>c.click(label),TypeError);
+  c.forgetActiveAccount();
+  assert.deepEqual(JSON.parse(c.localStorage.getItem(key)),[other]);
+});
+
+test('forgetting during verification cancels passwordless restore',async()=>{
+  const c=fixture(), key='spesh.lg.accounts.v1';
+  c.saved={base:'https://tv',uid:'u',name:'Sam',token:'one'};
+  c.user={Id:'u'};
+  c.localStorage.setItem(key,JSON.stringify([c.saved]));
+  c.start();
+  const pending=c.click('Sam');
+  c.forgetActiveAccount();
+  await pending;
+  assert.ok(!c.homeShown);
+});

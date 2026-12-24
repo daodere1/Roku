@@ -89,6 +89,11 @@
       player.controls=false;
       strip=el(document.body,'section','','channel-strip');
       strip.setAttribute('aria-label',translate('Live TV'));
+      strip.addEventListener('wheel',event=>{
+        if(!event.deltaY && !event.deltaX)return;
+        event.preventDefault();
+        window.channelStrip.handle((event.deltaY || event.deltaX)>0 ? 39 : 37,false);
+      },{passive:false});
     }else if(k===37 || k===39){
       cursor=(cursor+lineup.length+(k===37?-1:1))%lineup.length;
     }else if(k===13 || k===40 || k===461 || k===27){

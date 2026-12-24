@@ -1,9 +1,11 @@
 {
   "name": "speshtv-webos",
   "private": true,
-  "version": "0.3.21",
+  "version": "0.4.0",
   "scripts": {
+    "icons": "node package-icons.cjs",
     "build": "ares-package app -o out",
+    "release:check": "npm test && npm run build && node test.cjs --ipk",
     "postbuild": "node verify-package.cjs",
     "test": "node --test *.test.cjs && node test.cjs",
     "prebuild": "node -e \"require('fs').mkdirSync('out',{recursive:true})\""

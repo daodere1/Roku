@@ -40,8 +40,11 @@
       if (!active(state)) return;
       clearTimeout(state.timer);
       current = null;
-      try { forgetActiveAccount(); await api.logout(); }
-      finally { login(); }
+      try { forgetActiveAccount(); }
+      finally {
+        try { await api.logout(); }
+        finally { if (!api.session()) login(); }
+      }
     });
   }
 
@@ -57,18 +60,18 @@
           ['Everyday','Weekend','Weekday'].includes(e.DayOfWeek)) &&
           Number.isFinite(e.StartHour) && Number.isFinite(e.EndHour) &&
           e.StartHour >= 0 && e.StartHour <= e.EndHour && e.EndHour <= 24) : [];
-      allowed = true;
-      if (entries.length && !policy.IsAdministrator) {
+      allowed = !(policy && policy.IsDisabled);
+      if (allowed && entries.length && !policy.IsAdministrator) {
         delay = 60;
         try { await api.list('/Users/Me'); }
         catch (error) {
           const now = new Date();
-          allowed = error.status !== 403 && entries.some(entry => matches(entry, now));
+          allowed = error.status !== 401 && error.status !== 403 && entries.some(entry => matches(entry, now));
         }
       }
     } catch (error) {
       // A rejected user lookup can itself be the server enforcing access.
-      if (error.status === 403) allowed = false;
+      if (error.status === 401 || error.status === 403) allowed = false;
       else if (error.status === 404 || error.status === 405) allowed = true;
       else delay = 15; // Retain the previous decision on transient failures.
       if (!allowed) delay = 15;
@@ -84,7 +87,7 @@
     const session = api.session();
     if (!same(current, session)) {
       if (current) clearTimeout(current.timer);
-      current = session;
+      current = session && {uid:session.uid,base:session.base,token:session.token};
     }
     const state = current;
     if (!state || !state.uid) return true;

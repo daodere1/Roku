@@ -50,9 +50,18 @@ for (const language of ['de','es','fr','it','pt','zh']) {
   for (const label of ['Parental controls','Kids Mode','Restricted by parental controls',
     'Enter PIN','Unlock','Unable to verify rating','OK · Full screen    Back · Stop preview',
     'Shuffle','Sort by','Date added','Release date','Rating','Unplayed','All','Continue watching',
-    'Up next','Checking PIN…','Block unrated','Create device PIN','Enable Kids Mode']) {
+    'Up next','Checking PIN…','Block unrated','Create device PIN','Enable Kids Mode',
+    'Live TV','No listings','Cancel series recording','Channel took too long to open. Try another channel.',
+    'Seek','Previous chapter','Next chapter','No next chapter','Rewind 10 seconds','Forward 30 seconds',
+    'Bookmark','Save position','Remove bookmark','Mute','Unmute','Aspect ratio','Fit','Zoom','Stretch',
+    'Information','Ends at','Unable to load subtitles','Invalid subtitle file','Unable to load extras',
+    'Read more','Show less','Play next episode automatically','Spotlight trailers with sound',
+    'Show progress','Show profiles at launch: On','Show profiles at launch: Off',
+    'Could not clear saved accounts on this TV.']) {
     assert.notEqual(t(label),label,language+' '+label);
   }
+  const prompt = t('Cancel series recording of {0}?','A$&');
+  assert.ok(prompt.includes('A$&') && !prompt.includes('Cancel series recording'),language);
 }
 assert.equal(es.t('Name'),'Nombre');
 const fs = require('node:fs');
@@ -72,6 +81,9 @@ try {
   assert.equal(rows.get('Module')[7],'l');
   assert.equal(rows.get('Missing')[5],'Missing');
   assert.ok(warn.mock.calls.some(call=>call.arguments[0].includes('Missing')));
+  files['translations.json']['Series {0}'] = '{0}|{0}|{1}|{0}|{0}|{0}';
+  assert.throws(()=>extend(rows,'.'),/placeholder mismatch/);
+  delete files['translations.json']['Series {0}'];
   files['translations.json'].Example = 'invalid';
   assert.throws(()=>extend(rows,'.'),/Example/);
 } finally { mock.restoreAll(); }

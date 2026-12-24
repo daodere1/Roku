@@ -22,7 +22,7 @@ button {
   transition: transform .16s ease, background-color .16s, box-shadow .16s;
 }
 button:hover, input:hover { border-color: #eac17b; background-color: #443627; }
-button:focus, input:focus {
+button:focus, input:focus, select:focus {
   outline: 4px solid #ffdc91;
   outline-offset: 5px;
   box-shadow: 0 0 30px rgba(255,190,82,.32);

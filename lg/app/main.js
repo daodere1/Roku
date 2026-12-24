@@ -123,8 +123,14 @@ function screen(title, nested = false) {
   nav.querySelector('button').focus();
   return main;
 }
+function usable(node) {
+  return node && node.isConnected && !node.matches(':disabled') &&
+    node.getClientRects().length && getComputedStyle(node).visibility==='visible';
+}
+function firstUsable(selector) {
+  return Array.from(root.querySelectorAll(selector)).find(usable);
+}
 function restorePlaybackFocus(previous) {
-  const usable=node=>node && node.isConnected && !node.disabled && node.getClientRects().length;
   const target=usable(previous) && previous!==document.body ? previous :
     Array.from(root.querySelectorAll('main button,main input,main select')).find(usable) ||
     root.querySelector('nav button');
@@ -139,7 +145,7 @@ function back() {
     generation++;
     root.textContent = '';
     root.appendChild(last.node);
-    last.focus.focus();
+    restorePlaybackFocus(last.focus);
     last.offsets.forEach(([n,y,x]) => { n.scrollTop = y; n.scrollLeft = x; });
   } else if (root.querySelector('main') && root.querySelector('main').dataset.home !== 'true') home();
   else if (root.querySelector('.spotlight .is-previewing')) root.querySelector('main').dispatchEvent(new Event('stoppreview'));
@@ -719,13 +725,39 @@ function expandPreview() {
   player.focus();
   notice('');
 }
+// A TV wheel sends vertical ticks even when pointed at a horizontal list.
+root.addEventListener('wheel',e=>{
+  if(playing || e.ctrlKey || !e.deltaY || e.deltaX || e.defaultPrevented)return;
+  const row=e.target.closest('.row, nav, .tvGuideRow');
+  if(!row || row.scrollWidth<=row.clientWidth)return;
+  const old=row.scrollLeft;
+  const card=row.querySelector('button');
+  row.scrollLeft+=Math.sign(e.deltaY)*(card && card.offsetWidth || 160);
+  if(row.scrollLeft!==old)e.preventDefault();
+},{passive:false});
+// Only physical pointer movement should take focus back from the D-pad.
+let pointerX, pointerY;
+root.addEventListener('mousemove',e=>{
+  if (pointerX===e.clientX && pointerY===e.clientY) return;
+  pointerX=e.clientX;
+  pointerY=e.clientY;
+  if (playing || e.buttons || countdown) return;
+  const target=e.target.closest('button');
+  if (target && target!==document.activeElement && usable(target))
+    target.focus({preventScroll:true});
+});
+root.addEventListener('click',e=>{
+  const target=e.target.closest('button');
+  if (!playing && target && usable(target)) target.focus({preventScroll:true});
+},true);
 document.addEventListener('keydown',e => {
+  if (e.defaultPrevented) return;
   const k = e.keyCode;
-  if (playing && k===13 && e.repeat) { e.preventDefault(); return; }
+  if (e.repeat && (k===461 || k===27 || (k===13 && (playing || e.target.tagName==='BUTTON')))) { e.preventDefault(); return; }
   if (playing && window.channelStrip.handle(k,e.repeat)) { e.preventDefault(); return; }
   if ([461,27].includes(k)) {
     e.preventDefault();
-    if (e.repeat || (playing && transport.handle(k))) return;
+    if (playing && transport.handle(k)) return;
     return back();
   }
   if (playing && transport.handle(k)) { e.preventDefault(); return; }
@@ -741,13 +773,19 @@ document.addEventListener('keydown',e => {
     else player.pause();
     return;
   }
-  if (e.defaultPrevented || e.target.tagName === "SELECT") return;
+  if (k===13 && e.target.tagName==='BUTTON') {
+    e.preventDefault();
+    if (usable(e.target)) e.target.click();
+    return;
+  }
+  if (e.target.tagName==='SELECT' && k!==37 && k!==39) return;
   if (k < 37 || k > 40) return;
   const current = document.activeElement;
   if (current.tagName === 'INPUT' && ((k===37 && current.selectionStart !== 0) || (k===39 && current.selectionEnd !== current.value.length))) return;
   e.preventDefault();
+  if (current===document.body || !usable(current)) return restorePlaybackFocus(null);
   if (current.closest('.spot-controls') && (k===38 || k===40)) {
-    const target=document.querySelector(k===38 ? 'nav button' : 'main section:not([hidden]) .row button');
+    const target=firstUsable(k===38 ? 'nav button' : 'main section:not([hidden]) .row button');
     if (target) { target.focus(); target.scrollIntoView({block:'nearest',inline:'nearest'}); }
     return;
   }
@@ -756,13 +794,16 @@ document.addEventListener('keydown',e => {
   let best, score = Infinity;
   const horizontal = k===37 || k===39;
   if (horizontal && current.classList.contains('card') && current.closest('.row')) {
-    const sibling = k===37 ? current.previousElementSibling : current.nextElementSibling;
+    const direction=k===37 ? 'previousElementSibling' : 'nextElementSibling';
+    let sibling=current[direction];
+    while (sibling && (!sibling.matches('button,input,select') || !usable(sibling)))
+      sibling=sibling[direction];
     if (sibling) { sibling.focus(); sibling.scrollIntoView({block:'nearest',inline:'nearest'}); }
     return;
   }
   document.querySelectorAll('button:enabled,input:enabled,select:enabled').forEach(n => {
     const b = rect(n);
-    if (!b.width || n === current) return;
+    if (!b.width || !b.height || n === current || !usable(n)) return;
     const dx = (b.left+b.right-a.left-a.right)/2;
     const dy = (b.top+b.bottom-a.top-a.bottom)/2;
     if ([ -dx,-dy,dx,dy ][k-37] <= 0) return;
@@ -773,13 +814,30 @@ document.addEventListener('keydown',e => {
     const value = horizontal ? Math.abs(dx)+Math.abs(dy)*4 : Math.abs(dy)+Math.abs(dx)*2;
     if (value < score) { score = value; best = n; }
   });
-  if (!best && k===38 && !current.closest('nav')) best = document.querySelector('nav button');
-  if (!best && k===40 && current.closest('nav')) best = document.querySelector('main input:enabled,main button:enabled:not([hidden]),main select');
+  if (!best && k===38 && !current.closest('nav')) best = firstUsable('nav button');
+  if (!best && k===40 && current.closest('nav')) best = firstUsable('main input,main button,main select');
   if (best) { best.focus(); best.scrollIntoView({block:'nearest',inline:'nearest'}); }
 });
 document.addEventListener('visibilitychange',() => { if (document.hidden && playing) player.pause(); });
-window.addEventListener('DOMContentLoaded',async () => {
-  if (!await api.restore()) return login();
+window.addEventListener('DOMContentLoaded',startApp);
+async function startApp(){
+  root.textContent='';
+  const panel=el(el(root,'div','','login'),'form');
+  panel.onsubmit=e=>e.preventDefault();
+  logo(panel);
+  const status=el(panel,'p','Connecting…');
+  status.setAttribute('role','status');
+  let restored;
+  try { restored=await api.restore(); }
+  catch(_){
+    if(!panel.isConnected)return;
+    status.textContent=t('Unable to connect to server');
+    button(panel,'Retry',startApp).focus();
+    button(panel,'Sign in',()=>login());
+    return;
+  }
+  if(!panel.isConnected)return;
+  if(!restored)return login();
   const start = async () => {
     if (!await accessCheck()) return;
     if (family.kids() || family.pin()) return home();
@@ -787,4 +845,4 @@ window.addEventListener('DOMContentLoaded',async () => {
   };
   if (family.pin() && localStorage.getItem('spesh.lg.profileActive')) return unlockStartup(start);
   return start();
-});
+}

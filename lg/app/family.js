@@ -15,6 +15,15 @@ window.family = (() => {
     if (!session) return '';
     return JSON.stringify([session.base.replace(/\/+$/,''),session.uid.toLowerCase().replace(/-/g,'')]);
   }
+  function snapshot() {
+    const id = scope(), version = state;
+    const session = api.session();
+    const token = session && session.token;
+    return () => {
+      const current = api.session();
+      return version === state && id === scope() && token === (current && current.token);
+    };
+  }
   function rules() {
     const entry = state.profiles[scope()] || {};
     return {ratings:(entry.ratings || []).slice(),unrated:!!entry.unrated};
@@ -77,7 +86,7 @@ window.family = (() => {
   async function allowed(items) {
     if (!restricted()) return items;
     const blocked = policy();
-    const id = scope(), version = state;
+    const valid = snapshot();
     const series = new Map();
     const lookup = key => {
       if (!series.has(key)) series.set(key,raw('/Users/'+api.uid+'/Items/'+encodeURIComponent(key))
@@ -87,7 +96,7 @@ window.family = (() => {
     const keep = new Array(items.length);
     let offset = 0;
     async function worker() {
-      while (offset<items.length && version===state && scope()===id) {
+      while (offset<items.length && valid()) {
         const i = offset++, item = items[i];
         if (!item || /^(tvchannel|program|recording|livetvchannel)$/i.test(item.Type) ||
             /^livetv$/i.test(item.CollectionType)) continue;
@@ -98,21 +107,21 @@ window.family = (() => {
         let rating = item.OfficialRating;
         if (!normalize(rating) && item.SeriesId && ['Season','Episode'].includes(item.Type)) {
           const parent = await lookup(item.SeriesId);
-          if (!parent) continue;
+          if (!parent || (parent.CustomRating && blocked(parent.CustomRating))) continue;
           rating = parent.OfficialRating;
         }
         keep[i] = !blocked(rating) && !(item.CustomRating && blocked(item.CustomRating));
       }
     }
     await Promise.all(Array.from({length:Math.min(items.length,4)},worker));
-    if (version!==state || scope()!==id) throw denied();
+    if (!valid()) throw denied();
     return items.filter((_,i)=>keep[i]);
   }
   api.list = async (path,params) => {
     checkRoute(path);
-    const id = scope(), version = state;
+    const valid = snapshot();
     const data = await raw(path,params);
-    if (scope()!==id || version!==state) throw denied();
+    if (!valid()) throw denied();
     if (!restricted() || !data) return data;
     if (itemPath.test(path) && !/\/(Latest|Resume)$/i.test(path)) {
       if (!(await allowed([data])).length) throw denied();
@@ -139,10 +148,11 @@ window.family = (() => {
   api.stop = () => { attempt++; return stop(); };
   api.play = async (item,...args) => {
     const serial = ++attempt;
+    const valid = snapshot();
     if (restricted()) {
-      if (!(await allowed([item])).length || !item.Id) throw denied();
+      if (!(await allowed([item])).length || !item.Id || !valid() || serial!==attempt) throw denied();
       const current = await api.list('/Users/'+api.uid+'/Items/'+encodeURIComponent(item.Id));
-      if (!current || current.Id!==item.Id || serial!==attempt) throw denied();
+      if (!current || current.Id!==item.Id || !valid() || serial!==attempt) throw denied();
     }
     return stream(item,...args);
   };

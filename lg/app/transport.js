@@ -205,16 +205,21 @@ const transport=(()=>{
       fileLines(item).reverse().forEach(line=>{const p=document.createElement('p');p.textContent=line;sheet.insertBefore(p,sheet.children[1]);});
       sheet.scrollTop=0;
     });
+    let displaySecond,displayMinute,displayLength,displayRate;
     function update(){
       const total=lengthSeconds(),now=player.currentTime || 0;
       if(!Number.isFinite(total) || !total) return;
+      const second=Math.floor(now),minute=Math.floor(Date.now()/60000);
+      if(displaySecond===second && displayMinute===minute && displayLength===total && displayRate===player.playbackRate)return;
+      displaySecond=second;displayMinute=minute;displayLength=total;displayRate=player.playbackRate;
       timeline.max=total;timeline.value=now;
       timeline.style.background='linear-gradient(to right,#ffcf70 '+100*now/total+'%,#777 '+100*now/total+'%)';
       elapsed.textContent=clockLabel(now);duration.textContent=clockLabel(total);
-      end.textContent=t('Ends at')+' '+new Date(Date.now()+(total-now)*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+      end.textContent=t('Ends at')+' '+new Date(Date.now()+(total-now)*1000/(player.playbackRate || 1)).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
     }
     timeline.oninput=()=>{seek(+timeline.value);show();};
     listen(player,'timeupdate',update);
+    listen(player,'ratechange',update);
     listen(player,'durationchange',update);
     listen(player,'seeked',update);
     listen(player,'loadedmetadata',update);

@@ -155,6 +155,9 @@ const extra = {
   'Playback speed':'Wiedergabegeschwindigkeit|Velocidad de reproducción|Vitesse de lecture|Velocità di riproduzione|Velocidade de reprodução|播放速度',
   'Switch user':'Benutzer wechseln|Cambiar usuario|Changer d’utilisateur|Cambia utente|Trocar usuário|切换用户'
 };
+function placeholders(text) {
+  return (text.match(/\{\w+\}/g) || []).sort().join('|');
+}
 function extend(rows, directory) {
   const labels = new Set(['Sign in','Sign out','Continue watching','Up next','Loading…',
     'Add to favorites','Remove from favorites','Mark as watched','Mark as unwatched',
@@ -175,6 +178,8 @@ function extend(rows, directory) {
     for (const [key,line] of Object.entries(map)) {
       const fields = typeof line === 'string' ? line.split('|') : [];
       if (!key.trim() || fields.length !== 6 || fields.some(v => !v.trim())) throw Error(file+' · '+key);
+      const expected = placeholders(key);
+      if (fields.some(value => placeholders(value) !== expected)) throw Error(file+' · placeholder mismatch · '+key);
       rows.set(key,[key,rows.get(key)?.[1] || key,...fields]);
     }
   }

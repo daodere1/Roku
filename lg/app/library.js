@@ -29,7 +29,15 @@ function settings() {
   button(list,'Parental controls',openParental);
   button(list,'Profiles',()=>parentGate(()=>openProfiles(true)));
   button(list,'Sign out',signOut);
-  el(main,'p','SpeshTV 0.3.17 · support@oriemplx.cc','metadata');
+  button(list,'Privacy',()=>{
+    const info=screen('Privacy',true);
+    button(info,'Back',back).focus();
+    el(info,'p',"This TV saves sign-in tokens, bookmarks and settings. Sign out to remove the current account. Use Forget to remove other saved accounts.");
+    el(info,'p',"Your server receives sign-in details, searches and playback progress. Choose HTTPS to protect this information in transit.");
+    el(info,'p',"Artwork and trailers can connect to TMDB, YouTube and apps.oriemplx.cc. These services receive your IP address. You can turn off Spotlight trailers in Settings.");
+    el(info,'p','support@oriemplx.cc','metadata');
+  });
+  el(main,'p','SpeshTV '+api.version+' · support@oriemplx.cc','metadata');
 }
 document.body.classList.toggle('still',localStorage.getItem('spesh.motion')==='off');
 document.body.classList.toggle('clean',localStorage.getItem('spesh.badges')==='off');

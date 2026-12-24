@@ -13,5 +13,11 @@
   "Release date": "Erscheinungsdatum|Fecha de estreno|Date de sortie|Data di uscita|Data de lançamento|上映日期",
   "Rating": "Bewertung|Puntuación|Note|Valutazione|Avaliação|评分",
   "Name": "Name|Nombre|Nom|Nome|Nome|名称",
-  "All": "Alle|Todos|Tous|Tutti|Todos|全部"
+  "All": "Alle|Todos|Tous|Tutti|Todos|全部",
+  "Channel took too long to open. Try another channel.": "Das Öffnen des Senders hat zu lange gedauert. Versuche einen anderen Sender.|El canal tardó demasiado en abrirse. Prueba con otro canal.|La chaîne a mis trop de temps à s’ouvrir. Essayez une autre chaîne.|L’apertura del canale ha richiesto troppo tempo. Prova un altro canale.|O canal demorou demais para abrir. Tente outro canal.|频道打开超时。请尝试其他频道。",
+  "Invalid subtitle file": "Ungültige Untertiteldatei|Archivo de subtítulos no válido|Fichier de sous-titres invalide|File dei sottotitoli non valido|Arquivo de legendas inválido|字幕文件无效",
+  "Unable to load subtitles": "Untertitel konnten nicht geladen werden|No se pudieron cargar los subtítulos|Impossible de charger les sous-titres|Impossibile caricare i sottotitoli|Não foi possível carregar as legendas|无法加载字幕",
+  "Ends at": "Endet um|Termina a las|Se termine à|Termina alle|Termina às|结束时间",
+  "Spotlight trailers with sound": "Spotlight-Trailer mit Ton|Tráilers destacados con sonido|Bandes-annonces en vedette avec son|Trailer in evidenza con audio|Trailers em destaque com som|焦点预告片（带声音）",
+  "Could not clear saved accounts on this TV.": "Gespeicherte Konten konnten auf diesem Fernseher nicht gelöscht werden.|No se pudieron borrar las cuentas guardadas en este televisor.|Impossible de supprimer les comptes enregistrés sur ce téléviseur.|Impossibile eliminare gli account salvati su questo televisore.|Não foi possível remover as contas salvas nesta TV.|无法清除此电视上保存的账号。"
 }
