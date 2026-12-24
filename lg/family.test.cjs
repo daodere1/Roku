@@ -75,9 +75,13 @@ test('TV PIN, Kids Mode, account scope, remote routes, rating inheritance, playb
     await click('Save');
     await page.waitForSelector('.card');
     assert.equal(await page.locator('nav button:text-is("Live TV")').count(),0);
-    await click('Profiles');
+    await click('Settings');
+    await page.click('main button:text-is("Profiles")');
     await page.waitForSelector('.parent-pin');
     assert.equal(await page.locator('.auth-options').count(),0);
+    await fields.first().fill('7246');
+    await click('Continue');
+    await page.waitForSelector('main .auth-options');
     assert.deepEqual(await page.evaluate(()=>{
       api.use({base:'https://example.invalid',uid:'v',token:'dummy'});
       return family.rules();

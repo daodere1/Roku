@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const calls = [], stack = [], document = {};
 let root;
 function el(parent, tag, text) {
-  const node = {tag, value:'', children:[], isConnected:true, setAttribute(){},
+  const node = {tag,parent, value:'', children:[], isConnected:true, setAttribute(){},
     get firstChild(){ return this.children[0]; },
     get textContent(){ return text; },
     set textContent(t){ text=t; this.children=[]; },
@@ -56,6 +56,7 @@ function check(path,params) {
   await find('Request 4K').click();
   check('request',{mediaType:'tv',mediaId:42,is4k:true,seasons:[2]});
   await window.openRequests();
+  await find('Requests',root.children[0]).parent.click();
   await find('Next').click();
   check('request',{take:20,skip:20,sort:'modified',filter:'all'});
   await find('TV · Show · HD · Pending').click();
@@ -74,10 +75,12 @@ function check(path,params) {
   check('request',{mediaType:'tv',mediaId:42,is4k:false,serverId:0,profileId:9,rootFolder:'/shows',seasons:'all'});
   api.list = async () => ({results:[]});
   await window.openRequests();
+  await find('Requests',root.children[0]).parent.click();
   assert.ok(find('No results.'));
   assert.equal(document.activeElement,find('Search Seerr'), 'empty list must not open the TV keyboard');
   api.list = async () => null;
   await window.openRequests();
+  await find('Requests',root.children[0]).parent.click();
   assert.equal(document.activeElement,find('Retry'));
   const results = [null,{id:1,media:{tmdbId:7,mediaType:'movie',title:'Café 東京'}}];
   api.list = async () => ({fileContents:Buffer.from(JSON.stringify({results})).toString('base64')});

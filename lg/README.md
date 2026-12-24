@@ -1,6 +1,6 @@
 # SpeshTV for LG webOS TV
 
-0.3.7 is a multilingual developer build. The webOS app lives entirely in lg/app. Roku files at the repository root are the historical branch base, not inputs to this build.
+0.3.8 is a multilingual developer build. The webOS app lives entirely in lg/app. Roku files at the repository root are the historical branch base, not inputs to this build.
 
 ## Build and test
 
@@ -10,7 +10,7 @@ From lg with Node.js and npm installed, run
     npm test
     npm run build
 
-Package verification uses bsdtar (tar.exe on Windows, or set TAR to bsdtar). Tests require Chrome and ffmpeg with libx264 on PATH. They intercept Jellyfin requests locally and play a generated H.264 clip. The build uses the LG CLI to produce out/cc.oriemplx.speshtv_0.3.7_all.ipk. Only the app directory is packaged.
+Package verification uses bsdtar (tar.exe on Windows, or set TAR to bsdtar). Tests require Chrome and ffmpeg with libx264 on PATH. They intercept Jellyfin requests locally and play a generated H.264 clip. The build uses the LG CLI to produce out/cc.oriemplx.speshtv_0.3.8_all.ipk. Only the app directory is packaged.
 
 ## TV verification
 
@@ -18,7 +18,7 @@ Enable Developer Mode and Key Server on your LG TV. From lg run the following, u
 
     npx ares-setup-device
     npx ares-novacom --device tv --getkey
-    npx ares-install --device tv out/cc.oriemplx.speshtv_0.3.7_all.ipk
+    npx ares-install --device tv out/cc.oriemplx.speshtv_0.3.8_all.ipk
     npx ares-launch --device tv cc.oriemplx.speshtv
 
 Enter a trusted Jellyfin URL (prefer HTTPS), username and password. The device retains the server URL, user ID and access token in local storage until sign-out. HTTP exposes traffic on the network. Never commit credentials.
@@ -41,7 +41,11 @@ Use arrows and OK or the Magic Remote pointer. Back returns to the previous view
 - Details include watched and favorite actions, local trailers, cast, related items, audio and subtitle choices, and subtitle downloads. Reopen details after downloading subtitles.
 - Settings includes app language, motion, progress indicators and next-episode autoplay. Eight locale catalogs are included. Regeneration with localize.cjs requires the sibling speshtv-roku-github source checkout. Normal builds use the committed catalogs.
 
-## 0.3.7 Shows and profiles
+## 0.3.8 Trailers, Requests and navigation
+
+Play Trailer uses Jellyfin local files or remote links. YouTube links use the LG launcher with a browser fallback. Studios opens the library directory. Profiles and Sign out are in Settings. Requests uses horizontal discovery rows and artwork shortcuts.
+
+## 0.3.6 Shows and profiles
 
 Series pages open a season picker. Episode grids use profile resume and Next Up data, with a season history fallback. Profile editing and saved accounts are under Manage profiles.
 

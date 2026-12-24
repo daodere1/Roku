@@ -95,3 +95,6 @@
 .title-cards .people-icon::before {width:29px;height:29px;
   -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30' fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='10' cy='10' r='5'/%3E%3Ccircle cx='22' cy='10' r='4'/%3E%3Cpath d='M2 25Q2 11 18 19Q20 21 20 25ZM20 17Q28 17 28 25H22'/%3E%3C/svg%3E");
 }
+
+.title-view .hero .trailer-button {font-size:21px;border-radius:44px;width:auto;padding:0 24px}
+.title-view .hero .trailer-button::before {content:'▶';font-size:18px;margin-right:10px}

@@ -79,6 +79,95 @@
     const results = el(parent,'div');
   }
 
+  function extras(main,id,kind){
+    if(!main.extraReads) main.extraReads=new Map();
+    const path='/Items/'+encodeURIComponent(id)+'/'+kind;
+    if(!main.extraReads.has(path))main.extraReads.set(path,api.list(path,{UserId:api.uid}));
+    return main.extraReads.get(path);
+  }
+  window.addTrailerButton=async function(main,controls,item){
+    if(family.restricted())return;
+    const local=[],links=[];
+    function collect(media){
+      for(const entry of media.RemoteTrailers || []){
+        try {
+          const u=new URL(entry.Url);
+          if(u.protocol==='https:' && !u.username && !u.password && !links.includes(u.href))links.push(u.href);
+        } catch (_) {}
+      }
+    }
+    collect(item);
+    async function lookup(id){
+      const sets=await Promise.all(['LocalTrailers','SpecialFeatures'].map(k=>extras(main,id,k).catch(()=>[])));
+      sets.forEach((set,i)=>rows(set).forEach(x=>{
+        if(x && x.Id && (!i || x.Type==='Trailer' || x.ExtraType==='Trailer') && !local.some(y=>y.Id===x.Id))local.push(x);
+      }));
+    }
+    await lookup(item.Id);
+    if(!local.length && item.SeriesId && main.current()){
+      await lookup(item.SeriesId);
+      if(!local.length && !links.length)try{collect(await api.list(user()+'/Items/'+item.SeriesId,{}));}catch(_){}
+    }
+    if(!main.current() || (!local.length && !links.length))return;
+    function youtubeId(url){
+      const u=new URL(url);
+      const key=u.hostname==='youtu.be'?u.pathname.slice(1):
+        /^(www\.|m\.)?youtube\.com$/.test(u.hostname)?u.searchParams.get('v') || u.pathname.split('/embed/')[1]:'';
+      return /^[a-zA-Z0-9_-]{11}$/.test(key || '')?key:'';
+    }
+    function launch(url){
+      const key=youtubeId(url);
+      if(window.PalmServiceBridge){
+        const bridge=new window.PalmServiceBridge();
+        const browser={id:'com.webos.app.browser',params:{target:url}};
+        let youtube=!!key;
+        b.launchBridge=bridge;
+        bridge.onservicecallback=raw=>{
+          let ok=false;
+          try{ok=JSON.parse(raw).returnValue===true;}catch(_){}
+          if(!ok && youtube){
+            youtube=false;
+            bridge.call('luna://com.webos.applicationManager/launch',JSON.stringify(browser));
+            return;
+          }
+          b.launchBridge=null;
+          if(!ok)notice('Unable to open the trailer in the browser');
+        };
+        bridge.call('luna://com.webos.applicationManager/launch',JSON.stringify(youtube?
+          {id:'youtube.leanback.v4',params:{contentId:key}}:browser));
+        return;
+      }
+      const child=window.open(url,'_blank');
+      if(child)child.opener=null;
+      else notice('Unable to open the trailer in the browser');
+    }
+    const b=button(controls,'Play Trailer',()=>{
+      if(local.length===1)return play(local[0],true);
+      if(!local.length && links.length===1)return launch(links[0]);
+      const panel=screen('Trailers',true);
+      button(panel,'Back',back).focus();
+      local.forEach(x=>button(panel,x.Name || 'Trailer',()=>play(x,true)));
+      const grid=el(panel,'div','','grid trailer-grid');
+      links.forEach((url,i)=>{
+        const entry=(item.RemoteTrailers || []).find(x=>x.Url===url);
+        const tile=button(grid,'',()=>launch(url));
+        tile.className='card';
+        const key=youtubeId(url);
+        if(key){
+          const image=el(tile,'img');
+          image.alt='';
+          image.onerror=()=>image.remove();
+          image.src='https://i.ytimg.com/vi/'+key+'/mqdefault.jpg';
+        }
+        el(tile,'span').textContent=(entry && entry.Name || t('Trailer')+' '+(i+1))+' · '+(key?'YouTube':new URL(url).hostname);
+      });
+      if(!local.length && grid.firstChild)grid.firstChild.focus();
+    });
+    b.className='trailer-button';
+    b.title=t('Play Trailer');
+    controls.insertBefore(b,controls.children[2] || null);
+  };
+
   window.addExtras = function (main,item) {
     if (!item || !item.Id || !main.current()) return;
     const uid = api.uid;
@@ -101,8 +190,8 @@
     if (['Movie','Episode','Video','MusicVideo'].includes(item.Type)) {
       subtitles(host,item,path,current);
     }
-    section(translate('Local trailers'),() => api.list(path + '/LocalTrailers',{UserId:uid}),play);
-    section(translate('Extras'),() => api.list(path + '/SpecialFeatures',{UserId:uid}),play);
+    section(translate('Local trailers'),() => extras(main,item.Id,'LocalTrailers'),play);
+    section(translate('Extras'),() => extras(main,item.Id,'SpecialFeatures'),play);
     section(translate('Cast'),async () => {
       const info = item.People ? item : await api.list(path,{UserId:uid,Fields:'People'});
       return (info.People || []).filter(p => !p.Type || p.Type === 'Actor' || p.Type === 'GuestStar');

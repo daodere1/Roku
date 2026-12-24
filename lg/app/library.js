@@ -1,5 +1,10 @@
 'use strict';
 
+function signOut(){
+  if(window.confirm(t('Sign out of SpeshTV?'))) return parentGate(async()=>{
+    try { forgetActiveAccount(); await api.logout(); } finally { login(true); }
+  });
+}
 function settings() {
   const main = screen('Settings');
   const list = el(main,'div','','preferences');
@@ -23,7 +28,8 @@ function settings() {
   toggle('spesh.badges','Show progress',enabled => document.body.classList.toggle('clean',!enabled));
   button(list,'Parental controls',openParental);
   button(list,'Profiles',()=>parentGate(()=>openProfiles(true)));
-  el(main,'p','SpeshTV 0.3.7 · support@oriemplx.cc','metadata');
+  button(list,'Sign out',signOut);
+  el(main,'p','SpeshTV 0.3.8 · support@oriemplx.cc','metadata');
 }
 document.body.classList.toggle('still',localStorage.getItem('spesh.motion')==='off');
 document.body.classList.toggle('clean',localStorage.getItem('spesh.badges')==='off');
@@ -113,8 +119,8 @@ function discover() {
     img.src = 'networks/'+icon+'.png';
   });
 }
-async function directory(kind) {
-  const main = screen(kind,true);
+async function directory(kind,nested=true) {
+  const main = screen(kind,nested);
   button(main,'Back',back).focus();
   const list = el(main,'div','','actions');
   const more = button(main,'Load more',load);

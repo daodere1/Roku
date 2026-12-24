@@ -111,13 +111,8 @@ function screen(title, nested = false) {
   if (family.kids()) {
     button(nav,'Parental controls',openParental);
   } else {
-    button(nav,'Profiles',()=>parentGate(()=>openProfiles(true)));
+    button(nav,'Studios',()=>directory('Studios',false));
     button(nav,'Settings',settings);
-    button(nav,'Sign out',async () => {
-      if (window.confirm(t('Sign out of SpeshTV?'))) {
-        return parentGate(async()=>{ try { forgetActiveAccount(); await api.logout(); } finally { login(true); } });
-      }
-    });
   }
   const main = el(shell,'main');
   main.current = () => root.contains(main);

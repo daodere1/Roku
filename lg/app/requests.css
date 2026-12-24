@@ -2,3 +2,26 @@
 .requests button[aria-pressed="true"] { border-color: #ffda90; text-decoration: underline; }
 .requests .request-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
 .requests .request-grid button { white-space: normal; text-align: left; min-height: 4rem; }
+
+.request-home {margin-top:20px}
+.request-home section:empty {display:none}
+.request-home h2 {font-size:31px;margin:18px 0 0}
+.request-home .row {padding-top:15px;padding-bottom:16px}
+.request-home button.card,.requests .request-grid button {position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;background:linear-gradient(140deg,#3c3d44,#141519);border:1px solid #ffffff20;color:white;border-radius:22px;text-align:left;padding:16px 18px;height:186px;font-size:23px}
+.request-home button.card {flex:0 0 328px}
+.request-home button.card img,.requests .request-grid button img {position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.request-home button.card::before,.requests .request-grid button::before {content:"";position:absolute;left:0;right:0;top:0;bottom:0;z-index:-1;background:linear-gradient(transparent 18%,#000e)}
+.request-home strong {max-width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.request-home small {font-size:18px;color:#ffda90}
+.request-home button.card:focus:not(:disabled),.requests .request-grid button:focus:not(:disabled){box-shadow:0 0 0 5px #ffd477;background:#211e1b;color:#ffe3a6;transform:none}
+.request-home .shortcuts .card {height:158px;flex:1 0 0;align-items:center;justify-content:center;font-size:30px;text-shadow:0 2px 7px black}
+.request-home .shortcuts .card::before {background:#05060b80}
+.request-home .brands .card {height:170px;flex-basis:268px;align-items:center}
+.request-home .brands .card img {object-fit:contain;padding:20px 28px 56px;filter:brightness(0) invert(1)}
+.request-home .brands .card::before {background:linear-gradient(transparent 60%,#000b)}
+.request-home .brands strong {font-size:18px}
+.requests .request-grid {grid-template-columns:repeat(4,minmax(0,1fr));grid-gap:18px}
+.requests .request-grid button {height:220px}
+.request-detail {position:relative;isolation:isolate;padding:34px;border-radius:28px;overflow:hidden;background:#121318}
+.request-detail>img {position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:.22;z-index:-1}
+.request-detail p {max-width:1320px;margin:14px 0}

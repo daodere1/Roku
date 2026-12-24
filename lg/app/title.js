@@ -91,6 +91,7 @@ window.styleTitle = function (main, box, item, series) {
     }
   });
   describe();
+  addTrailerButton(main,controls,item);
   if(item.Type==='Episode' && item.SeriesId && item.SeasonId){
     const season=button(controls,'Episodes',()=>detail({
       Type:'Season',Id:item.SeasonId,SeriesId:item.SeriesId,SeriesName:item.SeriesName,

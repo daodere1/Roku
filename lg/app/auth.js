@@ -173,7 +173,6 @@
           if(managing) toggle.focus();
           else profiles.querySelector('button').focus();
         });
-        button(controls,translate('Sign out'),()=>shell.querySelector('nav button:last-child').click());
         shell.classList.add('viewer-shell');
         main.addEventListener('keydown',e=>{
           if(![27,461].includes(e.keyCode))return;

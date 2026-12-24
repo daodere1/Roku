@@ -19,7 +19,10 @@ const { pathToFileURL } = require('node:url');
       if (path.includes('/Sessions/Playing')) reports.push(r.request().postDataJSON());
       const episode = {Type:'Episode',SeriesId:'series',Id:'ep1',Name:'Pilot',RunTimeTicks:10000000};
       const next = {...episode,Id:'ep2',Name:'Follow-up'};
-      const data = path.endsWith('/Items/second') ? {...movie,Id:'second',Name:'Second'} :
+      const data = path.endsWith('/Items/second/LocalTrailers') ?
+        [{Id:'second-trailer',Name:'Second trailer',Type:'Trailer',RunTimeTicks:10000000}] :
+        path.endsWith('/LocalTrailers') ? [] :
+        path.endsWith('/Items/second') ? {...movie,Id:'second',Name:'Second',LocalTrailerCount:1} :
         path.endsWith('/Items/ep1') ? episode : path.endsWith('/Items/ep2') ? next :
         path.endsWith('/Shows/series/Episodes') ? {Items:[episode,next]} :
         path.endsWith('/Moonfin/Seerr/Api/request') ? {results:[]} :
@@ -45,6 +48,7 @@ const { pathToFileURL } = require('node:url');
     assert.equal(await p.textContent(':focus'),'Second');
     await key('Enter');
     await p.waitForSelector('button:focus:text-is("Play")');
+    await p.waitForSelector('.title-view .trailer-button');
     assert.equal(await p.locator('.title-cards button').count(),3);
     await p.click('.title-cards button');
     await p.waitForSelector('.credit-people small:text-is("Hero")');
@@ -75,13 +79,19 @@ const { pathToFileURL } = require('node:url');
     await key('Escape');
     await p.waitForSelector('main input');
     assert.equal(reports.at(-1).PositionTicks,movie.RunTimeTicks);
-    for (const label of ['Requests','Live TV','Profiles','Discover','Settings']) {
+    const nav = p.getByRole('navigation');
+    const settings = nav.getByRole('button',{name:'Settings',exact:true});
+    assert.equal(await nav.getByRole('button',{name:/^(Profiles|Sign out)$/i}).count(),0);
+    for (const label of ['Requests','Live TV','Studios','Discover','Settings']) {
       await p.getByRole('navigation').getByRole('button',{name:label,exact:true}).click();
       await p.waitForSelector('main h1:text-is("'+label+'")');
       if (label==='Discover') {
         await p.waitForFunction(()=>Array.from(document.querySelectorAll('.networks img')).filter(i=>i.naturalWidth>0).length===9);
       }
     }
+    await p.click('main button:text-is("Profiles")');
+    await p.waitForSelector('main h1:text-is("Profiles")');
+    await settings.click();
     await p.click('.preferences button');
     await p.waitForSelector('main button:has-text("简体中文")');
     await key('Escape');
@@ -113,8 +123,9 @@ const { pathToFileURL } = require('node:url');
     await p.evaluate(()=>localStorage.removeItem('speshtv.language'));
     await p.reload();
     await p.waitForSelector('nav');
+    await settings.click();
     p.once('dialog',d=>d.accept());
-    await p.click('text=Sign out');
+    await p.click('main button:text-is("Sign out")');
     await p.waitForSelector('form');
     assert.deepEqual(errors,[]);
     console.log('Passed mock Jellyfin sign-in, D-pad, real H.264 playback, completion, Back, restore, search and logout');
