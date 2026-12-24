@@ -30,6 +30,28 @@
     image.onerror=()=>image.remove();
     image.src='https://image.tmdb.org/t/p/'+width+path;
   }
+  function availability(row){
+    const media=row && (row.media || row);
+    const info=media && (media.mediaInfo || media);
+    const status=info ? [Number(info.status),Number(info.status4k)] : [];
+    return status.includes(5)?0:status.includes(4)?1:2;
+  }
+  async function libraryFirst(panel,name){
+    const slot=el(panel,'div','','service-library');
+    const filters={Studios:name,IncludeItemTypes:'Movie,Series',Recursive:true,IsMissing:false};
+    try {
+      const data=await api.list('/Items',Object.assign({},filters,{UserId:api.uid,Limit:14,
+        Fields:'ProviderIds,Overview,Genres',EnableUserData:true,SortBy:'DateCreated',SortOrder:'Descending'}));
+      const items=(data.Items || []).filter(x=>x && x.Id && !x.IsVirtualItem && !x.IsMissing);
+      if(!items.length || !panel.isConnected)return;
+      const row=cards(slot,items,'In your library');
+      if(data.TotalRecordCount>items.length){
+        const more=button(row,'View All',()=>window.browse(name,filters,null,true));
+        more.className='card';
+      }
+      return row.firstChild;
+    } catch (_) { return null; }
+  }
   function browse(network, name, category) {
     const main = screen(network ? name || translate('TV network') : translate('Requests'), true);
     const panel = el(main, 'section', '', 'requests');
@@ -60,6 +82,11 @@
         [translate('Upcoming TV'),'discover/tv/upcoming'], [translate('Watchlist'),'discover/watchlist']
       ]) button(bar, label, () => load(label, path, {}));
     }
+    const initial=document.activeElement;
+    const local=network ? libraryFirst(panel,name) : null;
+    if(local)local.then(first=>{
+      if(first && panel.isConnected && document.activeElement===initial) first.focus();
+    });
     const list = el(panel, 'div');
     async function load(label, path, options, page = 1) {
       const ticket = ++serial;
@@ -75,6 +102,7 @@
         if (ticket !== serial || !panel.isConnected) return;
         const rows = Array.isArray(data) ? data : data && data.results;
         if (!Array.isArray(rows)) throw Error(translate('Unexpected Seerr response'));
+        if(network) rows.sort((a,b)=>availability(a)-availability(b));
         const pages = data.totalPages || (data.pageInfo && data.pageInfo.pages);
         message.textContent = '';
         const grid = el(list, 'div', '', 'request-grid');
@@ -100,6 +128,7 @@
             (requestStates[row.status] || translate('Requested')) : '';
           const update = value => {
             node.textContent = prefix + (title(value) || translate('TMDB {0}').replace('{0}', id)) + suffix;
+            if(network && availability(row)<2) node.textContent+=' · '+statuses[availability(row)===0?5:4];
             artwork(node,value);
           };
           const node = button(grid, '', () => detail(type, id, requests ? row : null, reload));
@@ -114,7 +143,11 @@
         if (page > 1) button(pager, translate('Previous'), () => load(label, path, options, page-1));
         if (pages ? page < pages : rows.length === 20)
           button(pager, translate('Next'), () => load(label, path, options, page+1));
-        if (panel.isConnected && !bar.contains(document.activeElement))
+        if(network && ticket===1){
+          const first=await local;
+          if(ticket===serial && panel.isConnected && document.activeElement===initial)
+            (first || grid.firstChild || pager.firstChild || fallback).focus();
+        } else if (panel.isConnected && !bar.contains(document.activeElement))
           (grid.firstChild || pager.firstChild || fallback).focus();
         // Request summaries often omit titles. Limit concurrent detail lookups.
         async function worker() {

@@ -29,7 +29,7 @@ function settings() {
   button(list,'Parental controls',openParental);
   button(list,'Profiles',()=>parentGate(()=>openProfiles(true)));
   button(list,'Sign out',signOut);
-  el(main,'p','SpeshTV 0.3.8 · support@oriemplx.cc','metadata');
+  el(main,'p','SpeshTV 0.3.9 · support@oriemplx.cc','metadata');
 }
 document.body.classList.toggle('still',localStorage.getItem('spesh.motion')==='off');
 document.body.classList.toggle('clean',localStorage.getItem('spesh.badges')==='off');
@@ -98,14 +98,9 @@ function addActions(main,item,compact=false) {
 function discover() {
   const main = screen('Discover');
   const row = el(main,'div','','actions');
-  button(row,'Movies',()=>browse('Movies',{IncludeItemTypes:'Movie'},null,true)).focus();
-  button(row,'TV Shows',()=>browse('TV Shows',{IncludeItemTypes:'Series'},null,true));
-  button(row,'Genres',()=>directory('Genres'));
-  button(row,'Studios',()=>directory('Studios'));
   if (family.restricted()) return;
   button(row,'Today & upcoming',openCalendar);
-  button(row,'Music & photos',openMedia);
-  el(main,'h2','Studios & streaming services');
+  el(main,'h2','Streaming services');
   const grid = el(main,'div','','networks');
   const services = [
     [213,'Netflix','netflix'],[2739,'Disney+','disneyplus'],[1024,'Prime Video','amazonprime'],
@@ -115,9 +110,11 @@ function discover() {
   services.forEach(([id,name,icon])=>{
     const b = button(grid,'',()=>openNetwork(id,name));
     const img = el(b,'img');
+    b.setAttribute('aria-label',name);
     img.alt = name;
     img.src = 'networks/'+icon+'.png';
   });
+  grid.firstChild.focus();
 }
 async function directory(kind,nested=true) {
   const main = screen(kind,nested);

@@ -1,7 +1,7 @@
 'use strict';
 (function () {
   const translate = window.t || (value => value);
-  const tabs = [translate('Guide'), translate('Favorite channels'), translate('Recordings'), translate('Scheduled')];
+  const tabs = [translate('Guide'), translate('Favorite channels'), translate('Recordings'), translate('Scheduled'),translate('Series Recordings')];
   const limit = 12, span = 7200000;
   const time = value => new Date(value).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
   const stamp = value => new Date(value).toLocaleDateString([], {weekday:'short', month:'short', day:'numeric'}) + ' ' + time(value);
@@ -30,11 +30,22 @@
     tune(next,lineup);
   });
 
-  window.openGuide = function () {
-    const main = screen(translate('Live TV'));
+  window.openGuide = function (entry=0, nested=false) {
+    if (entry==='hub') {
+      const hub=el(screen(translate('Live TV')),'section','','live-hub');
+      const icons=['M3 5h18v14H3z M3 12h18 M10 5v14','M12 3a9 9 0 1 0 .01 0 M12 9a3 3 0 1 0 .01 0',
+        'M3 5h18v16H3z M3 10h18 M7 3v4 M17 3v4 M7 15h4','M3 8h18v13H3z M5 5h14 M8 2h8 M10 12l4 2.5-4 2.5z'];
+      [0,2,3,4].forEach((i,j)=>{
+        const tile=button(hub,i===3?translate('Schedule'):tabs[i],()=>window.openGuide(i,true));
+        tile.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[j]+'"/></svg>');
+        if (!j) tile.focus();
+      });
+      return;
+    }
+    const main = screen(nested?'':translate('Live TV'),nested);
     const panel = el(main,'section','','tvGuide');
     const toolbar = el(panel,'div','','tvGuideBar');
-    let mode = 0, page = 0, offset = 0, revision = 0;
+    let mode = entry, page = 0, offset = 0, revision = 0;
     let catalog, lineup = [], query = '', digits = '', lastDigit = 0;
     const controls = tabs.map((name,i) => button(toolbar,name,() => {
       mode = i;
@@ -83,9 +94,57 @@
     });
     const preview = el(panel,'div','','tvGuidePreview');
     const body = el(panel,'div');
+    let anchor, rows, start;
+    function focusRow(index,column) {
+      const row=rows.children[index];
+      if (!row) return;
+      const cells=Array.from(row.querySelectorAll('.tvProgram'));
+      const selected=cells.find(b=>b.from<=anchor && anchor<b.until);
+      const target=column<3 ? row.children[column] : selected || cells.find(b=>b.from>=anchor) || row.children[1];
+      target.focus();
+      target.scrollIntoView({block:'nearest',inline:'nearest'});
+    }
+    function navigate(e,k) {
+      if (!rows || !rows.contains(e.target)) return false;
+      const row=e.target.closest('.tvGuideRow');
+      if (!row) return false;
+      const index=Array.prototype.indexOf.call(rows.children,row);
+      const buttons=Array.from(row.querySelectorAll('button'));
+      const col=buttons.indexOf(e.target);
+      const next=(page+1)*limit<lineup.length;
+      function jump(newPage,newOffset,index,column,at) {
+        page=newPage;
+        offset=newOffset;
+        controls[mode].focus();
+        load({index,column,at});
+      }
+      if (k===461 || k===27) {
+        if (!page && !offset && !index && (!e.target.from || e.target.from<=Date.now())) return false;
+        e.stopPropagation();
+        jump(0,0,0,3,Date.now());
+      } else if (k===37 || k===39) {
+        const dir=k===37?-1:1;
+        if (dir<0 && offset && (col===3 || col===0)) jump(page,offset-1,index,3,start-1);
+        else if (buttons[col+dir]) {
+          const target=buttons[col+dir];
+          anchor=target.from || start;
+          target.focus();
+        } else if (dir>0) jump(page,offset+1,index,3,start+span);
+        else return false;
+      } else if ([38,40,33,34,427,428].includes(k)) {
+        const dir=[38,33,427].includes(k)?-1:1;
+        if ((k===38 || k===40) && rows.children[index+dir]) focusRow(index+dir,col);
+        else if (dir>0?next:page) jump(page+dir,offset,dir>0?0:limit-1,col,anchor);
+        else if (dir<0) return false;
+      } else return false;
+      e.preventDefault();
+      return true;
+    }
     panel.onkeydown = e => {
       if (mode>1 || e.target===search || e.target.tagName==='SELECT') return;
+      if (typeof playing!=='undefined' && playing) return;
       const k = e.keyCode;
+      if (e.target.closest && navigate(e,k)) return;
       const n = k>=96 && k<=105 ? k-96 : k-48;
       if (n<0 || n>9) return;
       e.preventDefault();
@@ -138,7 +197,7 @@
       }
       return matches;
     }
-    controls[0].focus();
+    controls[mode].focus();
 
     function mutation(parent,label,action) {
       let pending = false;
@@ -157,9 +216,9 @@
     }
 
     function cancel(parent,id,name,view) {
-      mutation(parent,translate('Cancel recording'),async () => {
-        if (!window.confirm(translate('Cancel recording of {0}?').replace('{0}', () => name))) return false;
-        await api.remove(live+'Timers/'+encodeURIComponent(id),{});
+      mutation(parent,translate(mode===4?'Cancel series recording':'Cancel recording'),async () => {
+        if (!window.confirm(translate(mode===4?'Cancel series recording of {0}?':'Cancel recording of {0}?').replace('{0}', () => name))) return false;
+        await api.remove(live+(mode===4?'SeriesTimers/':'Timers/')+encodeURIComponent(id),{});
         if (view && view.current()) back();
       });
     }
@@ -202,7 +261,7 @@
     }
 
     function channelRow(channel,programs) {
-      const row = el(body,'div','','tvGuideRow');
+      const row = el(rows,'div','','tvGuideRow');
       const fav = !!(channel.UserData && channel.UserData.IsFavorite);
       const star = mutation(row,fav?'★':'☆',async () => {
         const path = '/UserFavoriteItems/'+encodeURIComponent(channel.Id);
@@ -226,13 +285,26 @@
       watch.onfocus = star.onfocus = () => show(channel,programs[0]);
       if (!preview.firstChild) watch.onfocus();
       if (digits && query===digits && number(channel)===digits && Date.now()-lastDigit<1800) watch.focus();
-      if (!programs.length) el(row,'span',translate('No listings'));
+      const schedule=el(row,'div','','tvSchedule');
+      if (!programs.length) el(schedule,'span',translate('No listings'));
       programs.forEach(p => {
-        button(row,(p.TimerId?'● ':'')+time(p.StartDate)+' · '+p.Name,() => details(channel,p)).onfocus = () => show(channel,p);
+        const cell=button(schedule,(p.TimerId?'● ':'')+time(p.StartDate)+' · '+p.Name,() => details(channel,p));
+        cell.className='tvProgram';
+        cell.from=Math.max(start,Date.parse(p.StartDate));
+        cell.until=Math.min(start+span,Date.parse(p.EndDate));
+        if (cell.style) {
+          cell.style.left=(cell.from-start)*100/span+'%';
+          cell.style.width=(cell.until-cell.from)*100/span+'%';
+        }
+        cell.onfocus=()=>{
+          if (!(anchor>=cell.from && anchor<cell.until)) anchor=cell.from;
+          show(channel,p);
+        };
       });
     }
 
-    async function load() {
+    async function load(destination) {
+      rows=null;
       const id = ++revision;
       const current = () => id === revision && root.contains(main);
       controls.forEach((b,i) => b.setAttribute('aria-pressed',String(i===mode)));
@@ -240,7 +312,9 @@
       filters.hidden = preview.hidden = mode>=2;
       preview.textContent = '';
       const bar = el(body,'div','','tvGuideBar');
-      const start = Date.now()+offset*span, end = start+span;
+      start = Math.floor(Date.now()/(span/4))*(span/4)+offset*span;
+      const end = start+span;
+      anchor=destination?destination.at:Math.max(start,Date.now());
       function move(label,change) {
         button(bar,label,() => { change(); controls[mode].focus(); return load(); });
       }
@@ -255,7 +329,7 @@
       try {
         const params = {UserId:api.uid,StartIndex:page*limit,Limit:limit,EnableUserData:true};
         const data = mode<2 ? {Items:await channels(current)} :
-          await api.list(live+(mode===2?'Recordings':'Timers'),mode===3?{}:params);
+          await api.list(live+(mode===2?'Recordings':mode===4?'SeriesTimers':'Timers'),mode>=3?{}:params);
         if (!current()) return;
         const all = data.Items || [];
         if (mode<2) lineup = all;
@@ -268,7 +342,7 @@
             status.textContent = translate('No matching channels. Clear filters to see all.');
             return;
           }
-          status.textContent = translate(['No channels available','No favorites yet. Select ☆ beside a channel.','No recordings','No scheduled recordings'][mode]);
+          status.textContent = translate(['No channels available','No favorites yet. Select ☆ beside a channel.','No recordings','No scheduled recordings','No series recordings'][mode]);
           return;
         }
         if (mode>=2) {
@@ -293,8 +367,15 @@
         } catch (error) {
           if (current()) notice(translate('Listings unavailable. {0}').replace('{0}', () => error.message));
         }
-        if (current()) items.forEach(c => channelRow(c,programs.filter(p => p.ChannelId===c.Id &&
+        if (!current()) return;
+        const axis=el(body,'div','','tvAxis');
+        for(let i=0;i<4;i++) el(axis,'span',time(start+i*span/4));
+        rows=el(body,'div','','tvRows');
+        items.forEach(c => channelRow(c,programs.filter(p => p.ChannelId===c.Id &&
           Date.parse(p.EndDate)>start && Date.parse(p.StartDate)<end)));
+        if (typeof document!=='undefined' && document.activeElement===controls[mode] &&
+            (typeof playing==='undefined' || !playing) && (destination || nested && id===1))
+          focusRow(destination?destination.index:0,destination?destination.column:3);
       } catch (error) {
         if (current()) { status.hidden = false; status.textContent = error.message; }
       }

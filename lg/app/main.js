@@ -103,15 +103,14 @@ function screen(title, nested = false) {
   button(nav,'Home',home);
   button(nav,'Search',search);
   button(nav,'Favorites',() => browse('Favorites',{IsFavorite:true}));
-  if (!family.kids()) button(nav,'Discover',discover);
+  if (!family.restricted()) button(nav,'Discover',discover);
   if (!family.restricted()) {
-    button(nav,'Live TV',openGuide);
+    button(nav,'Live TV',()=>openGuide('hub'));
     button(nav,'Requests',openRequests);
   }
   if (family.kids()) {
     button(nav,'Parental controls',openParental);
   } else {
-    button(nav,'Studios',()=>directory('Studios',false));
     button(nav,'Settings',settings);
   }
   const main = el(shell,'main');

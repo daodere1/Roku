@@ -19,7 +19,10 @@ const { pathToFileURL } = require('node:url');
       if (path.includes('/Sessions/Playing')) reports.push(r.request().postDataJSON());
       const episode = {Type:'Episode',SeriesId:'series',Id:'ep1',Name:'Pilot',RunTimeTicks:10000000};
       const next = {...episode,Id:'ep2',Name:'Follow-up'};
-      const data = path.endsWith('/Items/second/LocalTrailers') ?
+      const data = path.endsWith('/LiveTv/Channels') ? {Items:[{Id:'a',Name:'News'},{Id:'b',Name:'Sport'}]} :
+        path.endsWith('/LiveTv/Programs') ? {Items:['a','b'].map(ChannelId=>({ChannelId,Name:'Show '+ChannelId,
+          StartDate:new Date(Date.now()-3600000).toISOString(),EndDate:new Date(Date.now()+14400000).toISOString()}))} :
+        path.endsWith('/Items/second/LocalTrailers') ?
         [{Id:'second-trailer',Name:'Second trailer',Type:'Trailer',RunTimeTicks:10000000}] :
         path.endsWith('/LocalTrailers') ? [] :
         path.endsWith('/Items/second') ? {...movie,Id:'second',Name:'Second',LocalTrailerCount:1} :
@@ -81,12 +84,33 @@ const { pathToFileURL } = require('node:url');
     assert.equal(reports.at(-1).PositionTicks,movie.RunTimeTicks);
     const nav = p.getByRole('navigation');
     const settings = nav.getByRole('button',{name:'Settings',exact:true});
-    assert.equal(await nav.getByRole('button',{name:/^(Profiles|Sign out)$/i}).count(),0);
-    for (const label of ['Requests','Live TV','Studios','Discover','Settings']) {
+    assert.equal(await nav.getByRole('button',{name:/^(Profiles|Sign out|Studios)$/i}).count(),0);
+    for (const label of ['Requests','Live TV','Discover','Settings']) {
       await p.getByRole('navigation').getByRole('button',{name:label,exact:true}).click();
       await p.waitForSelector('main h1:text-is("'+label+'")');
+      if (label==='Live TV') {
+        assert.equal(await p.locator('.live-hub button').count(),4);
+        await p.locator('.live-hub button:focus').click();
+        await p.waitForSelector('.tvProgram:focus');
+        await p.keyboard.press('ArrowDown');
+        assert.match(await p.locator('.tvProgram:focus').innerText(),/Show b/);
+        await p.keyboard.press('ArrowRight');
+        await p.waitForSelector('.tvProgram:focus');
+        await p.keyboard.press('Escape');
+        await p.waitForSelector('.tvProgram:focus');
+        assert.match(await p.locator('.tvProgram:focus').innerText(),/Show a/);
+        await p.keyboard.press('Escape');
+        await p.waitForSelector('.live-hub button:focus');
+      }
       if (label==='Discover') {
-        await p.waitForFunction(()=>Array.from(document.querySelectorAll('.networks img')).filter(i=>i.naturalWidth>0).length===9);
+        const main = p.locator('main');
+        for (const name of ['Movies','TV Shows','Genres','Studios','Music & photos']) {
+          assert.equal(await main.getByRole('button',{name,exact:true}).count(),0,name+' still appears in Discover');
+        }
+        await main.getByRole('button',{name:'Today & upcoming',exact:true}).waitFor();
+        assert.equal(await main.locator('.networks img').count(),9);
+        await p.waitForFunction(()=>Array.from(document.querySelectorAll('.networks img')).every(i=>i.naturalWidth>0));
+        assert.equal(await main.locator('.networks button:focus img').getAttribute('alt'),'Netflix');
       }
     }
     await p.click('main button:text-is("Profiles")');

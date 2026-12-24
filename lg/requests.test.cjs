@@ -25,6 +25,7 @@ const base='/Moonfin/Seerr/Api/';
 const api = {
   async list(path,params){
     calls.push([path,params]);
+    if(path==='/Items') return {Items:[]};
     if (path===base+'service/sonarr') return [{id:0,name:'TV server',is4k:false}];
     if (path===base+'service/sonarr/0') return {profiles:[{id:9,name:'High quality'}],rootFolders:[{path:'/shows'}]};
     if (path===base+'tv/42') return {name:'Show',seasons:[{seasonNumber:'2'}]};
@@ -73,6 +74,16 @@ function check(path,params) {
   find('/shows').click();
   await find('Request HD').click();
   check('request',{mediaType:'tv',mediaId:42,is4k:false,serverId:0,profileId:9,rootFolder:'/shows',seasons:'all'});
+  await new Promise(resolve=>setImmediate(resolve));
+  api.list=async path=>path==='/Items'?{Items:[]}:{results:[
+    {mediaType:'tv',id:1,name:'Pending'},
+    {mediaType:'tv',id:2,name:'Partial',mediaInfo:{status:4}},
+    {mediaType:'tv',id:3,name:'Ready',mediaInfo:{status4k:5}},
+    {mediaType:'tv',id:4,name:'HD',mediaInfo:{status:5}}
+  ]};
+  await window.openNetwork(213,'Netflix');
+  const ranked=find("TV · Ready · Available").parent.children.map(b=>b.textContent);
+  assert.deepEqual(ranked,['TV · Ready · Available','TV · HD · Available','TV · Partial · Partially available','TV · Pending']);
   api.list = async () => ({results:[]});
   await window.openRequests();
   await find('Requests',root.children[0]).parent.click();
