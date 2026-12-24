@@ -7,3 +7,33 @@
 
 .auth-editor [aria-pressed=true] { text-decoration: underline; font-weight: bold; }
 .auth-editor input { width: 100%; }
+
+.viewer-shell { background:#0a0b0f; }
+.viewer-shell > nav,.viewer-shell main > h1 {display:none}
+.viewer-shell main {padding:100px 64px 40px;background:#0a0b0f}
+.viewer-brand {position:absolute;left:36px;top:20px;display:flex;align-items:center;font-size:33px}
+.viewer-brand img {width:54px;height:54px;object-fit:contain;margin-right:10px}
+.viewer-shell .auth-options {max-width:1350px;margin:auto;text-align:center}
+.viewer-shell:not(.managing) .auth-options {padding-top:11vh}
+.viewer-shell:not(.managing) .auth-options > :not(.viewer-heading):not(.viewers):not(.viewer-controls):not(.auth-editor),
+.viewer-shell:not(.managing) .viewers .auth-row button:last-child,
+.viewer-shell .editing > :not(.auth-editor) {display:none}
+.viewer-heading {font-size:50px;margin:0 0 46px;font-weight:400}
+.viewers {display:flex;align-items:flex-start;justify-content:center}
+.viewers .auth-row {flex-direction:column;min-width:0}
+.viewers button.viewer-tile {display:block;border:none;background:transparent;color:#eee;font-size:24px;font-weight:500;width:234px;padding:0;margin:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.viewers button.viewer-tile::before {
+ content:'';display:block;width:192px;height:192px;margin:10px auto 24px;
+ border-radius:30px;box-shadow:0 0 0 5px #090a0c,0 0 0 7px #424249;
+ background:var(--avatar) center/57% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Ccircle cx='40' cy='40' r='34' fill='none' stroke='white' stroke-width='7'/%3E%3Cpath fill='white' d='M7 40Q26 35 36 18Q52 36 74 33A34 34 0 0 0 7 40'/%3E%3Cg fill='white'%3E%3Ccircle cx='30' cy='44' r='5'/%3E%3Ccircle cx='51' cy='44' r='5'/%3E%3C/g%3E%3C/svg%3E");
+}
+.viewers .viewer-tile[data-face=owner]::before {background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80' fill='none' stroke='white' stroke-width='7'%3E%3Ccircle cx='40' cy='40' r='34'/%3E%3Cpath d='M20 34L26 28L32 34M48 34L54 28L60 34' stroke-width='5' stroke-linejoin='round'/%3E%3Cpath fill='white' d='M25 50H55Q40 68 25 50Z'/%3E%3C/svg%3E")}
+.viewers .viewer-tile.viewer-add::before {content:'+';font:normal 96px/192px Arial;color:#ffcf71;background:radial-gradient(circle,#060709 26%,#ffcf71 27%,#ffcf71 31%,#060709 32%);border-radius:50%;box-shadow:none}
+.viewers button.viewer-tile:focus:not(:disabled){background:transparent;color:#ffcf71}
+.viewers button.viewer-tile:focus::before {box-shadow:0 0 0 5px #0a0b0f,0 0 0 9px #ffcf71}
+.viewer-controls {display:flex;flex-direction:column;align-items:center;margin-top:32px}
+.viewer-controls button {border-radius:42px;font-size:22px;padding:10px 34px;font-weight:400;margin:14px auto}
+.viewer-controls button:last-child:not(:focus){color:#ffcf71;border:none;background:transparent}
+.viewer-shell.managing .viewer-heading {display:none}
+.viewer-shell.managing .auth-options > .auth-row {justify-content:center}
+.viewer-shell .auth-editor {max-width:960px;margin:auto}

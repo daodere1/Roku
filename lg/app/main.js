@@ -519,24 +519,12 @@ async function detail(item,replace=false) {
   const main = screen('',true);
   if (replace) historyStack.pop();
   main.dataset.item=item.Id;
-  const box = hero(main,item);
-  button(box,'Back',back).focus();
   try {
-    if (item.Type === 'Series' || item.Type === 'Season') {
-      const series = item.SeriesId || item.Id;
-      const path = '/Shows/'+series+(item.Type === 'Series' ? '/Seasons' : '/Episodes');
-      const params = {UserId:api.uid,Fields:options.Fields};
-      if (item.Type === 'Season') params.SeasonId = item.Id;
-      const data = await api.list(path,params);
-      if (!main.current()) return;
-      if (data.Items.length) {
-        const row = cards(main,data.Items,'Browse');
-        const index = data.Items.findIndex(x => x.UserData && x.UserData.PlaybackPositionTicks > 0);
-        const first = data.Items.findIndex(x => !x.UserData || !x.UserData.Played);
-        row.children[index >= 0 ? index : Math.max(0,first)].focus();
-      }
-      else el(main,'p','No episodes available');
-    } else {
+    if(item.Type==='Series')return await shows.series(main,item);
+    if(item.Type==='Season')return await shows.season(main,item);
+    const box = hero(main,item);
+    button(box,'Back',back).focus();
+    {
       const full = replace ? item : await api.list(user()+'/Items/'+item.Id,{});
       if (!main.current()) return;
       const actions = el(box,'div','','actions');

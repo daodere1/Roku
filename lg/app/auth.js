@@ -167,8 +167,40 @@
       });
       return;
     }
+    function decorate() {
+      if (!main.parentNode) return;
+      const shell=main.parentNode;
+      profiles.classList.add('viewers');
+      const first=profiles.querySelector('.auth-row button');
+      if (!first) return;
+      if(!box.querySelector('.viewer-controls')){
+        const brand=el(main,'div','','viewer-brand');
+        logo(brand);
+        el(brand,'strong','SpeshTV');
+        box.insertBefore(el(box,'div',translate("Who’s watching?"),'viewer-heading'),profiles);
+        const controls=el(box,'div','','viewer-controls');
+        const manage=button(controls,translate('Manage profiles'),()=>{
+          const managing=shell.classList.toggle('managing');
+          manage.textContent=translate(managing?'Done':'Manage profiles');
+          if(managing) toggle.focus();
+          else profiles.querySelector('button').focus();
+        });
+        button(controls,translate('Sign out'),()=>shell.querySelector('nav button:last-child').click());
+        shell.classList.add('viewer-shell');
+        main.addEventListener('keydown',e=>{
+          if(![27,461].includes(e.keyCode))return;
+          const cancel=box.querySelector('.auth-editor > button:last-child');
+          if(cancel || shell.classList.contains('managing')){
+            e.preventDefault();e.stopPropagation();
+            if(cancel)cancel.click();else manage.click();
+          }
+        });
+      }
+      first.focus();
+    }
     function edit(trigger,pid,name,avatar) {
       profiles.hidden = true;
+      box.classList.add('editing');
       const panel = el(box,'div','','auth-editor');
       box.insertBefore(panel,profiles);
       el(panel,'h3',pid ? translate('Edit profile') : translate('Create profile'));
@@ -191,6 +223,7 @@
       const close = () => {
         panel.remove();
         profiles.hidden = false;
+        if(box.classList.remove)box.classList.remove('editing');
         trigger.focus();
       };
       const submit = button(panel,translate('Save profile'),async () => {
@@ -246,17 +279,27 @@
             if (live()) { api.use(next); home(); }
           });
           if (!first) first = select;
-          select.style.borderLeft = '14px solid ' + colors[avatar];
+          if(select.classList){
+            select.classList.add('viewer-tile');
+            select.style.setProperty('--avatar',colors[avatar]);
+            select.dataset.face=pid==='main'?'owner':'member';
+          }
           const change = button(line,translate('Edit {0}').replace('{0}', () => name),() => edit(change,pid,name,avatar));
         });
         if (!first) throw new Error();
         if (initial) first.focus();
         if (rows.length < 3) {
           const add = button(profiles,translate('Create profile'),() => edit(add,null,'','blue'));
+          if(add.classList){
+            add.classList.add('viewer-tile','viewer-add');
+            add.textContent=translate('Add profile');
+          }
         }
+        decorate();
       } catch (_) {
         if (!live()) return;
         if (initial) return home();
+        if (main.parentNode) main.parentNode.classList.remove('viewer-shell');
         el(profiles,'p',translate('Viewing profiles unavailable. Check SpeshTV Core on this server.'));
       }
     }

@@ -87,3 +87,11 @@
   background: #191919; color: #ffda87; transform: scale(1.025);
   box-shadow: 0 0 0 5px #ffd277;
 }
+
+.title-view .hero .restart-icon::before,.title-cards .people-icon::before {
+  content:'';display:inline-block;vertical-align:middle;width:38px;height:38px;background:currentColor;
+  -webkit-mask:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-width='2.8'%3E%3Cpath d='M16 5A11 11 0 1 1 7 10M16 1L12 5L16 10'/%3E%3C/svg%3E");
+}
+.title-cards .people-icon::before {width:29px;height:29px;
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30' fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='10' cy='10' r='5'/%3E%3Ccircle cx='22' cy='10' r='4'/%3E%3Cpath d='M2 25Q2 11 18 19Q20 21 20 25ZM20 17Q28 17 28 25H22'/%3E%3C/svg%3E");
+}

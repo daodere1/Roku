@@ -1,0 +1,16 @@
+.show-shell > nav {display:none}
+.show-shell main {padding:0 32px 48px;background:#050505;scroll-padding-top:130px}
+.show-header {display:flex;align-items:center;height:110px;background:#050505;position:sticky;top:0;z-index:3;border-bottom:1px solid #ffffff20}
+.show-header h1 {flex:1;font-size:40px;letter-spacing:-1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0 22px}
+.show-header button {border:0;border-radius:50%;padding:0;width:70px;height:70px;color:#ffd477;font-size:36px}
+.show-shell .grid {grid-template-columns:repeat(4,minmax(0,1fr));grid-gap:34px 30px;padding:20px 10px;margin:0}
+.show-shell .card {border:0;background:transparent;color:white;overflow:visible}
+.show-shell .card img {height:242px;border-radius:32px}
+.show-shell .card span {padding:12px 0;font-size:24px}
+.show-shell .card:focus:not(:disabled) {background:transparent;color:#ffd477;transform:none}
+.show-shell .card:focus img {box-shadow:0 0 0 5px black,0 0 0 9px #ffcf71}
+.show-badge {position:absolute;top:16px;left:14px;background:#050a0aeb;color:#72f8dc;border:1px solid #69e5cc;border-radius:7px;padding:2px 8px;font-size:18px}
+.series-view .title-cards button {max-width:595px}
+.series-view .hero p {background:#10101099;border:1px solid #fff2;border-radius:18px;padding:0 18px;line-height:34px;-webkit-line-clamp:3}
+.series-view .hero p.expanded {display:block;overflow:visible}
+.series-view .metadata small {background:#287a3c;border-radius:9px;color:white;padding:4px 10px;margin-left:12px}
