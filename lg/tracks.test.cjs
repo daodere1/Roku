@@ -11,6 +11,7 @@ global.button = (box,textContent,click) => {
 global.fetch = async (path, options) => {
   const url = new URL(path);
   calls.push({url,...options});
+  if (path.includes('Stream.vtt')) return new Response('WEBVTT\n\n');
   return Response.json(path.includes('PlaybackInfo') ? result : {ok:true});
 };
 require('./app/api.js');
@@ -26,7 +27,7 @@ require('./app/tracks.js');
   assert.deepEqual(JSON.parse(storage.get('spesh.lg.session')),saved);
   await api.connect(saved.base+'/', '/Public');
   assert.doesNotMatch(calls.at(-1).headers.Authorization,/secret/);
-  assert.match(calls.at(-1).headers.Authorization,/0\.3\.2/);
+  assert.match(calls.at(-1).headers.Authorization,/0\.3\.3/);
   await api.post('/Test',undefined,{a:0});
   assert.equal(calls.at(-1).method,'POST');
   await api.remove('/Test',{a:0});
@@ -46,6 +47,22 @@ require('./app/tracks.js');
   await api.play(item,video);
   assert.match(video.src,/stream\?/);
   await api.stop();
+  let attached;
+  global.document={createElement:()=>({track:{},remove(){attached=null;}})};
+  video.appendChild=t=>{attached=t;};
+  await api.play({Id:'m',MediaSources:[{Id:'s',DefaultSubtitleStreamIndex:2,MediaStreams:[
+    {Type:'Video',Codec:'hevc',VideoRange:'HDR'},{Type:'Audio',Index:1,Codec:'aac',Channels:6},
+    {Type:'Subtitle',Index:2,Codec:'subrip'}]}]},video);
+  await new Promise(resolve=>setImmediate(resolve));
+  const hdr=calls.filter(c=>c.url.pathname.endsWith('PlaybackInfo')).at(-1);
+  assert.equal(hdr.url.searchParams.get('SubtitleStreamIndex'),'-1');
+  assert.equal(hdr.url.searchParams.get('AllowVideoStreamCopy'),'true');
+  assert.equal(JSON.parse(hdr.body).AlwaysBurnInSubtitleWhenTranscoding,false);
+  assert.match(video.src,/Static=true/);
+  assert.match(video.src,/SubtitleStreamIndex=-1/);
+  assert.equal(attached.track.mode,'showing');
+  await api.stop();
+  assert.equal(attached,null);
   const profile=api.deviceProfile(video);
   assert.match(profile.DirectPlayProfiles[0].VideoCodec,/hevc/);
   assert.match(profile.DirectPlayProfiles[0].AudioCodec,/eac3/);

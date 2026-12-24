@@ -30,15 +30,34 @@
   font-size: 22px;
   white-space: nowrap;
 }
+/* Use the fill alone for focused buttons. Keep rings on fields and logo tiles. */
+button:focus:not(:disabled) {
+  outline: none;
+  box-shadow: none;
+  border-color: transparent;
+  background: #ffda87;
+  color: #171104;
+}
+.networks button:focus:not(:disabled) {
+  background: #3b3022;
+  color: white;
+  border-color: #ffda87;
+}
 .shell > nav button:focus,
 main[data-home="true"] .spot-controls button:focus {
   background: #ffda87;
   color: #171104;
-  outline: 3px solid white;
-  outline-offset: 3px;
+  outline: none;
+  border-color: transparent;
   transform: none;
 }
 
+.hero button:first-child:focus,
+form button:focus:not(:disabled),
+main[data-home="true"] .spot-controls button:first-child:focus {
+  background: white;
+  color: #171104;
+}
 main[data-home="true"] { padding: 22px 60px 60px; background: black; }
 main[data-home="true"] .spotlight .hero {
   min-height: 514px;

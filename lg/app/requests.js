@@ -12,7 +12,11 @@
     const data = await api.list(base + path, params);
     const encoded = data && (data.FileContents || data.fileContents);
     if (!encoded) return data;
-    return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(encoded), c => c.charCodeAt(0))));
+    // Avoid materializing an intermediate array of characters on low-memory TVs.
+    const binary = atob(encoded);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return JSON.parse(new TextDecoder().decode(bytes));
   }
   function title(item) {
     const year = (item.releaseDate || item.firstAirDate || '').slice(0, 4);
@@ -23,7 +27,8 @@
     const panel = el(main, 'section', '', 'requests');
     const bar = el(panel, 'div');
     let serial = 0;
-    if (network) button(bar, translate('Back'), back);
+    let fallback;
+    if (network) fallback = button(bar, translate('Back'), back);
     else {
       const input = el(bar, 'input');
       input.placeholder = translate('Movies and TV shows');
@@ -40,7 +45,7 @@
           search();
         }
       };
-      button(bar, translate('Search Seerr'), search);
+      fallback = button(bar, translate('Search Seerr'), search);
       for (const [label, path] of [
         [translate('Requests'),'request'], [translate('Trending'),'discover/trending'], [translate('Movies'),'discover/movies'],
         [translate('TV'),'discover/tv'], [translate('Upcoming movies'),'discover/movies/upcoming'],
@@ -59,14 +64,15 @@
       const message = el(list, 'p', translate('Loading…'));
       try {
         const data = await get(path, params);
-        if (ticket !== serial) return;
-        const rows = Array.isArray(data) ? data : data.results;
+        if (ticket !== serial || !panel.isConnected) return;
+        const rows = Array.isArray(data) ? data : data && data.results;
         if (!Array.isArray(rows)) throw Error(translate('Unexpected Seerr response'));
         const pages = data.totalPages || (data.pageInfo && data.pageInfo.pages);
         message.textContent = '';
         const grid = el(list, 'div', '', 'request-grid');
         const missing = [];
         for (const row of rows) {
+          if (!row) continue;
           const media = row.media || row;
           const type = media.mediaType || row.mediaType ||
             (path.startsWith('discover/tv') ? 'tv' : path.startsWith('discover/movies') ? 'movie' : '');
@@ -89,7 +95,7 @@
         if (pages ? page < pages : rows.length === 20)
           button(pager, translate('Next'), () => load(label, path, options, page+1));
         if (panel.isConnected && !bar.contains(document.activeElement))
-          (grid.firstChild || pager.firstChild || bar.firstChild).focus();
+          (grid.firstChild || pager.firstChild || fallback).focus();
         // Request summaries often omit titles. Limit concurrent detail lookups.
         async function worker() {
           while (missing.length && ticket === serial && panel.isConnected) {
@@ -98,9 +104,10 @@
         }
         for (let i = 0; i < 4; i++) worker();
       } catch (err) {
-        if (ticket !== serial) return;
-        message.textContent = translate('Could not load Seerr. {0}').replace('{0}', () => err.message);
-        button(list, translate('Retry'), reload);
+        if (ticket !== serial || !panel.isConnected) return;
+        message.textContent = translate('Could not load Seerr. {0}').replace('{0}', () => err && err.message || String(err));
+        const retry = button(list, translate('Retry'), reload);
+        if (!bar.contains(document.activeElement)) retry.focus();
       }
     }
     return network ? load(translate('TV shows'),'discover/tv',{network}) : load(translate('Requests'),'request',{});

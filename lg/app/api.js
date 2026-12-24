@@ -23,7 +23,7 @@
     if (!s) throw new Error('Sign in to Jellyfin first');
     const headers = {
       Authorization: 'MediaBrowser Client="SpeshTV", Device="LG webOS", DeviceId="' +
-        device + '", Version="0.3.2"' + (s.token ? ', Token="' + s.token + '"' : '')
+        device + '", Version="0.3.3"' + (s.token ? ', Token="' + s.token + '"' : '')
     };
     const options = { headers, method: method || "GET" };
     if (body !== undefined) {
@@ -166,7 +166,38 @@
     const source = item.MediaSources && item.MediaSources[0];
     const listed = source && source.MediaStreams && source.MediaStreams.length ? source.MediaStreams : item.MediaStreams || [];
     const firstAudio = listed.find(t => t.Type === 'Audio');
-    const selected = item.SubtitleStreamIndex >= 0 || (item.AudioStreamIndex >= 0 &&
+    const subIndex=item.SubtitleStreamIndex == null && source ? source.DefaultSubtitleStreamIndex : item.SubtitleStreamIndex;
+    const subtitle=listed.find(t=>t.Type==='Subtitle' && t.Index===subIndex);
+    const separate=!live && subtitle && /^(subrip|srt|ass|ssa|webvtt|vtt|mov_text|text)$/i.test(subtitle.Codec);
+    const burn=subIndex>=0 && !separate;
+    let track, trackUrl;
+    function clearTrack() {
+      if (track) { track.onerror=null; track.remove(); track=null; }
+      if (trackUrl) { URL.revokeObjectURL(trackUrl); trackUrl=null; }
+    }
+    async function attachTrack() {
+      const path='/Videos/'+encodeURIComponent(item.Id)+'/'+encodeURIComponent(info.MediaSourceId)+'/Subtitles/'+subIndex+'/Stream.vtt';
+      const response=await fetch(url(s,path,{api_key:s.token}));
+      if (!response.ok) throw new Error('Subtitle download failed');
+      const data=await response.text();
+      if (!data.trim().startsWith('WEBVTT')) throw new Error('Invalid subtitle file');
+      if (active!==player || fallback) return;
+      track=document.createElement('track');
+      track.kind='subtitles';
+      track.label=subtitle.DisplayTitle || subtitle.Language || 'Subtitles';
+      track.default=true;
+      track.onerror=subtitleError;
+      trackUrl=URL.createObjectURL(new Blob([data],{type:'text/vtt'}));
+      track.src=trackUrl;
+      video.appendChild(track);
+      track.track.mode='showing';
+    }
+    function subtitleError() {
+      if (active!==player || fallback) return;
+      clearTrack();
+      if (typeof notice==='function') notice('Unable to load subtitles');
+    }
+    const selected = burn || (item.AudioStreamIndex >= 0 &&
       (!firstAudio || firstAudio.IsExternal || firstAudio.Index !== item.AudioStreamIndex));
     const force = live || selected;
     let negotiatedUrl, released = false;
@@ -180,12 +211,12 @@
       const params = {
         UserId: s.uid, IsPlayback: true, AutoOpenLiveStream: true,
         MediaSourceId: !live && source ? source.Id : undefined,
-        AudioStreamIndex: item.AudioStreamIndex, SubtitleStreamIndex: item.SubtitleStreamIndex,
-        EnableDirectPlay: !force, EnableDirectStream: !live && !(item.SubtitleStreamIndex>=0), AllowVideoStreamCopy: !live && !(item.SubtitleStreamIndex>=0), EnableTranscoding: true,
+        AudioStreamIndex: item.AudioStreamIndex, SubtitleStreamIndex: separate ? -1 : subIndex,
+        EnableDirectPlay: !force, EnableDirectStream: !live && !burn, AllowVideoStreamCopy: !live && !burn, EnableTranscoding: true,
         MaxStreamingBitrate: profile.MaxStreamingBitrate, StartTimeTicks: 0
       };
       // Seek on loadedmetadata so the video timeline and progress reports stay absolute.
-      const body = { DeviceProfile: profile, AlwaysBurnInSubtitleWhenTranscoding: true };
+      const body = { DeviceProfile: profile, AlwaysBurnInSubtitleWhenTranscoding: !!burn };
       const result = await request(s, '/Items/' + item.Id + '/PlaybackInfo', params, body);
       if (result.ErrorCode) throw new Error(message('Jellyfin playback error ({0})',result.ErrorCode));
       let media = result.MediaSources && result.MediaSources[0];
@@ -202,10 +233,10 @@
       if (active !== player) return release();
       info.MediaSourceId = media.Id || info.MediaSourceId;
       info.AudioStreamIndex = item.AudioStreamIndex == null ? media.DefaultAudioStreamIndex : item.AudioStreamIndex;
-      info.SubtitleStreamIndex = item.SubtitleStreamIndex == null ? media.DefaultSubtitleStreamIndex : item.SubtitleStreamIndex;
+      info.SubtitleStreamIndex = subIndex == null ? media.DefaultSubtitleStreamIndex : subIndex;
       const streams = media.MediaStreams || item.MediaStreams || [];
       const first = streams.find(t => t.Type === 'Audio');
-      const serverStream = force || info.SubtitleStreamIndex >= 0 ||
+      const serverStream = force || (!separate && info.SubtitleStreamIndex >= 0) ||
         (first && info.AudioStreamIndex >= 0 && first.Index !== info.AudioStreamIndex) ||
         (media.SupportsDirectPlay !== true && (media.TranscodingUrl || media.SupportsDirectPlay === false));
       if (serverStream) {
@@ -215,6 +246,7 @@
         fallback = !negotiatedUrl;
       }
       loadSource();
+      if (separate && !fallback) attachTrack().catch(subtitleError);
     }
     const info = {
       ItemId: item.Id, MediaSourceId: source && source.Id || item.Id,
@@ -250,6 +282,7 @@
       if (active !== player) return;
       active = null;
       clearInterval(timer);
+      clearTrack();
       listeners.forEach(pair => video.removeEventListener(pair[0], pair[1]));
       if (started) report('/Stopped', complete);
       if (hls) hls.destroy();
@@ -270,6 +303,7 @@
         finish(false, error instanceof Error ? error : new Error('Unable to play this video'));
         return;
       }
+      clearTrack();
       fallback = true;
       if (hls) { hls.destroy(); hls = null; }
       ready = false;
@@ -282,7 +316,7 @@
       const params = {
         api_key: s.token, DeviceId: device, MediaSourceId: info.MediaSourceId,
         PlaySessionId: info.PlaySessionId, LiveStreamId: info.LiveStreamId,
-        AudioStreamIndex: info.AudioStreamIndex, SubtitleStreamIndex: info.SubtitleStreamIndex
+        AudioStreamIndex: info.AudioStreamIndex, SubtitleStreamIndex: separate && !fallback ? -1 : info.SubtitleStreamIndex
       };
       const path = '/Videos/' + item.Id;
       const src = fallback

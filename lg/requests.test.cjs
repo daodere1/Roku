@@ -72,5 +72,16 @@ function check(path,params) {
   find('/shows').click();
   await find('Request HD').click();
   check('request',{mediaType:'tv',mediaId:42,is4k:false,serverId:0,profileId:9,rootFolder:'/shows',seasons:'all'});
+  api.list = async () => ({results:[]});
+  await window.openRequests();
+  assert.ok(find('No results.'));
+  assert.equal(document.activeElement,find('Search Seerr'), 'empty list must not open the TV keyboard');
+  api.list = async () => null;
+  await window.openRequests();
+  assert.equal(document.activeElement,find('Retry'));
+  const results = [null,{id:1,media:{tmdbId:7,mediaType:'movie',title:'Café 東京'}}];
+  api.list = async () => ({fileContents:Buffer.from(JSON.stringify({results})).toString('base64')});
+  await find('Retry').click();
+  assert.ok(find('Movie · Café 東京 · HD · Requested'));
   console.log('Seerr tests passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});
