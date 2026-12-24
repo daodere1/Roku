@@ -25,7 +25,7 @@ const { pathToFileURL } = require('node:url');
         path.endsWith('/Items/second/LocalTrailers') ?
         [{Id:'second-trailer',Name:'Second trailer',Type:'Trailer',RunTimeTicks:10000000}] :
         path.endsWith('/LocalTrailers') ? [] :
-        path.endsWith('/Items/second') ? {...movie,Id:'second',Name:'Second',LocalTrailerCount:1} :
+        path.endsWith('/Items/second') ? {...movie,Id:'second',Name:'Second',LocalTrailerCount:1,RemoteTrailers:[{Url:'https://youtu.be/M7lc1UVf-VE'}]} :
         path.endsWith('/Items/ep1') ? episode : path.endsWith('/Items/ep2') ? next :
         path.endsWith('/Shows/series/Episodes') ? {Items:[episode,next]} :
         path.endsWith('/Moonfin/Seerr/Api/request') ? {results:[]} :
@@ -52,6 +52,19 @@ const { pathToFileURL } = require('node:url');
     await key('Enter');
     await p.waitForSelector('button:focus:text-is("Play")');
     await p.waitForSelector('.title-view .trailer-button');
+    await p.route('https://apps.oriemplx.cc/trailer/**',r=>r.fulfill({contentType:'text/html',body:
+      '<script>parent.postMessage("speshtv:playing","*");onmessage=e=>parent.postMessage("speshtv:paused","*")</script>'}));
+    await p.route('https://i.ytimg.com/**',r=>r.abort());
+    await p.click('.trailer-button');
+    await p.click('.trailer-grid button');
+    await p.waitForSelector('.remote-trailer button:text-is("Pause")');
+    assert.equal(await p.locator('.remote-trailer iframe').getAttribute('src'),'https://apps.oriemplx.cc/trailer/#M7lc1UVf-VE');
+    await key('Enter');
+    await p.waitForSelector('.remote-trailer button:text-is("Play")');
+    await key('Escape');
+    await p.waitForSelector('.trailer-grid button:focus');
+    await key('Escape');
+    await p.waitForSelector('.title-view .trailer-button:focus');
     assert.equal(await p.locator('.title-cards button').count(),3);
     await p.click('.title-cards button');
     await p.waitForSelector('.credit-people small:text-is("Hero")');
@@ -90,6 +103,10 @@ const { pathToFileURL } = require('node:url');
       await p.waitForSelector('main h1:text-is("'+label+'")');
       if (label==='Live TV') {
         assert.equal(await p.locator('.live-hub button').count(),4);
+        assert.ok(await p.locator('nav').evaluate(n=>{
+          const r=n.getBoundingClientRect();
+          return Math.abs(r.left+r.right-innerWidth)<2 && Math.abs(r.right-n.lastElementChild.getBoundingClientRect().right-23)<2;
+        }));
         await p.locator('.live-hub button:focus').click();
         await p.waitForSelector('.tvProgram:focus');
         await p.keyboard.press('ArrowDown');

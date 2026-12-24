@@ -111,38 +111,18 @@
     if(!main.current() || (!local.length && !links.length))return;
     function youtubeId(url){
       const u=new URL(url);
-      const key=u.hostname==='youtu.be'?u.pathname.slice(1):
-        /^(www\.|m\.)?youtube\.com$/.test(u.hostname)?u.searchParams.get('v') || u.pathname.split('/embed/')[1]:'';
+      const parts=u.pathname.split('/');
+      let key='';
+      if(u.hostname==='youtu.be') key=parts[1];
+      else if(/^(www\.|m\.|music\.)?youtube(-nocookie)?\.com$/.test(u.hostname))
+        key=['embed','shorts','live','v'].includes(parts[1])?parts[2]:u.searchParams.get('v');
       return /^[a-zA-Z0-9_-]{11}$/.test(key || '')?key:'';
     }
     function launch(url){
-      const key=youtubeId(url);
-      if(window.PalmServiceBridge){
-        const bridge=new window.PalmServiceBridge();
-        const browser={id:'com.webos.app.browser',params:{target:url}};
-        let youtube=!!key;
-        b.launchBridge=bridge;
-        bridge.onservicecallback=raw=>{
-          let ok=false;
-          try{ok=JSON.parse(raw).returnValue===true;}catch(_){}
-          if(!ok && youtube){
-            youtube=false;
-            bridge.call('luna://com.webos.applicationManager/launch',JSON.stringify(browser));
-            return;
-          }
-          b.launchBridge=null;
-          if(!ok)notice('Unable to open the trailer in the browser');
-        };
-        bridge.call('luna://com.webos.applicationManager/launch',JSON.stringify(youtube?
-          {id:'youtube.leanback.v4',params:{contentId:key}}:browser));
-        return;
-      }
-      const child=window.open(url,'_blank');
-      if(child)child.opener=null;
-      else notice('Unable to open the trailer in the browser');
+      playRemoteTrailer(url,youtubeId(url));
     }
     const b=button(controls,'Play Trailer',()=>{
-      if(local.length===1)return play(local[0],true);
+      if(local.length===1 && !links.length)return play(local[0],true);
       if(!local.length && links.length===1)return launch(links[0]);
       const panel=screen('Trailers',true);
       button(panel,'Back',back).focus();
