@@ -693,7 +693,7 @@ document.addEventListener('keydown',e => {
     if (k===13 && player.classList.contains('preview')) return expandPreview();
     if (k === 413) return stop();
     if ((k===37 || k===39) && (playingItem.IsLive || playingItem.Type==="TvChannel")) return;
-    if (k === 37 || k === 39) player.currentTime = Math.max(0,player.currentTime+(k===37?-10:10));
+    if (k === 37 || k === 39) player.currentTime = Math.max(0,player.currentTime+(k===37?-10:30));
     else if (k === 415 || (k !== 19 && player.paused)) player.play().catch(err => notice(err.message));
     else player.pause();
     return;

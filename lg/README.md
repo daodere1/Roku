@@ -1,6 +1,6 @@
 # SpeshTV for LG webOS TV
 
-0.3.13 is a multilingual developer build. The webOS app lives entirely in lg/app. Roku files at the repository root are the historical branch base, not inputs to this build.
+0.3.14 is a multilingual developer build. The webOS app lives entirely in lg/app. Roku files at the repository root are the historical branch base, not inputs to this build.
 
 ## Build and test
 
@@ -10,7 +10,7 @@ From lg with Node.js and npm installed, run
     npm test
     npm run build
 
-Package verification uses bsdtar (tar.exe on Windows, or set TAR to bsdtar). Tests require Chrome and ffmpeg with libx264 on PATH. They intercept Jellyfin requests locally and play a generated H.264 clip. The build uses the LG CLI to produce out/cc.oriemplx.speshtv_0.3.13_all.ipk. Only the app directory is packaged.
+Package verification uses bsdtar (tar.exe on Windows, or set TAR to bsdtar). Tests require Chrome and ffmpeg with libx264 on PATH. They intercept Jellyfin requests locally and play a generated H.264 clip. The build uses the LG CLI to produce out/cc.oriemplx.speshtv_0.3.14_all.ipk. Only the app directory is packaged.
 
 ## TV verification
 
@@ -18,7 +18,7 @@ Enable Developer Mode and Key Server on your LG TV. From lg run the following, u
 
     npx ares-setup-device
     npx ares-novacom --device tv --getkey
-    npx ares-install --device tv out/cc.oriemplx.speshtv_0.3.13_all.ipk
+    npx ares-install --device tv out/cc.oriemplx.speshtv_0.3.14_all.ipk
     npx ares-launch --device tv cc.oriemplx.speshtv
 
 Enter a trusted Jellyfin URL (prefer HTTPS), username and password. The device retains the server URL, user ID and access token in local storage until sign-out. HTTP exposes traffic on the network. Never commit credentials.
@@ -41,6 +41,10 @@ Use arrows and OK or the Magic Remote pointer. Back returns to the previous view
 - Details include watched and favorite actions, local trailers, cast, related items, audio and subtitle choices, and subtitle downloads. Reopen details after downloading subtitles.
 - Settings includes app language, motion, progress indicators and next-episode autoplay. Eight locale catalogs are included. Regeneration with localize.cjs requires the sibling speshtv-roku-github source checkout. Normal builds use the committed catalogs.
 
+## 0.3.14 Remote seeking
+
+Press Left to rewind 10 seconds and Right to jump ahead 30 seconds during on-demand playback, including while paused. Left and Right still navigate the tools row.
+
 ## 0.3.13 Rounded spotlight
 
 Press Left or Right on the focused frame to switch titles, and OK to open details.
@@ -55,7 +59,7 @@ Home previews play with sound and advance on completion. Turn off Spotlight trai
 
 ## 0.3.10 In-app trailers
 
-YouTube trailers use the HTTPS player in trailer-host, served at https://apps.oriemplx.cc/trailer/. The video ID travels in the URL fragment. Keep this directory in sync with the hosted files. Direct video links play in an HTML video element. Back closes the trailer, OK toggles playback, and left and right seek ten seconds.
+YouTube trailers use the HTTPS player in trailer-host, served at https://apps.oriemplx.cc/trailer/. The video ID travels in the URL fragment. Keep this directory in sync with the hosted files. Direct video links play in an HTML video element. Back closes the trailer, OK toggles playback, and Left rewinds 10 seconds and Right advances 30 seconds.
 
 ## 0.3.9 Discover and Live TV
 

@@ -17,7 +17,7 @@
             switch(e.data){
               case 'play':p.unMute();p.playVideo();break;
               case 'pause':p.pauseVideo();break;
-              case 'forward':p.seekTo(p.getCurrentTime()+10,true);break;
+              case 'forward':p.seekTo(p.getCurrentTime()+30,true);break;
               case 'rewind':p.seekTo(Math.max(0,p.getCurrentTime()-10),true);break;
             }
           });

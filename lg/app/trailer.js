@@ -70,7 +70,7 @@ function youtubeFrame(frame,id,spotlight=false){
       if(id)return media.contentWindow.postMessage(action,host);
       if(action==='play')media.play().catch(fail);
       else if(action==='pause')media.pause();
-      else if(media.readyState)media.currentTime=Math.max(0,media.currentTime+(action==='forward'?10:-10));
+      else if(media.readyState)media.currentTime=Math.max(0,media.currentTime+(action==='forward'?30:-10));
     }
     function visibility(){if(document.hidden)send('pause');}
     function key(e){
