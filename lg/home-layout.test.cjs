@@ -29,6 +29,8 @@ test('Home orders libraries, resume, next up and separate recent rows by library
       let json = { Items: [] };
       if (pathname.includes('/Images/')) return route.fulfill({ path: __dirname + '/app/icon.png', headers });
       if (pathname.endsWith('/AuthenticateByName')) json = { AccessToken: 'dummy', User: { Id: 'u' } };
+      else if (pathname === '/Items' && searchParams.get('IncludeItemTypes')==='Series')
+        json.Items = [{...movie('series','Crossroads'),Type:'Series',RecursiveItemCount:4,UserData:{UnplayedItemCount:4}}];
       else if (pathname === '/Users/u/Views') json.Items = views;
       else if (pathname.endsWith('/Items/Resume')) json.Items = [
         { ...movie('resume', 'In progress'), UserData: { PlaybackPositionTicks: 12000000000 } }
@@ -58,7 +60,10 @@ test('Home orders libraries, resume, next up and separate recent rows by library
       assert.match(await element.innerText(), /\S/);
     }
     await page.locator('.slide-count i.active').waitFor();
-    assert.ok(await page.locator('.slide-count i').count() > 1);
+    assert.equal(await page.locator('.slide-count i').count(),2);
+    assert.equal(await page.textContent('.spotlight h1'),'Crossroads');
+    await page.click('.spot-controls button:text-is("›")');
+    assert.equal(await page.textContent('.spotlight h1'),'Arrival');
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

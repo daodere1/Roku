@@ -52,7 +52,8 @@ test('Series opens the current season and in-progress episode despite earlier ga
     await page.fill('input[type=url]','https://example.invalid');
     await page.fill('input[type=text]','viewer');
     await page.click('form button');
-    await page.waitForSelector('.hero button:focus');
+    await page.waitForSelector('.card[data-id="s2e4"]:focus');
+    assert.equal(await page.locator('.spotlight .hero').count(),0);
     await page.evaluate(item => detail(item),show);
     const opener = page.locator('.title-cards button').first();
     await opener.click();
@@ -84,7 +85,7 @@ test('Series opens the current season and in-progress episode despite earlier ga
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('.viewer-tile:focus').textContent(),'Sam');
     await page.keyboard.press('Enter');
-    await page.waitForSelector('main[data-home=true] .hero button:focus');
+    await page.waitForSelector('main[data-home=true] .card[data-id="s2e4"]:focus');
     assert.deepEqual(errors,[]);
   } finally {
     await browser.close();

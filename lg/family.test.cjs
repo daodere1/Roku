@@ -41,6 +41,8 @@ test('TV PIN, Kids Mode, account scope, remote routes, rating inheritance, playb
     await click('Enable Kids Mode');
     await page.locator('.parent-ratings button:text-is("PG-13")').click();
     await page.locator('.parent-settings button:has-text("Block unrated")').click();
+    // Count protected requests from the point Kids Mode is applied.
+    requests.length=0;
     await click('Save');
     await page.waitForSelector('.card');
     await page.reload();

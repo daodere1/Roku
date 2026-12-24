@@ -34,7 +34,7 @@ require('./app/tracks.js');
   assert.equal(api.uid,'abc');
   await api.connect(saved.base+'/', '/Public');
   assert.doesNotMatch(calls.at(-1).headers.Authorization,/secret/);
-  assert.match(calls.at(-1).headers.Authorization,/0\.3\.11/);
+  assert.match(calls.at(-1).headers.Authorization,/0\.3\.12/);
   await api.post('/Test',undefined,{a:0});
   assert.equal(calls.at(-1).method,'POST');
   await api.remove('/Test',{a:0});

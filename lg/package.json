@@ -1,7 +1,7 @@
 {
   "name": "speshtv-webos",
   "private": true,
-  "version": "0.3.11",
+  "version": "0.3.12",
   "scripts": {
     "build": "ares-package app -o out",
     "postbuild": "node verify-package.cjs",

@@ -72,9 +72,17 @@ main[data-home="true"] .spotlight .hero {
 iframe.spot-preview { border:0; }
 .spotlight .hero.is-previewing .spot-preview { opacity:1; }
 .spotlight .hero.is-previewing .spot-info,
-.spotlight .hero.is-previewing .spot-logo,
-.spotlight .hero.is-previewing h1,
 main[data-home="true"] .spotlight .hero.is-previewing::before { visibility:hidden; }
+.spotlight .hero.is-previewing .spot-logo,
+.spotlight .hero.is-previewing h1 {
+  top:26px; right:32px; left:auto; max-width:300px; max-height:94px;
+  object-position:right top; filter:drop-shadow(0 2px 7px #000);
+}
+.spotlight .hero.is-previewing h1 {
+  max-width:460px; font-size:30px; line-height:1.2; text-align:right;
+  padding:8px 14px; background:#0009; border-radius:12px;
+  white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
+}
 main[data-home="true"] .hero::before {
   background: linear-gradient(90deg,rgba(0,0,0,.75),transparent 60%),linear-gradient(0deg,#000,transparent 42%);
   box-shadow:none;
@@ -114,8 +122,12 @@ main[data-home="true"] .spot-controls button + button:focus { background:#ffda87
 }
 .slide-count i { width:10px; height:10px; margin:0 5px; border-radius:50%; background:#8a8b8f; }
 .slide-count i.active { background:white; }
-.spot-controls button:first-child:focus ~ .slide-count { background:#74501d; }
-.spot-controls button:first-child:focus ~ .slide-count i.active { background:#ffde82; }
+main[data-home="true"] .spot-controls button:first-child {
+  left:0; width:100%; margin:0; border-radius:16px;
+}
+main[data-home="true"] .spot-controls button:first-child:focus:not(:disabled) {
+  left:0; width:100%; box-shadow:inset 0 0 0 5px #ffcf73;
+}
 
 main[data-home="true"] > section:not(.spotlight) {
   margin-top: 24px;

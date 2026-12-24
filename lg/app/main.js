@@ -206,7 +206,9 @@ async function home() {
     ['Libraries',user()+'/Views',{}]
   ];
   const spotlight = el(main,'section','','spotlight');
-  const slides = [];
+  const slides = [], recentTitles=[];
+  let selection;
+
   let active=0, rotation, feature, previewTimer, deadline, clip, revision=0, started=false;
   const visible=()=>main.current() && !root.hidden && !document.hidden && !playing &&
     main.scrollTop<180 && !document.body.classList.contains('still');
@@ -326,7 +328,8 @@ async function home() {
     active = (index+slides.length)%slides.length;
     const item = slides[active];
     const title=feature.querySelector('h1');
-    title.textContent=item.SeriesName || item.Name;
+    title.textContent=item.Name;
+    feature.querySelector('.spot-controls button').setAttribute('aria-label',t('View details')+' · '+item.Name);
     title.hidden=false;
     const logo=feature.querySelector('.spot-logo');
     logo.hidden=true;
@@ -356,13 +359,18 @@ async function home() {
     else if (!started) preview(slides[active]);
   }
   function addSlides(items) {
-    const pool = items.filter(item=>['Movie','Series','Episode','Video'].includes(item.Type));
-    pool.sort((a,b)=>Number(!!((b.BackdropImageTags || []).length || b.ParentBackdropItemId))-Number(!!((a.BackdropImageTags || []).length || a.ParentBackdropItemId)));
-    for (const item of pool) {
-      if (slides.length>=8) break;
-      if (!slides.some(x=>(x.SeriesId||x.Id)===(item.SeriesId||item.Id))) slides.push(item);
-    }
-    if (!slides.length) return;
+    recentTitles.push(...items.filter(x=>x.Type==='Movie' || x.Type==='Series'));
+    if (!selection) return;
+    const next=spotlightTitles.select(selection.rows,selection.library.concat(recentTitles));
+    if (!next.length) return;
+    if (feature) {
+      // A delayed response must never replace a title under the viewer's cursor.
+      const current=slides[active];
+      const others=next.filter(x=>x.Id!==current.Id).slice(0,7);
+      active=Math.min(active,others.length);
+      others.splice(active,0,current);
+      slides.splice(0,slides.length,...others);
+    } else slides.push(...next);
     if (!feature) {
       feature=hero(spotlight,slides[0]);
       const info=feature.querySelector('.spot-info');
@@ -438,6 +446,25 @@ async function home() {
   const initialFocus = document.activeElement;
   let moved = false;
   main.parentNode.addEventListener('focusin',()=>{ moved=true; },{once:true});
+  function recommend(data) {
+    if (!main.current() && !historyStack.some(x=>x.node.contains(main))) return;
+    selection=data;
+    addSlides([]);
+    if (feature && !moved && main.current() && document.activeElement===initialFocus)
+      feature.querySelector('button').focus();
+  }
+  const ready=new Promise(resolve=>{
+    const fallback=setTimeout(()=>{
+      recommend({rows:[],library:[]});
+      resolve();
+    },1800);
+    function publish(data) {
+      clearTimeout(fallback);
+      recommend(data);
+      resolve();
+    }
+    spotlightTitles.load(publish).then(publish);
+  });
   await Promise.all(sections.map(async ([title,path,p],index) => {
     let items = [];
     const queries = [[path,Object.assign({},options,p,{Limit:14,Fields:'Overview,Genres,RemoteTrailers'})]];
@@ -473,7 +500,7 @@ async function home() {
     });
     if (!items.length) return;
     loading.remove();
-    if (index<3) addSlides(items);
+    if (index===2) addSlides(items);
     if (index===2 && separated) return;
     if (index===3) {
       if (t('Libraries')==='Libraries') title='My Media';
@@ -492,9 +519,10 @@ async function home() {
     if (!moved && main.current() && document.activeElement===initialFocus && feature)
       main.querySelector('button').focus();
   }));
+  await ready;
   if (!main.current()) return;
   loading.remove();
-  if (!rendered && !slots[2].children.length) {
+  if (!feature && !rendered && !slots[2].children.length) {
     el(main,'p','No media loaded. Check your server connection or library access.');
     button(main,'Retry',home);
   }

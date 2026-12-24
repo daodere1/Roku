@@ -402,6 +402,10 @@
     }
     return Promise.all([worker(),worker(),worker()]);
   }
+  window.trendingMedia=async()=>{
+    const data=await get('discover/trending',{page:1});
+    return data && Array.isArray(data.results)?data.results:[];
+  };
   window.openRequests = landing;
   window.openNetwork = (id, name) => numeric(id) ? browse(numeric(id), name) : notice(translate('Invalid network ID'));
 })();

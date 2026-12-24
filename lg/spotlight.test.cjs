@@ -56,6 +56,12 @@ test('Spotlight holds the current slide during YouTube playback and advances on 
     await player.evaluate(() => parent.postMessage('speshtv:playing', '*'));
     const preview = page.locator('.spotlight .hero.is-previewing');
     await preview.waitFor();
+    const name=await hero.locator('h1').boundingBox();
+    assert.ok(name.x>box.x+box.width/2 && name.y<box.y+100);
+    const focus=hero.locator('.spot-controls button:first-child');
+    await focus.focus();
+    assert.match(await focus.evaluate(b=>getComputedStyle(b).boxShadow),/inset/);
+    assert.equal((await focus.boundingBox()).width,box.width);
     const hidden = element => !element.checkVisibility({ opacityProperty: true, visibilityProperty: true });
     await page.waitForFunction(hidden, await info.elementHandle());
     await page.clock.fastForward(10000);
