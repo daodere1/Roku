@@ -555,6 +555,7 @@ async function detail(item,replace=false) {
       if (!family.kids()) addTracks(main,full);
     }
     addActions(main,item);
+    if (!family.restricted() && ['Movie','Episode','Video'].includes(item.Type)) styleTitle(main,box,item);
   } catch (e) { notice(e.message); }
 }
 let beforePlay, playingItem;
@@ -565,6 +566,7 @@ function stop(completed=false) {
   const item = playingItem;
   playingItem = null;
   const position = player.currentTime;
+  transport.close();
   api.stop();
   player.hidden = true;
   player.classList.remove('preview');
@@ -583,7 +585,7 @@ function stop(completed=false) {
   if (beforePlay.hidden && main) main.querySelector('.hero .actions button').focus();
   else beforePlay.focus();
 }
-async function play(item,restart=false,preview=false) {
+async function play(item,restart=false,preview=false,startTicks=null) {
   if (playing) return;
   cancelNext();
   playing = true;
@@ -598,7 +600,8 @@ async function play(item,restart=false,preview=false) {
   player.hidden = false;
   player.focus();
   const session = ++playSerial;
-  const source = restart ? Object.assign({},item,{UserData:{PlaybackPositionTicks:0}}) : item;
+  const source = restart || startTicks!=null ? Object.assign({},item,{UserData:{PlaybackPositionTicks:startTicks || 0}}) : item;
+  transport.open(item);
   try { await api.play(source,player,error => {
     if (session !== playSerial) return;
     stop(!error);
@@ -616,6 +619,7 @@ function expandPreview() {
 }
 document.addEventListener('keydown',e => {
   const k = e.keyCode;
+  if (playing && transport.handle(k)) { e.preventDefault(); return; }
   if ([461,27].includes(k)) { e.preventDefault(); return back(); }
   if (playing) {
     if (![13,415,19,413,37,39,10252].includes(k)) return;

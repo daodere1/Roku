@@ -23,7 +23,7 @@
     if (!s) throw new Error('Sign in to Jellyfin first');
     const headers = {
       Authorization: 'MediaBrowser Client="SpeshTV", Device="LG webOS", DeviceId="' +
-        device + '", Version="0.3.4"' + (s.token ? ', Token="' + s.token + '"' : '')
+        device + '", Version="0.3.5"' + (s.token ? ', Token="' + s.token + '"' : '')
     };
     const options = { headers, method: method || "GET" };
     if (body !== undefined) {

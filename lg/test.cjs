@@ -12,7 +12,7 @@ const { pathToFileURL } = require('node:url');
       '-loglevel','error','-f','lavfi','-i','color=c=gold:s=320x180:d=1',
       '-c:v','libx264','-pix_fmt','yuv420p','-movflags','frag_keyframe+empty_moov','-f','mp4','pipe:1'
     ]);
-    const movie = {Name:'Test film',Type:'Movie',Id:'m',RunTimeTicks:10000000};
+    const movie = {Overview:'Test synopsis',People:[{Name:'Actor',Role:'Hero',Type:'Actor'},{Name:'Director',Type:'Director'}],Studios:[{Name:'Studio'}],Chapters:[{Name:'Opening',StartPositionTicks:0}],Name:'Test film',Type:'Movie',Id:'m',RunTimeTicks:10000000};
     await p.route('https://example.invalid/**', async r => {
       const path = new URL(r.request().url()).pathname;
       if (path.startsWith('/Videos/') && path.endsWith('/stream')) return r.fulfill({body:clip,contentType:'video/mp4'});
@@ -45,8 +45,20 @@ const { pathToFileURL } = require('node:url');
     assert.equal(await p.textContent(':focus'),'Second');
     await key('Enter');
     await p.waitForSelector('button:focus:text-is("Play")');
+    assert.equal(await p.locator('.title-cards button').count(),3);
+    await p.click('.title-cards button');
+    await p.waitForSelector('.credit-people small:text-is("Hero")');
+    assert.equal(await p.locator('.credit-studios button').count(),1);
+    await key('Escape');
+    await p.focus('.hero .actions button');
+
     await key('Enter');
     await p.waitForSelector('video:visible');
+    await p.waitForFunction(()=>player.currentTime>0.08 && !player.paused);
+    await key('Enter');
+    await p.waitForSelector('.pause-info:visible');
+    assert.equal(await p.textContent('.pause-info p'),'Test synopsis');
+    await key('Enter');
     await p.waitForResponse('**/Sessions/Playing/Stopped',{timeout:7000});
     await p.waitForSelector('main');
     await key('Escape');
