@@ -102,6 +102,23 @@ test('LG transport', async t => {
       await press('ArrowLeft', 25);
       assert.equal(await focused(), 0);
     });
+
+    await t.test('Back restores a visible screen when cleanup fails and the opener is gone', async () => {
+      await open(20);
+      const restored=await page.evaluate(()=>{
+        const original=api.stop;
+        try {
+          root.hidden=true;
+          beforePlay=document.createElement('button');
+          beforePlay.hidden=true;
+          api.stop=()=>{throw Error('test cleanup failure');};
+          const backKey=new KeyboardEvent('keydown',{keyCode:461,bubbles:true,cancelable:true});
+          document.activeElement.dispatchEvent(backKey);
+          return [backKey.defaultPrevented,!playing,!root.hidden,player.hidden,!document.querySelector('.cinema')];
+        } finally { api.stop=original; }
+      });
+      assert.deepEqual(restored,[true,true,true,true,true]);
+    });
   } finally {
     await browser.close();
   }

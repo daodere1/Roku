@@ -48,17 +48,18 @@ test('Spotlight holds the current slide during YouTube playback and advances on 
     await page.clock.fastForward(4000);
     const player = hero.frameLocator('iframe').locator('body');
     await player.waitFor();
-    const frame=await hero.locator('iframe').boundingBox();
-    const box=await hero.boundingBox();
-    assert.ok(frame.width<=box.width-10 && frame.height<=box.height-10);
-    assert.ok(Math.abs(frame.height-(box.height-12))<1);
-    assert.ok(Math.abs(frame.x+frame.width/2-box.x-box.width/2)<1);
-    assert.equal(await hero.locator('iframe').evaluate(f=>getComputedStyle(f).borderRadius),'24px');
-    assert.ok(Math.abs(frame.width/frame.height-16/9)<0.01);
-    assert.ok(Math.abs(frame.y+frame.height/2-box.y-box.height/2)<1);
     await player.evaluate(() => parent.postMessage('speshtv:playing', '*'));
     const preview = page.locator('.spotlight .hero.is-previewing');
     await preview.waitFor();
+    const frame=await hero.locator('iframe').boundingBox();
+    const box=await hero.boundingBox();
+    assert.ok(Math.abs(frame.width-(box.width-10))<1);
+    assert.ok(box.height>850 && box.y+box.height<=1080);
+    assert.ok(Math.abs(frame.height-(box.height-10))<1);
+    assert.ok(Math.abs(frame.x+frame.width/2-box.x-box.width/2)<1);
+    assert.equal(await hero.locator('iframe').evaluate(f=>getComputedStyle(f).borderRadius),'25px');
+    assert.ok(Math.abs(frame.width/frame.height-16/9)<0.01);
+    assert.ok(Math.abs(frame.y+frame.height/2-box.y-box.height/2)<1);
     const name=await hero.locator('h1').boundingBox();
     assert.ok(name.x>box.x+box.width/2 && name.y<box.y+100);
     const focus=hero.locator('.spot-controls button:first-child');
@@ -75,6 +76,16 @@ test('Spotlight holds the current slide during YouTube playback and advances on 
     await hero.locator('.slide-count[aria-label="2 / 2"]').waitFor();
     assert.equal(await hero.locator('h1').textContent(), 'Departure');
     assert.equal(await preview.count(), 0);
+    await page.clock.fastForward(4000);
+    await player.waitFor();
+    await player.evaluate(() => parent.postMessage('speshtv:playing','*'));
+    await preview.waitFor();
+    await page.keyboard.down('Escape');
+    await page.keyboard.down('Escape');
+    await page.keyboard.up('Escape');
+    assert.equal(await preview.count(),0);
+    assert.equal((await hero.boundingBox()).height,565);
+    assert.ok(await info.isVisible());
   } finally {
     await browser.close();
   }

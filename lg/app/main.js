@@ -123,6 +123,13 @@ function screen(title, nested = false) {
   nav.querySelector('button').focus();
   return main;
 }
+function restorePlaybackFocus(previous) {
+  const usable=node=>node && node.isConnected && !node.disabled && node.getClientRects().length;
+  const target=usable(previous) && previous!==document.body ? previous :
+    Array.from(root.querySelectorAll('main button,main input,main select')).find(usable) ||
+    root.querySelector('nav button');
+  if(target)target.focus();
+}
 function back() {
   if (root.querySelector('main[data-locked]')) return window.close();
   if (playing) return stop();
@@ -135,6 +142,7 @@ function back() {
     last.focus.focus();
     last.offsets.forEach(([n,y,x]) => { n.scrollTop = y; n.scrollLeft = x; });
   } else if (root.querySelector('main') && root.querySelector('main').dataset.home !== 'true') home();
+  else if (root.querySelector('.spotlight .is-previewing')) root.querySelector('main').dispatchEvent(new Event('stoppreview'));
   else if (window.webOS && webOS.platformBack) webOS.platformBack();
   else window.close();
 }
@@ -234,6 +242,8 @@ async function home() {
     clearTimeout(deadline);
     window.removeEventListener('message',onTrailer);
     feature.classList.remove('is-previewing');
+    feature.style.removeProperty('--preview-width');
+    feature.style.removeProperty('--preview-height');
     if (!clip) return;
     const old=clip;
     clip=null;
@@ -252,13 +262,13 @@ async function home() {
   }
   function fitSpotlight(node,width,height) {
     if (!width || !height || node!==clip) return;
-    // Leave the focus ring clear even on TVs with a separate hardware video layer.
-    const inset=6;
-    const scale=Math.min((feature.clientWidth-2*inset)/width,(feature.clientHeight-2*inset)/height);
-    node.style.width=width*scale+'px';
-    node.style.height=height*scale+'px';
-    node.style.left=(feature.clientWidth-width*scale)/2+'px';
-    node.style.top=(feature.clientHeight-height*scale)/2+'px';
+    // Fit the frame to the source, keeping the navigation and focus ring visible.
+    const border=10;
+    const availableHeight=main.clientHeight-44;
+    const scale=Math.min((spotlight.clientWidth-border)/width,(availableHeight-border)/height);
+    if(scale<=0)return;
+    feature.style.setProperty('--preview-width',(width*scale+border)+'px');
+    feature.style.setProperty('--preview-height',(height*scale+border)+'px');
   }
   function showClip() {
     if (!enabled()) return stopClip();
@@ -402,6 +412,11 @@ async function home() {
       };
       el(bar,'span','','slide-count');
       draw(0);
+      main.addEventListener('stoppreview',()=>{
+        stopClip();
+        started=true;
+        rotation=setTimeout(advance,9000);
+      });
       main.addEventListener('scroll',syncPreview);
       document.addEventListener('visibilitychange',syncPreview);
       const observer=new MutationObserver(()=>{
@@ -646,13 +661,23 @@ function stop(completed=false) {
   const item = playingItem;
   playingItem = null;
   const position = player.currentTime;
-  transport.close();
-  api.stop();
-  player.hidden = true;
+  // A decoder or overlay failure must not leave the library hidden.
+  try { transport.close(); } catch (error) {
+    console.warn('Player controls cleanup failed',error.name);
+    const overlay=document.querySelector('.cinema');
+    if (overlay) overlay.remove();
+  }
+  try { api.stop(); } catch (error) {
+    console.warn('Playback cleanup failed',error.name);
+    player.pause();
+    player.removeAttribute('src');
+  } finally {
+    root.hidden=false;
+    player.hidden=true;
+  }
   player.classList.remove('preview');
   player.onclick=null;
-  root.hidden = false;
-  const main = beforePlay.closest('main');
+  const main = beforePlay && beforePlay.closest('main');
   if (item && item.Type!=='TvChannel' && !item.IsLive &&
       (completed || (position>0 && Number.isFinite(position)))) {
     const data = item.UserData || (item.UserData={});
@@ -662,8 +687,7 @@ function stop(completed=false) {
     refreshCards(item);
     if (main && main.dataset.item===item.Id) main.dispatchEvent(new Event('progresschange'));
   }
-  if (beforePlay.hidden && main) main.querySelector('.hero .actions button').focus();
-  else beforePlay.focus();
+  restorePlaybackFocus(beforePlay);
 }
 async function play(item,restart=false,preview=false,startTicks=null) {
   if (playing) return;
@@ -699,8 +723,12 @@ function expandPreview() {
 }
 document.addEventListener('keydown',e => {
   const k = e.keyCode;
+  if ([461,27].includes(k)) {
+    e.preventDefault();
+    if (e.repeat || (playing && transport.handle(k))) return;
+    return back();
+  }
   if (playing && transport.handle(k)) { e.preventDefault(); return; }
-  if ([461,27].includes(k)) { e.preventDefault(); return back(); }
   if (playing) {
     const seekKey=k===37 || k===39 || k===412 || k===417;
     if (!seekKey && ![13,415,19,413,10252].includes(k)) return;

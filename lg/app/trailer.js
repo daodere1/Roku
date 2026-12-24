@@ -42,10 +42,15 @@ function youtubeFrame(frame,id,spotlight=false){
       window.removeEventListener('message',message);
       window.removeEventListener('keydown',key,true);
       document.removeEventListener('visibilitychange',visibility);
-      if(!id){media.pause();media.removeAttribute('src');media.load();}
+      if(!id){
+        media.onplaying=media.onpause=media.onended=media.onerror=null;
+        media.pause();
+        media.removeAttribute('src');
+        media.load();
+      }else media.contentWindow.postMessage('pause',host);
       view.remove();
       active=false;
-      if(previous && previous.isConnected)previous.focus();
+      restorePlaybackFocus(previous);
     }
     function fail(){
       if(closed)return;
