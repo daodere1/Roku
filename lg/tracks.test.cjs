@@ -27,7 +27,7 @@ require('./app/tracks.js');
   assert.deepEqual(JSON.parse(storage.get('spesh.lg.session')),saved);
   await api.connect(saved.base+'/', '/Public');
   assert.doesNotMatch(calls.at(-1).headers.Authorization,/secret/);
-  assert.match(calls.at(-1).headers.Authorization,/0\.3\.3/);
+  assert.match(calls.at(-1).headers.Authorization,/0\.3\.4/);
   await api.post('/Test',undefined,{a:0});
   assert.equal(calls.at(-1).method,'POST');
   await api.remove('/Test',{a:0});

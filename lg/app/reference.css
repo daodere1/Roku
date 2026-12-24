@@ -60,69 +60,55 @@ main[data-home="true"] .spot-controls button:first-child:focus {
 }
 main[data-home="true"] { padding: 22px 60px 60px; background: black; }
 main[data-home="true"] .spotlight .hero {
-  min-height: 514px;
-  padding: 32px;
-  border-radius: 36px;
-  background-position: center 36%;
+  height: 565px;
+  padding: 0;
+  border-radius: 0;
+  background-color: black;
+  background-position: center 35%;
 }
+.spot-preview { position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; opacity:0; pointer-events:none; z-index:-2; }
+.spot-preview.ready { opacity:1; }
 main[data-home="true"] .hero::before {
-  background: linear-gradient(15deg, rgba(0,0,0,.64), transparent 57%);
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.1);
+  background: linear-gradient(90deg,rgba(0,0,0,.75),transparent 60%),linear-gradient(0deg,#000,transparent 42%);
+  box-shadow:none;
 }
-main[data-home="true"] .spot-info {
-  width: 742px;
-  padding: 24px 30px;
-  border-radius: 26px;
-  background: rgba(12,13,15,.81);
-  border: 1px solid rgba(255,255,255,.17);
-  box-shadow: 0 8px 28px rgba(0,0,0,.3);
+.spotlight .spot-logo, .spotlight h1 {
+  position:absolute; top:40px; left:70px; max-height:148px; max-width:480px; object-fit:contain;
 }
-main[data-home="true"] .spot-info h1 {
-  max-width: 100%;
-  font-size: 52px;
-  letter-spacing: -1px;
+.spotlight .hero h1 { max-width:940px; font-size:64px; }
+.spot-info {
+  position:absolute; left:36px; right:36px; bottom:48px;
+  padding:14px 20px; height:172px; border-radius:18px;
+  background:rgba(59,63,72,.83); color:white;
 }
-main[data-home="true"] .spot-logo {
-  display: block;
-  max-width: 100%;
-  max-height: 96px;
-  object-fit: contain;
-  object-position: left center;
-}
-main[data-home="true"] .spot-info .metadata {
-  color: #ffd27d;
-  font-size: 21px;
-  margin: 12px 0 8px;
-}
-main[data-home="true"] .spot-info p {
-  margin: 0 0 20px;
-  font-size: 22px;
-  line-height: 30px;
-  max-height: 60px;
-  -webkit-line-clamp: 2;
-}
-main[data-home="true"] .spot-controls button {
-  min-height: 54px;
-  height: 54px;
-  border-radius: 28px;
-  font-size: 22px;
-  padding: 0 28px;
+.spot-info .metadata { font-size:19px; color:white; margin:0; white-space:nowrap; overflow:hidden; }
+.spot-ratings { display:flex; margin-top:8px; }
+.spot-ratings div { border:1px solid #dfb561; background:#16181ec9; border-radius:6px; padding:3px 10px; margin-right:8px; }
+.spot-ratings b { font-size:20px; display:block; }
+.spot-ratings b::first-letter { color:#ffcf53; }
+.spot-ratings small { display:block; font-size:14px; }
+.spotlight .spot-info p { max-width:none; font-size:20px; line-height:26px; margin:8px 0 0; -webkit-line-clamp:2; }
+.spotlight .spot-controls { position:absolute; inset:0; top:0; bottom:0; left:0; right:0; }
+main[data-home="true"] .spot-controls button:first-child,
+main[data-home="true"] .spot-controls button:first-child:focus {
+  position:absolute; left:4%; width:92%; top:0; height:100%; background:transparent;
+  color:transparent; border:0; transform:none; box-shadow:none;
 }
 main[data-home="true"] .spot-controls button + button {
-  margin: 0 0 0 16px;
-  width: 54px;
-  padding: 0;
-  font-size: 32px;
+  position:absolute; top:calc(50% - 27px); left:0; margin:0; border-radius:50%; padding:0;
+  width:54px; height:54px; min-height:54px; background:#0009; color:white;
+  border:1px solid #ffffff44; font-size:35px;
 }
-main[data-home="true"] .slide-count { display: flex; align-items: center; }
-main[data-home="true"] .slide-count i {
-  width: 10px;
-  height: 10px;
-  margin-right: 9px;
-  border-radius: 6px;
-  background: #aaa;
+main[data-home="true"] .spot-controls button:last-of-type { left:auto; right:0; }
+main[data-home="true"] .spot-controls button + button:focus { background:#ffda87; color:#171104; }
+.spotlight .slide-count {
+  position:absolute; bottom:8px; left:50%; transform:translateX(-50%); display:flex;
+  margin:0; padding:8px 14px; border-radius:25px; background:#23242aeb; pointer-events:none;
 }
-main[data-home="true"] .slide-count i.active { width: 26px; background: #ffce73; }
+.slide-count i { width:10px; height:10px; margin:0 5px; border-radius:50%; background:#8a8b8f; }
+.slide-count i.active { background:white; }
+.spot-controls button:first-child:focus ~ .slide-count { background:#74501d; }
+.spot-controls button:first-child:focus ~ .slide-count i.active { background:#ffde82; }
 
 main[data-home="true"] > section:not(.spotlight) {
   margin-top: 24px;

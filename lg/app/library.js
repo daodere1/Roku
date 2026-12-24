@@ -18,11 +18,12 @@ function settings() {
     update();
   }
   toggle('spesh.autoplay','Play next episode automatically');
+  toggle('spesh.trailers','Trailer Preview');
   toggle('spesh.motion','Animations',enabled => document.body.classList.toggle('still',!enabled));
   toggle('spesh.badges','Show progress',enabled => document.body.classList.toggle('clean',!enabled));
   button(list,'Parental controls',openParental);
   button(list,'Profiles',()=>parentGate(()=>openProfiles(true)));
-  el(main,'p','SpeshTV 0.3.3 · support@oriemplx.cc','metadata');
+  el(main,'p','SpeshTV 0.3.4 · support@oriemplx.cc','metadata');
 }
 document.body.classList.toggle('still',localStorage.getItem('spesh.motion')==='off');
 document.body.classList.toggle('clean',localStorage.getItem('spesh.badges')==='off');

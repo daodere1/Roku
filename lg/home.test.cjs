@@ -7,7 +7,8 @@ test('Empty watch history and unavailable Latest still produce landscape cards a
   try {
     const page=await browser.newPage({viewport:{width:1920,height:1080}});
     page.setDefaultTimeout(5000);
-    const items=['A','B'].map(Id=>({Type:'Movie',Name:Id,Id,BackdropImageTags:['wide']}));
+    await page.clock.install();
+    const items=['A','B'].map(Id=>({Type:'Movie',Name:Id,Id,BackdropImageTags:['wide'],ImageTags:{Logo:'logo'}}));
     const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     await page.route('https://example.invalid/**',r=>{
@@ -29,8 +30,21 @@ test('Empty watch history and unavailable Latest still produce landscape cards a
     const size=await page.locator('.card img').first().boundingBox();
     assert.ok(Math.abs(size.width/size.height-16/9)<0.05);
     assert.match(await page.getAttribute('.card img','src'),/Backdrop/);
+    const logo=page.locator('.spot-logo');
+    await logo.waitFor();
+    const mark=await logo.boundingBox();
+    const info=await page.locator('.spot-info').boundingBox();
+    await page.clock.fastForward(3000);
     await page.click('.spot-controls button:text-is("›")');
     assert.equal(await page.textContent('.spotlight h1'),'B');
+    await page.clock.fastForward(7000);
+    assert.equal(await page.textContent('.spotlight h1'),'B','Next should reset the timer');
+    await page.clock.fastForward(2000);
+    assert.deepEqual({
+      titleAfterNineSeconds:await page.textContent('.spotlight h1'),
+      infoSpansHalfScreen:info.width>=page.viewportSize().width/2,
+      logoAboveInfo:mark.y+mark.height<=info.y
+    },{titleAfterNineSeconds:'A',infoSpansHalfScreen:true,logoAboveInfo:true});
     assert.deepEqual(errors,[]);
   } finally {await browser.close();}
 });

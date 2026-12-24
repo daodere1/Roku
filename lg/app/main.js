@@ -213,7 +213,53 @@ async function home() {
   ];
   const spotlight = el(main,'section','','spotlight');
   const slides = [];
-  let active = 0, rotation, feature;
+  let active = 0, rotation, feature, previewTimer, clip, revision=0;
+  const visible=()=>main.current() && !document.hidden && !playing && main.scrollTop<180 && !document.body.classList.contains('still');
+  function stopClip() {
+    revision++;
+    clearTimeout(previewTimer);
+    if (!clip) return;
+    clip.pause();
+    clip.removeAttribute('src');
+    clip.load();
+    clip.remove();
+    clip=null;
+  }
+  function preview(item) {
+    stopClip();
+    if (!visible() || family.restricted() || family.kids() || localStorage.getItem('spesh.trailers')==='off') return;
+    const request=revision;
+    previewTimer=setTimeout(async()=>{
+      if (!visible() || request!==revision) return;
+      try {
+        const rows=await api.list('/Items/'+encodeURIComponent(item.SeriesId || item.Id)+'/LocalTrailers',{UserId:api.uid});
+        const trailer=(rows.Items || rows)[0];
+        if (!trailer || !trailer.Id || !visible() || request!==revision) return;
+        const video=clip=el(feature,'video','','spot-preview');
+        video.muted=true;
+        video.playsInline=true;
+        video.onplaying=()=>video.classList.add('ready');
+        video.onended=video.onerror=()=>{if (clip===video) stopClip();};
+        video.src=api.trailerUrl(trailer.Id);
+        await video.play();
+      } catch (_) { if (request===revision) stopClip(); }
+    },3000);
+  }
+  function describe(item,summary) {
+    const minutes=Math.round(item.RunTimeTicks/600000000);
+    const time=minutes ? (minutes>=60 ? Math.floor(minutes/60)+'h ' : '')+minutes%60+'m' : '';
+    feature.querySelector('.metadata').textContent=[item.ProductionYear,item.OfficialRating,time].concat((item.Genres || []).slice(0,3)).filter(Boolean).join('  ·  ');
+    const ratings=feature.querySelector('.spot-ratings');
+    ratings.textContent='';
+    function rating(value,label) {
+      const badge=el(ratings,'div');
+      el(badge,'b').textContent=value;
+      el(badge,'small',label);
+    }
+    if (item.CommunityRating!=null) rating('★ '+Number(item.CommunityRating).toFixed(1),'Community Rating');
+    if (item.CriticRating!=null) rating('🍅 '+item.CriticRating+'%','Rotten Tomatoes');
+    summary.textContent=item.Overview || '';
+  }
   function indicators() {
     const count=feature.querySelector('.slide-count');
     count.textContent='';
@@ -233,10 +279,8 @@ async function home() {
     if (src) logo.src=src;
     else logo.removeAttribute('src');
     const summary = feature.querySelector('p');
-    if (summary) {
-      feature.querySelector('.metadata').textContent = metadata(item);
-      summary.textContent = (item.Overview || '').slice(0,230);
-    }
+    if (summary) describe(item,summary);
+    preview(item);
     indicators();
     const paths = api.landscape(item,1920,true);
     const banner = new Image();
@@ -256,9 +300,7 @@ async function home() {
     if (slides.length<2 || document.body.classList.contains('still')) return;
     rotation=setInterval(()=>{
       if (!main.isConnected) return clearInterval(rotation);
-      if (!document.hidden && !playing && main.scrollTop<180 &&
-          (!feature.contains(document.activeElement) || document.activeElement===feature.querySelector('button')))
-        draw(active+1);
+      if (visible()) draw(active+1);
     },9000);
   }
   function addSlides(items) {
@@ -271,7 +313,13 @@ async function home() {
     if (!slides.length) return;
     if (!feature) {
       feature=hero(spotlight,slides[0]);
-      const bar=el(feature.querySelector('.spot-info'),'div','','spot-controls');
+      const info=feature.querySelector('.spot-info');
+      feature.insertBefore(info.querySelector('.spot-logo'),info);
+      feature.insertBefore(info.querySelector('h1'),info);
+      const summary=info.querySelector('p');
+      if (summary) info.insertBefore(el(info,'div','','spot-ratings'),summary);
+      else info.hidden=true;
+      const bar=el(feature,'div','','spot-controls');
       button(bar,'View details',()=>detail(slides[active]));
       const previous=button(bar,'‹',()=>{draw(active-1);rotate();});
       const next=button(bar,'›',()=>{draw(active+1);rotate();});
@@ -280,6 +328,20 @@ async function home() {
       el(bar,'span','','slide-count');
       draw(0);
       main.addEventListener('focusin',rotate);
+      main.addEventListener('scroll',()=>{ if (!visible()) stopClip(); });
+      const visibility=()=>{if(document.hidden) stopClip();};
+      document.addEventListener('visibilitychange',visibility);
+      const observer=new MutationObserver(()=>{
+        if (!main.isConnected || root.hidden) {
+          stopClip();
+          clearInterval(rotation);
+          if (!historyStack.some(x=>x.node.contains(main)) && !main.isConnected) {
+            observer.disconnect();
+            document.removeEventListener('visibilitychange',visibility);
+          }
+        } else rotate();
+      });
+      observer.observe(root,{childList:true,attributes:true,attributeFilter:['hidden']});
     }
     indicators();
     feature.querySelectorAll('button').forEach((b,i)=>{if(i) b.hidden=slides.length<2;});
@@ -571,6 +633,11 @@ document.addEventListener('keydown',e => {
   const current = document.activeElement;
   if (current.tagName === 'INPUT' && ((k===37 && current.selectionStart !== 0) || (k===39 && current.selectionEnd !== current.value.length))) return;
   e.preventDefault();
+  if (current.closest('.spot-controls') && (k===38 || k===40)) {
+    const target=document.querySelector(k===38 ? 'nav button' : 'main section:not([hidden]) .row button');
+    if (target) { target.focus(); target.scrollIntoView({block:'nearest',inline:'nearest'}); }
+    return;
+  }
   const rect = n => n.getBoundingClientRect();
   const a = rect(current);
   let best, score = Infinity;
