@@ -17,7 +17,7 @@ test('Empty watch history and unavailable Latest still produce landscape cards a
       if (u.pathname.endsWith('/Latest')) return r.fulfill({status:400,headers});
       if (u.pathname.includes('/Images/')) return r.fulfill({path:__dirname+'/app/icon.png'});
       const data=u.pathname==='/Users/AuthenticateByName'?{AccessToken:'dummy',User:{Id:'u'}}:
-        u.pathname==='/Items' && u.searchParams.get('SortBy')==='DateCreated' && u.searchParams.get('Fields')==='Overview,Genres'?
+        u.pathname==='/Items' && u.searchParams.get('SortBy')==='DateCreated' && u.searchParams.get('Fields')==='Overview,Genres,RemoteTrailers'?
           {Items:items}:{Items:[]};
       return r.fulfill({json:data,headers});
     });

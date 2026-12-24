@@ -69,7 +69,12 @@ main[data-home="true"] .spotlight .hero {
   background-position: center 35%;
 }
 .spot-preview { position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; opacity:0; pointer-events:none; z-index:-2; }
-.spot-preview.ready { opacity:1; }
+iframe.spot-preview { border:0; }
+.spotlight .hero.is-previewing .spot-preview { opacity:1; }
+.spotlight .hero.is-previewing .spot-info,
+.spotlight .hero.is-previewing .spot-logo,
+.spotlight .hero.is-previewing h1,
+main[data-home="true"] .spotlight .hero.is-previewing::before { visibility:hidden; }
 main[data-home="true"] .hero::before {
   background: linear-gradient(90deg,rgba(0,0,0,.75),transparent 60%),linear-gradient(0deg,#000,transparent 42%);
   box-shadow:none;

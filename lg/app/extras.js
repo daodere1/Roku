@@ -109,15 +109,6 @@
       if(!local.length && !links.length)try{collect(await api.list(user()+'/Items/'+item.SeriesId,{}));}catch(_){}
     }
     if(!main.current() || (!local.length && !links.length))return;
-    function youtubeId(url){
-      const u=new URL(url);
-      const parts=u.pathname.split('/');
-      let key='';
-      if(u.hostname==='youtu.be') key=parts[1];
-      else if(/^(www\.|m\.|music\.)?youtube(-nocookie)?\.com$/.test(u.hostname))
-        key=['embed','shorts','live','v'].includes(parts[1])?parts[2]:u.searchParams.get('v');
-      return /^[a-zA-Z0-9_-]{11}$/.test(key || '')?key:'';
-    }
     function launch(url){
       playRemoteTrailer(url,youtubeId(url));
     }

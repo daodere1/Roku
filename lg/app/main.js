@@ -207,36 +207,98 @@ async function home() {
   ];
   const spotlight = el(main,'section','','spotlight');
   const slides = [];
-  let active = 0, rotation, feature, previewTimer, clip, revision=0;
-  const visible=()=>main.current() && !document.hidden && !playing && main.scrollTop<180 && !document.body.classList.contains('still');
+  let active=0, rotation, feature, previewTimer, deadline, clip, revision=0, started=false;
+  const visible=()=>main.current() && !root.hidden && !document.hidden && !playing &&
+    main.scrollTop<180 && !document.body.classList.contains('still');
+  const enabled=()=>visible() && !family.restricted() && !family.kids() &&
+    localStorage.getItem('spesh.trailers')!=='off';
   function stopClip() {
     revision++;
+    started=false;
+    clearTimeout(rotation);
     clearTimeout(previewTimer);
+    clearTimeout(deadline);
+    window.removeEventListener('message',onTrailer);
+    feature.classList.remove('is-previewing');
     if (!clip) return;
-    clip.pause();
-    clip.removeAttribute('src');
-    clip.load();
-    clip.remove();
+    const old=clip;
     clip=null;
+    if (old.tagName==='VIDEO') {
+      old.onloadedmetadata=old.onresize=old.onplaying=old.onended=old.onerror=null;
+      old.pause();
+      old.removeAttribute('src');
+      old.load();
+    }
+    old.remove();
+  }
+  function advance() {
+    stopClip();
+    if (visible() && slides.length>1) draw(active+1);
+    else if (visible()) started=true;
+  }
+  function coverSpotlight(node,width,height) {
+    if (!width || !height || node!==clip) return;
+    const scale=Math.max(feature.clientWidth/width,feature.clientHeight/height);
+    node.style.width=width*scale+'px';
+    node.style.height=height*scale+'px';
+    node.style.left=(feature.clientWidth-width*scale)/2+'px';
+    node.style.top=(feature.clientHeight-height*scale)/2+'px';
+  }
+  function showClip() {
+    if (!enabled()) return stopClip();
+    clearTimeout(deadline);
+    feature.classList.add('is-previewing');
+  }
+  function onTrailer(e) {
+    if (!clip || e.source!==clip.contentWindow || e.origin!=='https://apps.oriemplx.cc') return;
+    if (e.data==='speshtv:playing') showClip();
+    if (['speshtv:ended','speshtv:error','speshtv:blocked'].includes(e.data)) advance();
   }
   function preview(item) {
     stopClip();
-    if (!visible() || family.restricted() || family.kids() || localStorage.getItem('spesh.trailers')==='off') return;
+    if (!visible()) return;
+    started=true;
     const request=revision;
+    const current=()=>request===revision && enabled();
+    rotation=setTimeout(advance,9000);
+    if (!enabled()) return;
     previewTimer=setTimeout(async()=>{
-      if (!visible() || request!==revision) return;
-      try {
-        const rows=await api.list('/Items/'+encodeURIComponent(item.SeriesId || item.Id)+'/LocalTrailers',{UserId:api.uid});
-        const trailer=(rows.Items || rows)[0];
-        if (!trailer || !trailer.Id || !visible() || request!==revision) return;
+      if (!current()) return;
+      const id=item.SeriesId || item.Id;
+      const list=await api.list('/Items/'+encodeURIComponent(id)+'/LocalTrailers',{UserId:api.uid}).catch(()=>[]);
+      if (!current()) return;
+      const local=((list && list.Items) || list || [])[0];
+      let media=item;
+      if ((!local || !local.Id) && !(item.RemoteTrailers || []).length)
+        media=await api.list(user()+'/Items/'+encodeURIComponent(id),{}).catch(()=>null);
+      if (!current()) return;
+      const urls=[];
+      for (const entry of (media && media.RemoteTrailers) || []) {
+        try {
+          const url=new URL(entry.Url);
+          if (url.protocol==='https:' && !url.username && !url.password) urls.push(url.href);
+        } catch (_) {}
+      }
+      const src=local && local.Id ? api.trailerUrl(local.Id) : urls[0];
+      if (!src) return;
+      clearTimeout(rotation);
+      deadline=setTimeout(advance,20000);
+      const key=local && local.Id ? '' : youtubeId(src);
+      if (key) {
+        clip=el(feature,'iframe','','spot-preview');
+        coverSpotlight(clip,16,9);
+        window.addEventListener('message',onTrailer);
+        youtubeFrame(clip,key,true);
+      } else {
         const video=clip=el(feature,'video','','spot-preview');
-        video.muted=true;
+        video.muted=false;
         video.playsInline=true;
-        video.onplaying=()=>video.classList.add('ready');
-        video.onended=video.onerror=()=>{if (clip===video) stopClip();};
-        video.src=api.trailerUrl(trailer.Id);
-        await video.play();
-      } catch (_) { if (request===revision) stopClip(); }
+        video.onloadedmetadata=video.onresize=()=>coverSpotlight(video,video.videoWidth,video.videoHeight);
+        video.onplaying=showClip;
+        video.onended=video.onerror=advance;
+        video.src=src;
+        try { await video.play(); } catch (_) { if (clip===video) advance(); }
+      }
     },3000);
   }
   function describe(item,summary) {
@@ -289,13 +351,9 @@ async function home() {
     };
     banner.src = paths.shift();
   };
-  function rotate() {
-    clearInterval(rotation);
-    if (slides.length<2 || document.body.classList.contains('still')) return;
-    rotation=setInterval(()=>{
-      if (!main.isConnected) return clearInterval(rotation);
-      if (visible()) draw(active+1);
-    },9000);
+  function syncPreview() {
+    if (!visible()) stopClip();
+    else if (!started) preview(slides[active]);
   }
   function addSlides(items) {
     const pool = items.filter(item=>['Movie','Series','Episode','Video'].includes(item.Type));
@@ -315,31 +373,28 @@ async function home() {
       else info.hidden=true;
       const bar=el(feature,'div','','spot-controls');
       button(bar,'View details',()=>detail(slides[active]));
-      const previous=button(bar,'‹',()=>{draw(active-1);rotate();});
-      const next=button(bar,'›',()=>{draw(active+1);rotate();});
+      const previous=button(bar,'‹',()=>{draw(active-1);});
+      const next=button(bar,'›',()=>{draw(active+1);});
       previous.setAttribute('aria-label',t('Previous'));
       next.setAttribute('aria-label',t('Next'));
       el(bar,'span','','slide-count');
       draw(0);
-      main.addEventListener('focusin',rotate);
-      main.addEventListener('scroll',()=>{ if (!visible()) stopClip(); });
-      const visibility=()=>{if(document.hidden) stopClip();};
-      document.addEventListener('visibilitychange',visibility);
+      main.addEventListener('scroll',syncPreview);
+      document.addEventListener('visibilitychange',syncPreview);
       const observer=new MutationObserver(()=>{
         if (!main.isConnected || root.hidden) {
           stopClip();
-          clearInterval(rotation);
           if (!historyStack.some(x=>x.node.contains(main)) && !main.isConnected) {
             observer.disconnect();
-            document.removeEventListener('visibilitychange',visibility);
+            document.removeEventListener('visibilitychange',syncPreview);
           }
-        } else rotate();
+        } else syncPreview();
       });
       observer.observe(root,{childList:true,attributes:true,attributeFilter:['hidden']});
     }
     indicators();
     feature.querySelectorAll('button').forEach((b,i)=>{if(i) b.hidden=slides.length<2;});
-    rotate();
+
   }
   const slots = sections.map(() => el(main,'section'));
   main.insertBefore(slots[3],slots[0]);
@@ -385,10 +440,10 @@ async function home() {
   main.parentNode.addEventListener('focusin',()=>{ moved=true; },{once:true});
   await Promise.all(sections.map(async ([title,path,p],index) => {
     let items = [];
-    const queries = [[path,Object.assign({},options,p,{Limit:14})]];
+    const queries = [[path,Object.assign({},options,p,{Limit:14,Fields:'Overview,Genres,RemoteTrailers'})]];
     if (index===2) queries.push(['/Items',{
       UserId:api.uid,Recursive:true,IncludeItemTypes:'Movie,Episode,Series',SortBy:'DateCreated',
-      SortOrder:'Descending',Fields:'Overview,Genres',EnableUserData:true,Limit:16
+      SortOrder:'Descending',Fields:'Overview,Genres,RemoteTrailers',EnableUserData:true,Limit:16
     }]);
     if (index===0) queries.push(['/UserItems/Resume',{UserId:api.uid,MediaTypes:'Video',Limit:14}]);
     if (index===3) queries.push(['/UserViews',{UserId:api.uid}]);

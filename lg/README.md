@@ -1,6 +1,6 @@
 # SpeshTV for LG webOS TV
 
-0.3.10 is a multilingual developer build. The webOS app lives entirely in lg/app. Roku files at the repository root are the historical branch base, not inputs to this build.
+0.3.11 is a multilingual developer build. The webOS app lives entirely in lg/app. Roku files at the repository root are the historical branch base, not inputs to this build.
 
 ## Build and test
 
@@ -10,7 +10,7 @@ From lg with Node.js and npm installed, run
     npm test
     npm run build
 
-Package verification uses bsdtar (tar.exe on Windows, or set TAR to bsdtar). Tests require Chrome and ffmpeg with libx264 on PATH. They intercept Jellyfin requests locally and play a generated H.264 clip. The build uses the LG CLI to produce out/cc.oriemplx.speshtv_0.3.10_all.ipk. Only the app directory is packaged.
+Package verification uses bsdtar (tar.exe on Windows, or set TAR to bsdtar). Tests require Chrome and ffmpeg with libx264 on PATH. They intercept Jellyfin requests locally and play a generated H.264 clip. The build uses the LG CLI to produce out/cc.oriemplx.speshtv_0.3.11_all.ipk. Only the app directory is packaged.
 
 ## TV verification
 
@@ -18,7 +18,7 @@ Enable Developer Mode and Key Server on your LG TV. From lg run the following, u
 
     npx ares-setup-device
     npx ares-novacom --device tv --getkey
-    npx ares-install --device tv out/cc.oriemplx.speshtv_0.3.10_all.ipk
+    npx ares-install --device tv out/cc.oriemplx.speshtv_0.3.11_all.ipk
     npx ares-launch --device tv cc.oriemplx.speshtv
 
 Enter a trusted Jellyfin URL (prefer HTTPS), username and password. The device retains the server URL, user ID and access token in local storage until sign-out. HTTP exposes traffic on the network. Never commit credentials.
@@ -40,6 +40,10 @@ Use arrows and OK or the Magic Remote pointer. Back returns to the previous view
 - Live TV includes guide filters, preview, channel switching, favorites, recording playback and scheduling when supported by the server.
 - Details include watched and favorite actions, local trailers, cast, related items, audio and subtitle choices, and subtitle downloads. Reopen details after downloading subtitles.
 - Settings includes app language, motion, progress indicators and next-episode autoplay. Eight locale catalogs are included. Regeneration with localize.cjs requires the sibling speshtv-roku-github source checkout. Normal builds use the committed catalogs.
+
+## 0.3.11 Spotlight
+
+Home previews play with sound and advance on completion. Turn off Spotlight trailers with sound in Settings to keep the rotating artwork.
 
 ## 0.3.10 In-app trailers
 
