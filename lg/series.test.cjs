@@ -54,7 +54,8 @@ test('Series opens the current season and in-progress episode despite earlier ga
     await page.click('form button');
     await page.waitForSelector('.card[data-id="s2e4"]:focus');
     assert.equal(await page.locator('.spotlight .hero').count(),0);
-    await page.evaluate(item => detail(item),show);
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('main.series-view[data-item="s"]');
     const opener = page.locator('.title-cards button').first();
     await opener.click();
     async function checkFocus(id) {
@@ -72,6 +73,8 @@ test('Series opens the current season and in-progress episode despite earlier ga
     await checkFocus('s2');
     await page.keyboard.press('Escape');
     assert.ok(await opener.evaluate(button => button===document.activeElement));
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('main[data-home=true] .card[data-id="s2e4"]:focus');
     await page.evaluate(()=>openProfiles(true));
     assert.equal(await page.locator('.viewer-tile:focus').textContent(),'Sam');
     await page.keyboard.press('ArrowRight');

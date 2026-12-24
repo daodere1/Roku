@@ -8,7 +8,7 @@
   window.onYouTubeIframeAPIReady=()=>{
     new YT.Player('player',{
       width:'100%',height:'100%',videoId:id,
-      playerVars:{controls:spotlight?0:1,playsinline:1,rel:0,origin:location.origin,fs:0},
+      playerVars:{controls:0,playsinline:1,rel:0,origin:location.origin,fs:0},
       events:{
         onReady:event=>{
           const p=event.target;

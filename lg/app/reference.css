@@ -63,16 +63,18 @@ main[data-home="true"] .spot-controls button:first-child:focus {
 main[data-home="true"] { padding: 22px 60px 60px; background: black; }
 main[data-home="true"] .spotlight .hero {
   height: 565px;
+  overflow: hidden;
+  clip-path: inset(0 round 30px);
   padding: 0;
   border-radius: 30px;
   background-color: black;
   background-position: center 35%;
 }
-.spot-preview { position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; opacity:0; pointer-events:none; z-index:-2; }
+.spot-preview { position:absolute; top:0; left:0; width:100%; height:100%; object-fit:contain; object-position:center; border-radius:24px; overflow:hidden; clip-path:inset(0 round 24px); opacity:0; pointer-events:none; z-index:-1; }
 iframe.spot-preview { border:0; }
 .spotlight .hero.is-previewing .spot-preview { opacity:1; }
-.spotlight .hero.is-previewing .spot-info,
-main[data-home="true"] .spotlight .hero.is-previewing::before { visibility:hidden; }
+.spotlight .hero.is-previewing .spot-info { visibility:hidden; }
+main[data-home="true"] .spotlight .hero.is-previewing::before { background:rgba(0,0,0,.84); z-index:-2; }
 .spotlight .hero.is-previewing .spot-logo,
 .spotlight .hero.is-previewing h1 {
   top:26px; right:32px; left:auto; max-width:300px; max-height:94px;

@@ -113,11 +113,11 @@
       playRemoteTrailer(url,youtubeId(url));
     }
     const b=button(controls,'Play Trailer',()=>{
-      if(local.length===1 && !links.length)return play(local[0],true);
+      if(local.length===1 && !links.length)return playLocalTrailer(local[0]);
       if(!local.length && links.length===1)return launch(links[0]);
       const panel=screen('Trailers',true);
       button(panel,'Back',back).focus();
-      local.forEach(x=>button(panel,x.Name || 'Trailer',()=>play(x,true)));
+      local.forEach(x=>button(panel,x.Name || 'Trailer',()=>playLocalTrailer(x)));
       const grid=el(panel,'div','','grid trailer-grid');
       links.forEach((url,i)=>{
         const entry=(item.RemoteTrailers || []).find(x=>x.Url===url);
@@ -161,7 +161,7 @@
     if (['Movie','Episode','Video','MusicVideo'].includes(item.Type)) {
       subtitles(host,item,path,current);
     }
-    section(translate('Local trailers'),() => extras(main,item.Id,'LocalTrailers'),play);
+    section(translate('Local trailers'),() => extras(main,item.Id,'LocalTrailers'),playLocalTrailer);
     section(translate('Extras'),() => extras(main,item.Id,'SpecialFeatures'),play);
     section(translate('Cast'),async () => {
       const info = item.People ? item : await api.list(path,{UserId:uid,Fields:'People'});

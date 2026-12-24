@@ -140,13 +140,25 @@ function back() {
 }
 const user = () => '/Users/' + api.uid;
 const options = {Fields:'Overview,Genres',EnableUserData:true,Limit:30};
+async function homeDetails(item) {
+  if (item.Type!=='Episode' && item.Type!=='Season') return detail(item);
+  const view=generation;
+  const source=item.SeriesId ? item : await api.list(user()+'/Items/'+encodeURIComponent(item.Id),{});
+  if (view!==generation) return;
+  const id=source.SeriesId || (source.Type==='Season' && source.ParentId);
+  if (!id) return detail(source);
+  const show=family.restricted() ? await api.list(user()+'/Items/'+encodeURIComponent(id),{}) :
+    {Type:'Series',Id:id,Name:source.SeriesName || item.SeriesName || item.Name};
+  if (view===generation && show && show.Type==='Series' && show.Id===id) return detail(show);
+}
 function cards(main,items,title) {
+  const fromHome=!!main.closest('main[data-home="true"]');
   if (title) el(main,'h2',title);
   const row = el(main,'div','',title ? 'row' : 'grid');
   items.forEach(item => {
     const b = button(row,'',() => ['music','photos','homevideos','musicvideos'].includes(item.CollectionType)
       ? openMediaFolder(item) : item.Type === 'CollectionFolder' || item.Type === 'UserView'
-      ? browse(item.Name,{ParentId:item.Id},null,true) : detail(item));
+      ? browse(item.Name,{ParentId:item.Id},null,true) : fromHome ? homeDetails(item) : detail(item));
     b.className = 'card';
     const img = el(b,'img');
     img.loading = 'lazy';
@@ -159,7 +171,7 @@ function cards(main,items,title) {
     img.src = sources.shift();
     const episode = item.Type==='Episode' && item.SeriesName;
     el(b,'span').textContent = episode || item.Name;
-    if (main.closest('main[data-home="true"]')) {
+    if (fromHome) {
       const subtitle = episode ? (item.IndexNumber!=null ? 'S'+(item.ParentIndexNumber || 0)+':E'+item.IndexNumber+' · ' : '')+item.Name : item.ProductionYear;
       if (subtitle) el(b,'small').textContent=subtitle;
       const remaining=item.UserData && item.UserData.UnplayedItemCount;
@@ -174,7 +186,7 @@ function cards(main,items,title) {
         button(panel,'Back',back);
         button(panel,'Play',()=>play(item)).focus();
         addActions(panel,item,true);
-        button(panel,'View details',()=>detail(item));
+        button(panel,'View details',()=>fromHome?homeDetails(item):detail(item));
       });
     }
   });
@@ -238,9 +250,11 @@ async function home() {
     if (visible() && slides.length>1) draw(active+1);
     else if (visible()) started=true;
   }
-  function coverSpotlight(node,width,height) {
+  function fitSpotlight(node,width,height) {
     if (!width || !height || node!==clip) return;
-    const scale=Math.max(feature.clientWidth/width,feature.clientHeight/height);
+    // Leave the focus ring clear even on TVs with a separate hardware video layer.
+    const inset=6;
+    const scale=Math.min((feature.clientWidth-2*inset)/width,(feature.clientHeight-2*inset)/height);
     node.style.width=width*scale+'px';
     node.style.height=height*scale+'px';
     node.style.left=(feature.clientWidth-width*scale)/2+'px';
@@ -288,14 +302,14 @@ async function home() {
       const key=local && local.Id ? '' : youtubeId(src);
       if (key) {
         clip=el(feature,'iframe','','spot-preview');
-        coverSpotlight(clip,16,9);
+        fitSpotlight(clip,16,9);
         window.addEventListener('message',onTrailer);
         youtubeFrame(clip,key,true);
       } else {
         const video=clip=el(feature,'video','','spot-preview');
         video.muted=false;
         video.playsInline=true;
-        video.onloadedmetadata=video.onresize=()=>coverSpotlight(video,video.videoWidth,video.videoHeight);
+        video.onloadedmetadata=video.onresize=()=>fitSpotlight(video,video.videoWidth,video.videoHeight);
         video.onplaying=showClip;
         video.onended=video.onerror=advance;
         video.src=src;
@@ -688,12 +702,13 @@ document.addEventListener('keydown',e => {
   if (playing && transport.handle(k)) { e.preventDefault(); return; }
   if ([461,27].includes(k)) { e.preventDefault(); return back(); }
   if (playing) {
-    if (![13,415,19,413,37,39,10252].includes(k)) return;
+    const seekKey=k===37 || k===39 || k===412 || k===417;
+    if (!seekKey && ![13,415,19,413,10252].includes(k)) return;
     e.preventDefault();
     if (k===13 && player.classList.contains('preview')) return expandPreview();
     if (k === 413) return stop();
-    if ((k===37 || k===39) && (playingItem.IsLive || playingItem.Type==="TvChannel")) return;
-    if (k === 37 || k === 39) player.currentTime = Math.max(0,player.currentTime+(k===37?-10:30));
+    if (seekKey && (playingItem.IsLive || playingItem.Type==='TvChannel')) return;
+    if (seekKey) player.currentTime = Math.max(0,player.currentTime+((k===37 || k===412)?-10:30));
     else if (k === 415 || (k !== 19 && player.paused)) player.play().catch(err => notice(err.message));
     else player.pause();
     return;

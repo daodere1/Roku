@@ -25,7 +25,7 @@ async function showChapters(item) {
   if (!family.restricted()) await Promise.all(['LocalTrailers','SpecialFeatures'].map(async kind=>{
     try {
       const data=await api.list('/Items/'+encodeURIComponent(item.Id)+'/'+kind,{UserId:api.uid});
-      if(main.current()) (data.Items || data).forEach(x=>button(grid,x.Name,()=>play(x)));
+      if(main.current()) (data.Items || data).forEach(x=>button(grid,x.Name,()=>kind==='LocalTrailers'?playLocalTrailer(x):play(x)));
     } catch (_) { if(main.current()) notice('Unable to load extras'); }
   }));
   if(main.current() && !grid.children.length) el(main,'p','No results.');
@@ -58,6 +58,7 @@ const transport=(()=>{
     close();
     if(player.classList.contains('preview') || item.IsLive || item.Type==='TvChannel') {player.controls=true;return;}
     player.controls=false;
+    if(item.Type==='Trailer' || item.ExtraType==='Trailer') return;
     const host=el(document.body,'div','','cinema');
     const header=el(host,'div','','cinema-header');
     const middle=el(host,'div','','transport');

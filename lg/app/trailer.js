@@ -9,6 +9,10 @@ function youtubeId(url){
   return /^[a-zA-Z0-9_-]{11}$/.test(key || '')?key:'';
 }
 
+function playLocalTrailer(item){
+  return play(Object.assign({},item,{Type:'Trailer'}),true);
+}
+
 function youtubeFrame(frame,id,spotlight=false){
   frame.title='YouTube';
   frame.tabIndex=-1;
@@ -28,10 +32,7 @@ function youtubeFrame(frame,id,spotlight=false){
     view.setAttribute('aria-label',t('Play Trailer'));
     const media=el(view,id?'iframe':'video');
     media.tabIndex=-1;
-    const bar=el(view,'div');
-    const exit=button(bar,'Back',close);
-    const toggle=button(bar,'Play',()=>send(paused?'play':'pause'));
-    const status=el(bar,'span','Loading…');
+    view.tabIndex=-1;
     let paused=true,closed=false;
     const timeout=setTimeout(fail,20000);
     function close(){
@@ -58,8 +59,6 @@ function youtubeFrame(frame,id,spotlight=false){
       if(!['playing','paused','blocked'].includes(value))return;
       clearTimeout(timeout);
       paused=value!=='playing';
-      toggle.textContent=t(paused?'Play':'Pause');
-      status.textContent=value==='blocked'?t('Play Trailer'):'';
     }
     function message(e){
       if(e.origin!==host || e.source!==media.contentWindow || typeof e.data!=='string' || !e.data.startsWith('speshtv:'))return;
@@ -77,9 +76,7 @@ function youtubeFrame(frame,id,spotlight=false){
       const k=e.keyCode;
       e.preventDefault();
       e.stopImmediatePropagation();
-      if([461,27,413].includes(k) || (k===13 && document.activeElement===exit))close();
-      else if(k===38)exit.focus();
-      else if(k===40)toggle.focus();
+      if([461,27,413].includes(k))close();
       else if(k===37 || k===412)send('rewind');
       else if(k===39 || k===417)send('forward');
       else if(!e.repeat && [13,415,19,10252,32].includes(k))
@@ -87,7 +84,7 @@ function youtubeFrame(frame,id,spotlight=false){
     }
     window.addEventListener('keydown',key,true);
     document.addEventListener('visibilitychange',visibility);
-    toggle.focus();
+    view.focus();
     if(id){
       window.addEventListener('message',message);
       youtubeFrame(media,id);

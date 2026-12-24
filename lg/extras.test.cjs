@@ -26,10 +26,10 @@ const api = {
   async post(...args) { calls.push(args); }
 };
 const window = {};
-vm.runInNewContext(fs.readFileSync(require.resolve('./app/extras.js'),'utf8'),{
+vm.runInNewContext(['trailer','extras'].map(name=>fs.readFileSync(require.resolve('./app/'+name+'.js'),'utf8')).join('\n'),{
   window, api, el, notice() {},
   button(parent,label,run) { assert.ok(parent); buttons.push({label,run}); },
-  play:x=>x.Id, detail:x=>x.Id, browse:(name,params)=>params.PersonIds
+  play:x=>{if(x.Id==='t')assert.equal(x.Type,'Trailer');return x.Id;}, detail:x=>x.Id, browse:(name,params)=>params.PersonIds
 });
 const click = label => buttons.find(b=>b.label.startsWith(label)).run();
 (async () => {

@@ -50,7 +50,10 @@ test('Spotlight holds the current slide during YouTube playback and advances on 
     await player.waitFor();
     const frame=await hero.locator('iframe').boundingBox();
     const box=await hero.boundingBox();
-    assert.equal(frame.width,box.width);
+    assert.ok(frame.width<=box.width-10 && frame.height<=box.height-10);
+    assert.ok(Math.abs(frame.height-(box.height-12))<1);
+    assert.ok(Math.abs(frame.x+frame.width/2-box.x-box.width/2)<1);
+    assert.equal(await hero.locator('iframe').evaluate(f=>getComputedStyle(f).borderRadius),'24px');
     assert.ok(Math.abs(frame.width/frame.height-16/9)<0.01);
     assert.ok(Math.abs(frame.y+frame.height/2-box.y-box.height/2)<1);
     await player.evaluate(() => parent.postMessage('speshtv:playing', '*'));
