@@ -137,6 +137,15 @@ test('LG transport', async t => {
       assert.deepEqual(await page.evaluate(()=>[playing,player.controls,...window.tuned]),[true,true,'0']);
       await keys('ArrowUp','ArrowRight','Enter');
       assert.deepEqual(await page.evaluate(()=>window.tuned),['0','1']);
+      await keys('ArrowUp','ArrowDown','PageDown','PageDown','PageUp');
+      await page.evaluate(()=>{
+        const rocker=(keyCode,repeat=false)=>document.activeElement.dispatchEvent(
+          new KeyboardEvent('keydown',{keyCode,repeat,bubbles:true,cancelable:true}));
+        rocker(427);
+        rocker(427,true);
+        rocker(428);
+      });
+      assert.deepEqual(await page.evaluate(()=>window.tuned),['0','1','0','14','0','1','0']);
       await keys('ArrowUp','ArrowDown');
       assert.equal(await page.locator('.channel-strip').count(),0);
       await keys('Escape');

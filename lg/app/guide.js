@@ -10,6 +10,7 @@
   const tags = c => Array.isArray(c.Tags) ? c.Tags : [];
   const text = c => [c.Name,...tags(c)].join(' ').toLowerCase();
   const labeled = (c,key) => text(c).split(/[^a-z0-9]+/).includes(key.toLowerCase());
+  let lastSurf=0;
   let tuning, strip, cursor, timeout;
   function hideStrip(){
     if(!strip)return;
@@ -74,15 +75,19 @@
   }
   if (typeof document !== 'undefined') document.addEventListener('keydown',e => {
     if (!tuning || !playing || tuning.serial !== playSerial) return;
-    const step = e.keyCode===427 || e.key==='ChannelUp' ? 1 :
-      e.keyCode===428 || e.key==='ChannelDown' ? -1 : 0;
-    if (!step || tuning.lineup.length<2) return;
+    const step = [427,33].includes(e.keyCode) || ['ChannelUp','PageUp'].includes(e.key) ? 1 :
+      [428,34].includes(e.keyCode) || ['ChannelDown','PageDown'].includes(e.key) ? -1 : 0;
+    if (!step) return;
     e.preventDefault();
-    if (e.repeat) return;
+    if (e.stopPropagation) e.stopPropagation();
+    // Limit repeated stream starts while the remote rocker is held.
+    const now=Date.now();
+    if (tuning.lineup.length<2 || (e.repeat && now-lastSurf<850)) return;
+    lastSurf=now;
     const {channel,lineup} = tuning;
     const next = lineup[(lineup.indexOf(channel)+step+lineup.length)%lineup.length];
     choose(next);
-  });
+  },true);
 
   window.openGuide = function (entry=0, nested=false) {
     if (entry==='hub') {
