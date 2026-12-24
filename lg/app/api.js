@@ -9,6 +9,7 @@
   localStorage.setItem(key + '.device', device);
   let session = null;
   let active = null;
+  let liveQueue = Promise.resolve();
 
   function url(s, path, params) {
     const query = [];
@@ -19,11 +20,11 @@
       (query.length ? (path.includes('?') ? '&' : '?') + query.join('&') : '');
   }
 
-  async function request(s, path, params, body, method) {
+  async function request(s, path, params, body, method, liveTune=false) {
     if (!s) throw new Error('Sign in to Jellyfin first');
     const headers = {
       Authorization: 'MediaBrowser Client="SpeshTV", Device="LG webOS", DeviceId="' +
-        device + '", Version="0.3.17"' + (s.token ? ', Token="' + s.token + '"' : '')
+        device + '", Version="0.3.21"' + (s.token ? ', Token="' + s.token + '"' : '')
     };
     const options = { headers, method: method || "GET" };
     if (body !== undefined) {
@@ -38,10 +39,13 @@
     }
     const controller = new AbortController();
     options.signal = controller.signal;
-    const timeout = setTimeout(() => controller.abort(), 15000);
+    const timeout = setTimeout(() => controller.abort(), liveTune ? 45000 : 15000);
     let response;
     try { response = await fetch(url(s, path, params), options); }
-    finally { clearTimeout(timeout); }
+    catch(error) {
+      if(liveTune && controller.signal.aborted)throw new Error('Channel took too long to open. Try another channel.');
+      throw error;
+    } finally { clearTimeout(timeout); }
     if (!response.ok) {
       let reason;
       try {
@@ -222,7 +226,7 @@
       };
       // Seek on loadedmetadata so the video timeline and progress reports stay absolute.
       const body = { DeviceProfile: profile, AlwaysBurnInSubtitleWhenTranscoding: !!burn };
-      const result = await request(s, '/Items/' + item.Id + '/PlaybackInfo', params, body);
+      const result = await request(s, '/Items/' + item.Id + '/PlaybackInfo', params, body, 'POST', live);
       if (result.ErrorCode) throw new Error(message('Jellyfin playback error ({0})',result.ErrorCode));
       let media = result.MediaSources && result.MediaSources[0];
       if (!media && (live || result.MediaSources)) throw new Error('No playable media source');
@@ -231,7 +235,7 @@
       if (media.RequiresOpening && !media.LiveStreamId && media.OpenToken && active === player) {
         const opened = await request(s, '/LiveStreams/Open', null, Object.assign({}, body, params, {
           ItemId: item.Id, OpenToken: media.OpenToken, PlaySessionId: info.PlaySessionId
-        }));
+        }), 'POST', live);
         media = opened.MediaSource || opened;
       }
       info.LiveStreamId = media.LiveStreamId;
@@ -307,6 +311,7 @@
       }
       if (hls) hls.destroy();
       pending = pending.then(release);
+      if(live)liveQueue=Promise.all([liveQueue,pending]).catch(()=>{});
       video.pause();
       video.removeAttribute('src');
       video.load();
@@ -398,9 +403,13 @@
     });
     on('pause', progress);
     on('seeked', progress);
-    on('ended', () => finish(true));
-    on('error', failed);
-    negotiate().catch(error => finish(false, error));
+    // Ignore events from a detached source while the next tuner is opening.
+    on('ended', () => { if(!live || (started && video.ended))finish(true); });
+    on('error', error=>{ if(!live || video.error)failed(error); });
+    const open=()=>active===player ? negotiate() : undefined;
+    const task=live ? liveQueue.then(open) : open();
+    const settled=task.catch(error=>finish(false,error));
+    if(live)liveQueue=settled;
     return playback;
   }
 

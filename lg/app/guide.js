@@ -10,11 +10,39 @@
   const tags = c => Array.isArray(c.Tags) ? c.Tags : [];
   const text = c => [c.Name,...tags(c)].join(' ').toLowerCase();
   const labeled = (c,key) => text(c).split(/[^a-z0-9]+/).includes(key.toLowerCase());
+  let listingsTimer;
+  const airing=(p,now)=>p && Date.parse(p.StartDate)<=now && now<Date.parse(p.EndDate);
+  function showProgram(card,p){
+    card.querySelector('.air-title').textContent=p ? p.Name : translate('No listings');
+    card.querySelector('.air-time').textContent=p ? time(p.StartDate)+' – '+time(p.EndDate) : '';
+  }
+  function loadListings(cards){
+    clearTimeout(listingsTimer);
+    const missing=cards.filter(({c,card})=>{
+      const p=airing(c.CurrentProgram,Date.now()) ? c.CurrentProgram : null;
+      if(p)showProgram(card,p);
+      return !p;
+    });
+    if(!missing.length)return;
+    listingsTimer=setTimeout(async()=>{
+      const now=new Date().toISOString();
+      try{
+        const data=await api.list(live+'Programs',{UserId:api.uid,ChannelIds:missing.map(x=>x.c.Id).join(','),
+          MinEndDate:now,MaxStartDate:now});
+        for(const {c,card} of missing){
+          const p=(data.Items || []).find(p=>p.ChannelId===c.Id && airing(p,Date.now()));
+          if(p)c.CurrentProgram=p;
+          if(card.isConnected)showProgram(card,p);
+        }
+      }catch(_){for(const {card} of missing)if(card.isConnected)showProgram(card,null);}
+    },150);
+  }
   let lastSurf=0;
   let tuning, strip, cursor, timeout;
   function hideStrip(){
     if(!strip)return;
     clearTimeout(timeout);
+    clearTimeout(listingsTimer);
     strip.remove();
     strip=null;
     player.controls=true;
@@ -32,6 +60,7 @@
     const {channel,lineup}=tuning;
     const count=Math.min(5,lineup.length);
     const start=cursor-Math.floor(count/2);
+    const cards=[];
     strip.textContent='';
     for(let i=0;i<count;i++){
       const index=(start+i+lineup.length)%lineup.length;
@@ -42,8 +71,12 @@
       el(card,'span',(c===channel?'▶  ':'')+number(c));
       if(c.ImageTags && c.ImageTags.Primary)el(card,'img').src=api.artwork(c,180);
       el(card,'strong',c.Name);
+      el(card,'div',translate('Loading…'),'air-title');
+      el(card,'small','','air-time');
+      cards.push({c,card});
       if(index===cursor)card.focus();
     }
+    loadListings(cards);
     clearTimeout(timeout);
     timeout=setTimeout(hideStrip,10000);
   }
@@ -427,6 +460,10 @@
           if (current()) notice(translate('Listings unavailable. {0}').replace('{0}', () => error.message));
         }
         if (!current()) return;
+        for(const c of items){
+          const currentProgram=programs.find(p=>p.ChannelId===c.Id && airing(p,Date.now()));
+          if(currentProgram)c.CurrentProgram=currentProgram;
+        }
         const axis=el(body,'div','','tvAxis');
         for(let i=0;i<4;i++) el(axis,'span',time(start+i*span/4));
         rows=el(body,'div','','tvRows');

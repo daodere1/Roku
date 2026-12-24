@@ -124,6 +124,13 @@ test('LG transport', async t => {
         api.list=async path=>({Items:path.endsWith('Channels')?Array.from({length:15},(_,i)=>({
           Type:'TvChannel',Id:String(i),Name:'Station '+i,ChannelNumber:String(i+1)
         })):[]});
+        const list=api.list;
+        api.list=async (path,params)=>path.endsWith('Programs') ?
+          {Items:params.ChannelIds.split(',').flatMap(ChannelId=>[-1,0,1].map(offset=>({
+            ChannelId,Name:(offset?'Other ':'Now ')+ChannelId,
+            StartDate:new Date(Date.now()+offset*3600000-1800000).toISOString(),
+            EndDate:new Date(Date.now()+offset*3600000+1800000).toISOString()
+          })))} : list(path);
         window.tuned=[];
         api.play=async item=>window.tuned.push(item.Id);
         api.stop=()=>{};
@@ -133,6 +140,8 @@ test('LG transport', async t => {
       const keys=async(...list)=>{for(const key of list)await page.keyboard.press(key);};
       await keys('ArrowUp','ArrowLeft');
       assert.equal(await page.locator('.channel-strip button:focus strong').textContent(),'Station 14');
+      await page.waitForFunction(()=>document.querySelector('.channel-strip button:focus .air-title').textContent==='Now 14');
+      assert.match(await page.locator('.channel-strip button:focus .air-time').textContent(),/ – /);
       await keys('Escape');
       assert.deepEqual(await page.evaluate(()=>[playing,player.controls,...window.tuned]),[true,true,'0']);
       await keys('ArrowUp','ArrowRight','Enter');
