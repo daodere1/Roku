@@ -36,11 +36,11 @@ async function offerNext(item) {
       }
       play(full);
     });
-    start.textContent = t('Play')+' (10)';
+    start.textContent = t('Play ({0})',10);
     button(panel,'Cancel',cancelNext);
     countdown = {panel,focus:document.activeElement,timer:setInterval(()=>{
       if (!current()) return cancelNext();
-      start.textContent = t('Play')+' ('+(--seconds)+')';
+      start.textContent = t('Play ({0})',--seconds);
       if (!seconds) start.click();
     },1000)};
     start.focus();

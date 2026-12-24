@@ -20,8 +20,9 @@ function settings() {
   toggle('spesh.autoplay','Play next episode automatically');
   toggle('spesh.motion','Animations',enabled => document.body.classList.toggle('still',!enabled));
   toggle('spesh.badges','Show progress',enabled => document.body.classList.toggle('clean',!enabled));
-  button(list,'Profiles',openProfiles);
-  el(main,'p','SpeshTV 0.2.0 · support@oriemplx.cc','metadata');
+  button(list,'Parental controls',openParental);
+  button(list,'Profiles',()=>parentGate(()=>openProfiles(true)));
+  el(main,'p','SpeshTV 0.3.0 · support@oriemplx.cc','metadata');
 }
 document.body.classList.toggle('still',localStorage.getItem('spesh.motion')==='off');
 document.body.classList.toggle('clean',localStorage.getItem('spesh.badges')==='off');
@@ -45,7 +46,7 @@ function refreshCards(item) {
     });
   });
 }
-function addActions(main,item) {
+function addActions(main,item,compact=false) {
   const row = el(main,'div','','actions');
   const data = item.UserData || (item.UserData={});
   function toggle(field,type,add,remove) {
@@ -71,8 +72,20 @@ function addActions(main,item) {
     if (field==='Played') main.addEventListener('progresschange',update);
   }
   toggle('IsFavorite','FavoriteItems','Add to favorites','Remove from favorites');
+  if (item.Type==='Season' || item.Type==='Series') {
+    button(row,'Shuffle',async()=>{
+      const episodes=await api.list('/Shows/'+(item.SeriesId || item.Id)+'/Episodes',{
+        UserId:api.uid,SeasonId:item.Type==='Season'?item.Id:undefined,IsMissing:false,Fields:options.Fields
+      });
+      if (!main.current()) return;
+      const choices=episodes.Items.filter(ep=>!ep.IsMissing && !ep.IsVirtualItem);
+      if (!choices.length) return notice('No episodes available');
+      return play(choices[Math.floor(Math.random()*choices.length)]);
+    });
+  }
+  if (family.kids()) return;
   toggle('Played','PlayedItems','Mark as watched','Mark as unwatched');
-  addExtras(main,item);
+  if (!compact && !family.restricted()) addExtras(main,item);
 }
 function discover() {
   const main = screen('Discover');
@@ -81,6 +94,7 @@ function discover() {
   button(row,'TV Shows',()=>browse('TV Shows',{IncludeItemTypes:'Series'},null,true));
   button(row,'Genres',()=>directory('Genres'));
   button(row,'Studios',()=>directory('Studios'));
+  if (family.restricted()) return;
   button(row,'Today & upcoming',openCalendar);
   button(row,'Music & photos',openMedia);
   el(main,'h2','Studios & streaming services');
@@ -118,4 +132,32 @@ async function directory(kind) {
     } finally { more.disabled=false; }
   }
   await load();
+}
+
+function bindHold(control,open) {
+  let hold, handled=false;
+  function clear() { clearTimeout(hold); hold=null; }
+  control.addEventListener('keydown',e=>{
+    if (e.key==='*' || e.key==='ContextMenu') {
+      e.preventDefault();
+      if (!e.repeat) open();
+      return;
+    }
+    if (e.keyCode!==13) return;
+    e.preventDefault();
+    if (e.repeat || hold) return;
+    handled=false;
+    hold=setTimeout(()=>{
+      handled=true;
+      if (control.isConnected && document.activeElement===control) open();
+    },550);
+  });
+  control.addEventListener('keyup',e=>{
+    if (e.keyCode!==13 || !hold) return;
+    e.preventDefault();
+    clear();
+    if (!handled) control.click();
+  });
+  control.addEventListener('blur',clear);
+  control.addEventListener('contextmenu',e=>{e.preventDefault();clear();open();});
 }

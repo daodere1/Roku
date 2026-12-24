@@ -1,0 +1,17 @@
+{
+  "Access restricted": "Zugriff eingeschränkt|Acceso restringido|Accès restreint|Accesso limitato|Acesso restrito|访问受限",
+  "Your account cannot use this server right now.": "Dein Konto kann diesen Server derzeit nicht nutzen.|Tu cuenta no puede usar este servidor en este momento.|Votre compte ne peut pas utiliser ce serveur pour le moment.|Il tuo account non può usare questo server al momento.|Sua conta não pode usar este servidor no momento.|你的账号目前无法使用此服务器。",
+  "Access is still restricted.": "Der Zugriff ist weiterhin eingeschränkt.|El acceso sigue restringido.|L’accès est toujours restreint.|L’accesso è ancora limitato.|O acesso ainda está restrito.|访问仍受限制。",
+  "Invalid parental settings": "Ungültige Jugendschutzeinstellungen|Configuración de control parental no válida|Réglages du contrôle parental non valides|Impostazioni del controllo parentale non valide|Configurações de controle dos pais inválidas|家长控制设置无效",
+  "Sign in first": "Bitte zuerst anmelden|Inicia sesión primero|Connectez-vous d’abord|Accedi prima|Entre primeiro|请先登录",
+  "Jellyfin playback error ({0})": "Jellyfin-Wiedergabefehler ({0})|Error de reproducción de Jellyfin ({0})|Erreur de lecture Jellyfin ({0})|Errore di riproduzione Jellyfin ({0})|Erro de reprodução do Jellyfin ({0})|Jellyfin 播放错误（{0}）",
+  "Jellyfin returned HTTP {0}": "Jellyfin meldet HTTP {0}|Jellyfin devolvió HTTP {0}|Jellyfin a renvoyé HTTP {0}|Jellyfin ha restituito HTTP {0}|O Jellyfin retornou HTTP {0}|Jellyfin 返回 HTTP {0}",
+  "Sort by": "Sortieren nach|Ordenar por|Trier par|Ordina per|Ordenar por|排序方式",
+  "Date added": "Hinzugefügt am|Fecha de incorporación|Date d’ajout|Data di aggiunta|Data de adição|添加日期",
+  "Unplayed": "Ungesehen|Sin ver|Non visionné|Non visto|Não assistido|未观看",
+  "Shuffle": "Zufallswiedergabe|Aleatorio|Lecture aléatoire|Riproduzione casuale|Aleatório|随机播放",
+  "Release date": "Erscheinungsdatum|Fecha de estreno|Date de sortie|Data di uscita|Data de lançamento|上映日期",
+  "Rating": "Bewertung|Puntuación|Note|Valutazione|Avaliação|评分",
+  "Name": "Name|Nombre|Nom|Nome|Nome|名称",
+  "All": "Alle|Todos|Tous|Tutti|Todos|全部"
+}

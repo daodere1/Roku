@@ -8,16 +8,16 @@
     function add(label, type, id) {
       return button(row, label, () => browseMedia(label, type, id));
     }
-    add('Albums', 'MusicAlbum', parent).focus();
-    add('Songs', 'Audio', parent);
-    add('Playlists', 'Playlist');
+    add(translate('Albums'), 'MusicAlbum', parent).focus();
+    add(translate('Songs'), 'Audio', parent);
+    add(translate('Playlists'), 'Playlist');
     if (!parent) {
-      add('Photos', 'Photo');
-      add('Music videos', 'MusicVideo');
+      add(translate('Photos'), 'Photo');
+      add(translate('Music videos'), 'MusicVideo');
     }
   }
 
-  window.openMedia = () => categories('Media');
+  window.openMedia = () => categories(translate('Media'));
   window.openMediaFolder = item => {
     switch (String(item.CollectionType).toLowerCase()) {
       case 'music': return categories(item.Name, item.Id);
@@ -30,17 +30,17 @@
 
   function label(item) {
     const artist = (item.Artists || []).join(', ') || item.AlbumArtist;
-    return [item.Name || 'Untitled', artist].filter(Boolean).join(' · ');
+    return [item.Name || translate('Untitled'), artist].filter(Boolean).join(' · ');
   }
 
   function browseMedia(title, types, parent, source) {
     const main = screen(title, true);
-    const status = el(main, 'p', 'Loading…');
+    const status = el(main, 'p', translate('Loading…'));
     const grid = el(main, 'div', '', 'media-list');
     const items = [];
     const playlist = source === 'Playlist';
     const path = playlist ? '/Playlists/' + parent + '/Items' : '/Users/' + api.uid + '/Items';
-    const more = button(main, 'Load more', load);
+    const more = button(main, translate('Load more'), load);
     let offset = 0;
     async function load() {
       more.hidden = true;
@@ -58,7 +58,7 @@
         result = await api.list(path, query);
       } catch (error) {
         if (!main.isConnected) return;
-        status.textContent = error.message || 'Could not load media.';
+        status.textContent = error.message || translate('Could not load media.');
         more.textContent = translate('Retry');
         more.hidden = false;
         more.focus();
@@ -81,12 +81,12 @@
             }
             default:
               if (item.MediaType === 'Video' || ['Video','MusicVideo','Movie','Episode'].includes(item.Type)) return play(item);
-              notice('Unsupported playlist item.');
+              notice(translate('Unsupported playlist item.'));
           }
         });
         if (!first) first = node;
       });
-      status.textContent = items.length ? '' : 'No items found.';
+      status.textContent = items.length ? '' : translate('No items found.');
       more.textContent = translate('Load more');
       more.hidden = !page.length || offset >= (result.TotalRecordCount == null ? Infinity : result.TotalRecordCount);
       if (first && main.isConnected) first.focus();
@@ -97,14 +97,14 @@
   function present(queue, index) {
     const photos = queue[index].Type === 'Photo';
     const session = api.session && api.session();
-    if (!session) return notice('Media session unavailable.');
-    const main = screen(photos ? 'Slideshow' : 'Now playing', true);
+    if (!session) return notice(translate('Media session unavailable.'));
+    const main = screen(photos ? translate('Slideshow') : translate('Now playing'), true);
     const caption = el(main, 'p');
     const controls = el(main, 'div', '', 'media-actions');
-    button(controls, 'Previous', () => step(-1));
-    const toggle = button(controls, 'Pause', pause);
-    button(controls, 'Next', () => step(1));
-    button(controls, 'Stop', back);
+    button(controls, translate('Previous'), () => step(-1));
+    const toggle = button(controls, translate('Pause'), pause);
+    button(controls, translate('Next'), () => step(1));
+    button(controls, translate('Stop'), back);
     toggle.focus();
     const media = el(main, photos ? 'img' : 'audio', '', 'media-stage');
     let timer, paused = false, disposed = false;
@@ -162,7 +162,7 @@
       if (disposed || !main.isConnected) return;
       stopped();
       setPaused(true);
-      notice(photos ? 'Could not display photo.' : 'Could not play song.');
+      notice(photos ? translate('Could not display photo.') : translate('Could not play song.'));
     }
     function step(delta) {
       if (disposed || !main.isConnected) return;

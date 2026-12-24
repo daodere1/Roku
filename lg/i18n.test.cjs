@@ -39,4 +39,40 @@ ctx.panel[1].click();
 assert.equal(ctx.saved,'auto');
 assert.ok(ctx.reloaded);
 assert.equal(boot('es',ctx.saved).t('Home'),'Inicio');
+const es = boot('es');
+assert.equal(es.t('hOmE'),'hOmE');
+assert.equal(es.t('Play ({0})',0),'Reproducir (0)');
+assert.equal(boot('en').t('{1}/{0}/{1}/{2}','A$&','MiXeD'),'MiXeD/A$&/MiXeD/{2}');
+assert.equal(es.t('Try again in {seconds} seconds.').includes('{seconds}'),true);
+assert.equal(es.t(null),null);
+for (const language of ['de','es','fr','it','pt','zh']) {
+  const {t} = boot(language);
+  for (const label of ['Parental controls','Kids Mode','Restricted by parental controls',
+    'Enter PIN','Unlock','Unable to verify rating','OK · Full screen    Back · Stop preview',
+    'Shuffle','Sort by','Date added','Release date','Rating','Unplayed','All','Continue watching',
+    'Up next','Checking PIN…','Block unrated','Create device PIN','Enable Kids Mode']) {
+    assert.notEqual(t(label),label,language+' '+label);
+  }
+}
+assert.equal(es.t('Name'),'Nombre');
+const fs = require('node:fs');
+const rows = new Map();
+const {extend} = require('./localize.cjs');
+const files = {'labels-example.json':['Example','Missing'],
+  'translations.json':{Example:'a|b|c|d|e|f'},
+  'module-translations.json':{Module:'g|h|i|j|k|l'}};
+const mock = require('node:test').mock;
+try {
+  mock.method(fs,'readdirSync',()=>Object.keys(files));
+  mock.method(fs,'existsSync',()=>true);
+  mock.method(fs,'readFileSync',file=>JSON.stringify(files[require('node:path').basename(file)]));
+  const warn = mock.method(console,'warn',()=>{});
+  extend(rows,'.');
+  assert.deepEqual(rows.get('Example'),['Example','Example','a','b','c','d','e','f']);
+  assert.equal(rows.get('Module')[7],'l');
+  assert.equal(rows.get('Missing')[5],'Missing');
+  assert.ok(warn.mock.calls.some(call=>call.arguments[0].includes('Missing')));
+  files['translations.json'].Example = 'invalid';
+  assert.throws(()=>extend(rows,'.'),/Example/);
+} finally { mock.restoreAll(); }
 console.log('i18n passed');

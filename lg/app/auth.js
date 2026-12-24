@@ -27,13 +27,13 @@
       const response = await fetch(s.base + '/Users/Me', {
         headers: {'X-Emby-Token':s.token}, cache:'no-store', redirect:'error', signal:controller.signal
       });
-      if (!response.ok) throw new Error('Account unavailable. Sign in again.');
+      if (!response.ok) throw new Error(translate('Account unavailable. Sign in again.'));
       const user = await response.json();
-      if (!s.uid || id(user.Id) !== id(s.uid)) throw new Error('Unexpected Jellyfin user.');
+      if (!s.uid || id(user.Id) !== id(s.uid)) throw new Error(translate('Unexpected Jellyfin user.'));
       const flags = ['IsAdministrator','EnableContentDeletion','EnableCollectionManagement',
         'EnableSubtitleManagement','EnableLiveTvManagement','EnableRemoteControlOfOtherUsers','EnableSharedDeviceControl'];
       if (restricted && (!user.Policy || flags.some(k => user.Policy[k])))
-        throw new Error('Unsafe viewing profile permissions.');
+        throw new Error(translate('Unsafe viewing profile permissions.'));
       return user.Name;
     } finally { clearTimeout(timeout); }
   }
@@ -49,8 +49,8 @@
         api.use(s);
         home();
       }).type = 'button';
-      button(row,'Forget',() => {
-        if (!window.confirm('Forget ' + label + ' on this TV?')) return;
+      button(row,translate('Forget'),() => {
+        if (!window.confirm(translate('Forget {0} on this TV?').replace('{0}', () => label))) return;
         save(s,true);
         row.remove();
         parent.querySelector('button').focus();
@@ -69,12 +69,12 @@
       status.textContent = '';
       quick.textContent = translate('Quick Connect');
     }
-    const quick = button(box,'Quick Connect',async () => {
+    const quick = button(box,translate('Quick Connect'),async () => {
       if (attempt % 2) return reset();
       const base = input.value.trim().replace(/\/+$/,'');
       if (!/^https?:\/\/[^/?#@\s]+(?:\/[^?#\s]*)?$/i.test(base)) {
         input.focus();
-        return notice('Enter an HTTP or HTTPS server URL.');
+        return notice(translate('Enter an HTTP or HTTPS server URL.'));
       }
       const run = ++attempt;
       const live = () => form.isConnected && run === attempt;
@@ -83,8 +83,8 @@
       try {
         const result = await api.connect(base,'/QuickConnect/Initiate',null,{});
         if (!live()) return;
-        if (!result || !result.Secret || !result.Code) throw new Error('Quick Connect unavailable.');
-        status.textContent = translate('In Jellyfin, open Quick Connect and enter ') + result.Code;
+        if (!result || !result.Secret || !result.Code) throw new Error(translate('Quick Connect unavailable.'));
+        status.textContent = translate('In Jellyfin, open Quick Connect and enter {0}').replace('{0}', () => result.Code);
         const end = Date.now() + 180000;
         while (live() && Date.now() < end) {
           await new Promise(resolve => setTimeout(resolve,3000));
@@ -93,13 +93,13 @@
           if (!live() || !state.Authenticated) continue;
           const auth = await api.connect(base,'/Users/AuthenticateWithQuickConnect',null,{Secret:result.Secret});
           if (!live()) return;
-          if (!auth.AccessToken || !auth.User || !auth.User.Id) throw new Error('Invalid Jellyfin login.');
+          if (!auth.AccessToken || !auth.User || !auth.User.Id) throw new Error(translate('Invalid Jellyfin login.'));
           api.use({base,uid:auth.User.Id,token:auth.AccessToken,name:auth.User.Name});
           return home();
         }
-        if (live()) notice('Code expired. Try Quick Connect again.');
+        if (live()) notice(translate('Code expired. Try Quick Connect again.'));
       } catch (e) {
-        if (live()) notice(e.status === 401 || e.status === 403 ? 'Quick Connect disabled or expired.' : e.message);
+        if (live()) notice(e.status === 401 || e.status === 403 ? translate('Quick Connect disabled or expired.') : e.message);
       } finally { if (live()) reset(); }
     });
     quick.type = 'button';
@@ -128,37 +128,37 @@
         method:'PUT',headers:{'X-Emby-Token':s.token,'Content-Type':'application/json'},
         body:JSON.stringify(body),redirect:'error',signal:controller.signal
       });
-      if (!response.ok) throw Object.assign(new Error('Profile update failed (HTTP ' + response.status + ')'),{status:response.status});
+      if (!response.ok) throw Object.assign(new Error(translate('Profile update failed (HTTP {0})').replace('{0}', response.status)),{status:response.status});
     } finally { clearTimeout(timeout); }
   }
 
   window.openProfiles = async function (startup) {
     const s = api.session();
     if (!s) return login();
-    const main = screen('Profiles',startup !== true);
+    const main = screen(translate('Profiles'),startup !== true);
     const live = () => main.isConnected && api.session() && api.session().token === s.token;
     const box = el(main,'section','','auth-options');
-    button(box,'Back',back).focus();
+    button(box,translate('Back'),back).focus();
     const pref = startupKey(s);
-    const label = () => 'Show profiles at launch: ' + (localStorage.getItem(pref) === '1' ? 'On' : 'Off');
+    const label = () => localStorage.getItem(pref) === '1' ? translate('Show profiles at launch: On') : translate('Show profiles at launch: Off');
     const toggle = button(box,label(),() => {
       localStorage.setItem(pref,localStorage.getItem(pref) === '1' ? '0' : '1');
-      toggle.textContent = translate(label());
+      toggle.textContent = label();
     });
-    el(box,'h2','Viewing profiles');
+    el(box,'h2',translate('Viewing profiles'));
     const profiles = el(box,'div');
-    el(box,'h2','Accounts');
+    el(box,'h2',translate('Accounts'));
     el(box,'p',(s.name || s.uid) + ' · ' + s.base);
-    button(box,'Add account or server',async () => {
+    button(box,translate('Add account or server'),async () => {
       const owner = s.owner || s;
       const name = await verify(owner,false);
-      if (!live() || !window.confirm('Keep ' + name + ' available without a password on this TV?')) return;
+      if (!live() || !window.confirm(translate('Keep {0} available without a password on this TV?').replace('{0}', () => name))) return;
       save(Object.assign({},owner,{name}));
       login();
     });
     picker(box,null,live);
     if (s.owner) {
-      button(profiles,'Return to main account',async () => {
+      button(profiles,translate('Return to main account'),async () => {
         await verify(s.owner,false);
         if (live()) { api.use(s.owner); home(); }
       });
@@ -168,21 +168,21 @@
       profiles.hidden = true;
       const panel = el(box,'div','','auth-editor');
       box.insertBefore(panel,profiles);
-      el(panel,'h3',pid ? 'Edit profile' : 'Create profile');
+      el(panel,'h3',pid ? translate('Edit profile') : translate('Create profile'));
       const input = el(panel,'input');
-      input.setAttribute('aria-label','Profile name');
+      input.setAttribute('aria-label',translate('Profile name'));
       input.placeholder = translate('Profile name');
       input.maxLength = 24;
       input.value = name;
       let chosen = avatar, saving = false;
       const choices = el(panel,'div');
       const swatches = Object.keys(colors).map(color => {
-        const b = button(choices,color,() => { chosen = color; mark(); });
+        const b = button(choices,translate(color),() => { chosen = color; mark(); });
         b.style.borderLeft = '14px solid ' + colors[color];
         return b;
       });
       function mark() {
-        swatches.forEach(b => b.setAttribute('aria-pressed',String(b.textContent === chosen)));
+        swatches.forEach((b,i) => b.setAttribute('aria-pressed',String(Object.keys(colors)[i] === chosen)));
       }
       mark();
       const close = () => {
@@ -190,12 +190,12 @@
         profiles.hidden = false;
         trigger.focus();
       };
-      const submit = button(panel,'Save profile',async () => {
+      const submit = button(panel,translate('Save profile'),async () => {
         if (saving || !live() || !panel.isConnected) return;
         const value = input.value.trim();
         if (!value || value.length > 24) {
           input.focus();
-          return notice('Use 1–24 characters for the profile name.');
+          return notice(translate('Use 1–24 characters for the profile name.'));
         }
         saving = true;
         submit.disabled = true;
@@ -206,10 +206,10 @@
           await loadProfiles();
           if (live()) (profiles.querySelector && profiles.querySelector('button') || toggle).focus();
         } catch (e) {
-          if (live()) notice(e.status === 409 ? 'Profile unavailable or three profiles already exist.' : e.message);
+          if (live()) notice(e.status === 409 ? translate('Profile unavailable or three profiles already exist.') : e.message);
         } finally { saving = false; submit.disabled = false; }
       });
-      button(panel,'Cancel',() => { if (!saving) close(); });
+      button(panel,translate('Cancel'),() => { if (!saving) close(); });
       input.focus();
     }
     async function loadProfiles() {
@@ -235,19 +235,19 @@
             const primary = pid === 'main';
             if ((profile.id || profile.Id) !== pid || !uid ||
                 (primary ? token || id(uid) !== id(s.uid) : !token || id(uid) === id(s.uid)))
-              throw new Error('Invalid viewing profile.');
+              throw new Error(translate('Invalid viewing profile.'));
             const next = primary ? s : {base:s.base,uid,token,owner:s,name:profile.name || profile.Name};
             await verify(next,!primary);
             if (live()) { api.use(next); home(); }
           });
           select.style.borderLeft = '14px solid ' + colors[avatar];
-          const change = button(line,'Edit ' + name,() => edit(change,pid,name,avatar));
+          const change = button(line,translate('Edit {0}').replace('{0}', () => name),() => edit(change,pid,name,avatar));
         });
         if (rows.length < 3) {
-          const add = button(profiles,'Create profile',() => edit(add,null,'','blue'));
+          const add = button(profiles,translate('Create profile'),() => edit(add,null,'','blue'));
         }
       } catch (_) {
-        if (live()) el(profiles,'p','Viewing profiles unavailable. Check SpeshTV Core on this server.');
+        if (live()) el(profiles,'p',translate('Viewing profiles unavailable. Check SpeshTV Core on this server.'));
       }
     }
     await loadProfiles();

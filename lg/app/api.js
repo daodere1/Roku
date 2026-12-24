@@ -1,6 +1,7 @@
 (function () {
   'use strict';
 
+  const message = (key, value) => window.t ? window.t(key,value) : key.replace('{0}',value);
   const key = 'spesh.lg.session';
   const ticks = 10000000;
   const device = localStorage.getItem(key + '.device') ||
@@ -22,7 +23,7 @@
     if (!s) throw new Error('Sign in to Jellyfin first');
     const headers = {
       Authorization: 'MediaBrowser Client="SpeshTV", Device="LG webOS", DeviceId="' +
-        device + '", Version="0.2.0"' + (s.token ? ', Token="' + s.token + '"' : '')
+        device + '", Version="0.3.0"' + (s.token ? ', Token="' + s.token + '"' : '')
     };
     const options = { headers, method: method || "GET" };
     if (body !== undefined) {
@@ -42,7 +43,7 @@
         const body = await response.json();
         reason = body.message || body.Message || body.detail || body.title;
       } catch (_) {}
-      const error = new Error(typeof reason === 'string' ? reason.slice(0,220) : 'Jellyfin returned HTTP ' + response.status);
+      const error = new Error(typeof reason === 'string' ? reason.slice(0,220) : message('Jellyfin returned HTTP {0}',response.status));
       error.status = response.status;
       throw error;
     }
@@ -148,7 +149,7 @@
       };
       const body = { DeviceProfile: profile, AlwaysBurnInSubtitleWhenTranscoding: true };
       const result = await request(s, '/Items/' + item.Id + '/PlaybackInfo', params, body);
-      if (result.ErrorCode) throw new Error('Jellyfin playback error: ' + result.ErrorCode);
+      if (result.ErrorCode) throw new Error(message('Jellyfin playback error ({0})',result.ErrorCode));
       let media = result.MediaSources && result.MediaSources[0];
       if (!media && (live || result.MediaSources)) throw new Error('No playable media source');
       media = media || source || {};
@@ -316,6 +317,8 @@
     use(saved) {
       stop();
       session = Object.assign({}, saved);
+      if (saved.owner) localStorage.setItem('spesh.lg.profileActive','1');
+      else localStorage.removeItem('spesh.lg.profileActive');
       localStorage.setItem(key, JSON.stringify(session.owner || session));
     },
     connect: (base, path, params, body) => request({ base: base.trim().replace(/\/+$/, '') }, path, params, body),

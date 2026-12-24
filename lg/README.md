@@ -1,6 +1,6 @@
 # SpeshTV for LG webOS TV
 
-0.2.0 is a multilingual developer build. The webOS app lives entirely in lg/app. Roku files at the repository root are the historical branch base, not inputs to this build.
+0.3.0 is a multilingual developer build. The webOS app lives entirely in lg/app. Roku files at the repository root are the historical branch base, not inputs to this build.
 
 ## Build and test
 
@@ -10,7 +10,7 @@ From lg with Node.js and npm installed, run
     npm test
     npm run build
 
-Package verification uses bsdtar (tar.exe on Windows, or set TAR to bsdtar). Tests require Chrome and ffmpeg with libx264 on PATH. They intercept Jellyfin requests locally and play a generated H.264 clip. The build uses the LG CLI to produce out/cc.oriemplx.speshtv_0.2.0_all.ipk. Only the app directory is packaged.
+Package verification uses bsdtar (tar.exe on Windows, or set TAR to bsdtar). Tests require Chrome and ffmpeg with libx264 on PATH. They intercept Jellyfin requests locally and play a generated H.264 clip. The build uses the LG CLI to produce out/cc.oriemplx.speshtv_0.3.0_all.ipk. Only the app directory is packaged.
 
 ## TV verification
 
@@ -18,7 +18,7 @@ Enable Developer Mode and Key Server on your LG TV. From lg run the following, u
 
     npx ares-setup-device
     npx ares-novacom --device tv --getkey
-    npx ares-install --device tv out/cc.oriemplx.speshtv_0.2.0_all.ipk
+    npx ares-install --device tv out/cc.oriemplx.speshtv_0.3.0_all.ipk
     npx ares-launch --device tv cc.oriemplx.speshtv
 
 Enter a trusted Jellyfin URL (prefer HTTPS), username and password. The device retains the server URL, user ID and access token in local storage until sign-out. HTTP exposes traffic on the network. Never commit credentials.
@@ -30,9 +30,9 @@ Use arrows and OK or the Magic Remote pointer. Back returns to the previous view
 - Confirm the app ID and vendor with the LG Seller Lounge account owner. Check icons, privacy disclosures, supported TV generations and store artwork.
 - On hardware verify keyboard, pointer, Back and exit, sleep and resume, sign-in persistence, server connectivity, TLS and cross-origin behavior.
 - Test movies, series, favorites, search, Live TV, resume after stopping, watched state after credits and server HLS transcoding with unsupported files. Check the actual Jellyfin dashboard for final positions.
-- Server integration tests use simulated Jellyfin, Seerr and Core responses. Some dynamic messages and server-provided strings remain in English. Emby-specific authentication, exact Roku visual parity and parental-control parity are unverified. No LG submission has been made.
+- Server integration tests use simulated Jellyfin, Seerr and Core responses. Server content and provider errors retain their original language. Verify Emby-specific authentication, LG remote events, fonts, PIN entry and rating behavior on hardware. No LG submission has been made.
 
-## Features in 0.2.0
+## Features introduced in 0.2.0
 
 - Password and Quick Connect sign-in, saved accounts, SpeshTV Core profile creation, switching, avatars and launch picker. Secondary profile tokens are held in memory.
 - Discover offers genres, studios, nine network links, a 90-day Eastern calendar, music, playlists and photos. Network discovery and remote schedules require configured plugins.
@@ -40,3 +40,15 @@ Use arrows and OK or the Magic Remote pointer. Back returns to the previous view
 - Live TV includes guide filters, preview, channel switching, favorites, recording playback and scheduling when supported by the server.
 - Details include watched and favorite actions, local trailers, cast, related items, audio and subtitle choices, and subtitle downloads. Reopen details after downloading subtitles.
 - Settings includes app language, motion, progress indicators and next-episode autoplay. Eight locale catalogs are included. Regeneration with localize.cjs requires the sibling speshtv-roku-github source checkout. Normal builds use the committed catalogs.
+
+## 0.3.0 parental controls and navigation
+
+Open Settings → Parental controls to create a 4–8 digit device PIN. Choose a rating to block it and stronger ratings, optionally block unrated titles, then save. These selections belong to the current server and user. An episode's explicit rating takes priority. If the rating is missing, SpeshTV looks up the series and hides the episode if that lookup fails.
+
+Kids Mode applies across this TV and simplifies Home. Set rating restrictions separately. Select Parental controls on the top bar to exit with the PIN. While Kids Mode or rating restrictions are active, SpeshTV hides Live TV, Requests and other catalogs where reliable ratings cannot be guaranteed. Account switching requires authorization. Core profile tokens remain session-only. An active secondary profile with device protections requires a PIN before restoring the owner account.
+
+The PIN protects the local interface. Clearing application data removes these preferences. Use Jellyfin's own account permissions and age limits for enforcement on the server and on other devices. Test with restricted accounts and verify access schedules on the target TV.
+
+Library browsing adds sort, unplayed and shuffle controls. Hold OK on a movie, episode or channel to open actions. Verify the long press on the intended LG remote. Server-provided titles and messages may remain in their original language.
+
+Run npm test and npm run build from lg. The browser tests use generated media and simulated responses. They do not contact a production library. Run node localize.cjs with the sibling Roku checkout to update the bundled translations.

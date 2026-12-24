@@ -11,14 +11,14 @@
       const key = type + 'StreamIndex';
       const choices = tracks.map(t => ({
         index: t.Index,
-        label: (t.DisplayTitle || t.Title || [t.Language, t.Codec].filter(Boolean).join(' ') || type) +
-          (t.IsExternal ? ' (external)' : '') + ' #' + t.Index
+        label: (t.DisplayTitle || t.Title || [t.Language, t.Codec].filter(Boolean).join(' ') || translate(type)) +
+          (t.IsExternal ? ' ' + translate('(external)') : '') + ' #' + t.Index
       }));
-      if (type === 'Subtitle') choices.unshift({ index: -1, label: 'Off' });
+      if (type === 'Subtitle') choices.unshift({ index: -1, label: translate('Off') });
       const current = item[key] == null ? source['Default' + key] : item[key];
       let at = choices.findIndex(c => c.index === current);
       if (at < 0) at = Math.max(0, choices.findIndex(c => tracks.some(t => t.IsDefault && t.Index === c.index)));
-      const title = () => translate(type === 'Subtitle' ? 'Subtitles' : type) + ': ' + translate(choices[at].label);
+      const title = () => translate(type === 'Subtitle' ? 'Subtitles' : type) + ': ' + choices[at].label;
       const control = button(box, title(), () => {
         at = (at + 1) % choices.length;
         item[key] = choices[at].index;

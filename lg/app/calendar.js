@@ -1,8 +1,8 @@
 'use strict';
-  const translate = typeof window !== 'undefined' && window.t || (value => value);
 (function () {
+  const translate = typeof window !== 'undefined' && window.t || (value => value);
   const labels = ['TV','Movies','Library'];
-  const releases = {digitalRelease:'Digital release', physicalRelease:'Physical release', inCinemas:'In cinemas'};
+  const releases = {digitalRelease:translate('Digital release'), physicalRelease:translate('Physical release'), inCinemas:translate('In cinemas')};
   const zone = new Intl.DateTimeFormat('en-GB', {timeZone:'America/New_York',
     year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false,timeZoneName:'short'});
   function eastern(date) {
@@ -37,7 +37,7 @@
       const number = library ? item.IndexNumber : item.episodeNumber;
       function add(iso,info,timed) {
         if (!/^\d{4}-\d\d-\d\d/.test(iso)) return;
-        let day = iso.slice(0,10), time = '99:99', clock = 'Time unavailable';
+        let day = iso.slice(0,10), time = '99:99', clock = translate('Time unavailable');
         if (timed) {
           const date = new Date(/(Z|[+-]\d\d:?\d\d)$/i.test(iso) ? iso : iso+'Z');
           if (!isFinite(date)) return;
@@ -48,26 +48,26 @@
         const key = title.toLowerCase()+'|'+(tv && number != null ? [season,number].join('|') : day+'|'+info);
         rows.push({day,key,title,tv,local,info,clock,sort:day+time,library});
       }
-      if (library) add(item.PremiereDate, (tv ? item.Name+' · ' : '')+'Library');
+      if (library) add(item.PremiereDate, (tv ? item.Name+' · ' : '')+translate('Library'));
       else if (tv) {
         const timed = /T\d\d:\d\d/.test(item.airDateUtc);
-        add(timed ? item.airDateUtc : item.airDate,'S'+season+' · E'+number+' · '+(item.title || ''),timed);
+        add(timed ? item.airDateUtc : item.airDate,translate('S{0} · E{1}').replace('{0}',season).replace('{1}',number)+' · '+(item.title || ''),timed);
       } else Object.keys(releases).forEach(k => add(item[k],releases[k]));
     }
     return rows;
   }
 
   window.openCalendar = function () {
-    const main = screen('Calendar');
+    const main = screen(translate('Calendar'));
     const controls = el(main,'div','','row calendar-controls');
     const status = el(main,'p','','calendar-status');
     const agenda = el(main,'section','','calendar-agenda');
     let filter = 'All', revision = 0, groups, states, start, dirty = false;
-    const filters = ['All'].concat(labels).map(label => button(controls,label,() => {
+    const filters = ['All'].concat(labels).map(label => button(controls,translate(label),() => {
       filter = label;
       draw();
     }));
-    button(controls,'Refresh',refresh);
+    button(controls,translate('Refresh'),refresh);
     function draw() {
       if (!main.current()) { dirty = true; return; }
       dirty = false;
@@ -84,23 +84,23 @@
         });
       });
       filters.forEach((b,i) => b.setAttribute('aria-pressed',String(labels.indexOf(filter)+1 === i)));
-      status.textContent = start+' – '+shift(start,89)+' · Eastern time · '+entries.size+' events · '+
-        labels.map((label,i) => label+' '+states[i]).join(' · ');
+      status.textContent = start+' – '+shift(start,89)+' · '+translate('Eastern time · {0} events').replace('{0}',entries.size)+' · '+
+        labels.map((label,i) => translate(label)+' '+(states[i] == null ? translate('loading…') : states[i])).join(' · ');
       agenda.textContent = '';
       let day, restore;
       Array.from(entries.values()).sort((a,b) => a.sort.localeCompare(b.sort)).forEach(row => {
         if (day !== row.day) el(agenda,'h2',day = row.day);
         const local = row.local;
-        const badge = local ? local.Type === 'Series' ? 'Series available' : 'Available' : '';
+        const badge = local ? local.Type === 'Series' ? translate('Series available') : translate('Available') : '';
         const title = [row.clock,row.title,row.info,badge].filter(Boolean).join(' · ');
         const b = button(el(agenda,'div'),title,async () => {
-          if (!local) return notice('Unavailable in library');
+          if (!local) return notice(translate('Unavailable in library'));
           const version = revision;
           let item = local;
           if (!row.library) {
             try { item = await api.list('/Users/'+api.uid+'/Items/'+encodeURIComponent(local.Id)); }
             catch (_) {
-              if (version === revision && main.current()) notice('Unavailable in library');
+              if (version === revision && main.current()) notice(translate('Unavailable in library'));
               return;
             }
           }
@@ -109,7 +109,7 @@
         b.dataset.entry = row.key;
         if (key === row.key) restore = b;
       });
-      if (!entries.size) el(agenda,'p',states.includes('loading…') ? 'Loading…' : 'No events');
+      if (!entries.size) el(agenda,'p',states.includes(null) ? translate('Loading…') : translate('No events'));
       if (key) (restore || filters[0]).focus();
     }
     // Back restores the original screen and focuses its saved button.
@@ -118,14 +118,14 @@
       const version = ++revision;
       start = eastern(new Date())[0];
       groups = [[],[],[]];
-      states = labels.map(() => 'loading…');
+      states = labels.map(() => null);
       draw();
       return Promise.all(labels.map(async (_,i) => {
         let rows;
         try { rows = await load(i,start,shift(start,90)); } catch (_) { rows = null; }
         if (version !== revision) return;
         groups[i] = rows || [];
-        states[i] = rows ? String(rows.length) : 'unavailable';
+        states[i] = rows ? String(rows.length) : translate('unavailable');
         draw();
       }));
     }

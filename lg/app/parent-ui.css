@@ -1,0 +1,7 @@
+.parent-pin { max-width: 32em; }
+.parent-pin input { display: block; margin: .4em 0 1em; width: 100%; }
+.parent-pin button, .parent-settings button { margin: .25em; }
+.parent-ratings { display: flex; flex-wrap: wrap; margin-top: .75em; }
+.parent-settings [aria-pressed]::before { content: "○ "; }
+.parent-settings [aria-pressed="true"]::before { content: "✓ "; }
+.parent-settings [aria-pressed="true"]:not(:focus) { background: #783531; color: white; }

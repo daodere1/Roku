@@ -31,14 +31,14 @@
     const base = path + '/RemoteSearch/Subtitles/';
     const field = el(parent,'input');
     field.value = guess(item);
-    field.setAttribute('aria-label','Subtitle languages, up to five comma-separated codes');
+    field.setAttribute('aria-label',translate('Subtitle languages, up to five comma-separated codes'));
     let searching = false;
     const pending = new Set();
     const downloaded = new Set();
-    button(parent,'Search subtitles',async () => {
+    button(parent,translate('Search subtitles'),async () => {
       if (searching || !current()) return;
       const languages = Array.from(new Set(field.value.split(',').map(language)));
-      if (languages.includes('') || languages.length > 5) return notice('Enter up to five language codes, e.g. eng,spa');
+      if (languages.includes('') || languages.length > 5) return notice(translate('Enter up to five language codes, e.g. eng,spa'));
       searching = true;
       results.textContent = '';
       status.textContent = translate('Searching subtitles...');
@@ -55,24 +55,24 @@
             if (!id || seen.has(id) || id === '.' || id === '..') return;
             seen.add(id);
             const label = [code, match.Name || match.Author, match.ProviderName, match.Format,
-              match.IsHashMatch && 'Hash match', match.IsHearingImpaired && 'SDH',
-              match.IsForced && 'Forced'].filter(Boolean).join(' - ');
-            button(results,'Download ' + label,async () => {
+              match.IsHashMatch && translate('Hash match'), match.IsHearingImpaired && translate('SDH'),
+              match.IsForced && translate('Forced')].filter(Boolean).join(' - ');
+            button(results,translate('Download {0}').replace('{0}', () => label),async () => {
               if (!current() || pending.has(id)) return;
-              if (downloaded.has(id)) return notice('Already downloaded');
+              if (downloaded.has(id)) return notice(translate('Already downloaded'));
               pending.add(id);
               try {
                 await api.post(base + encodeURIComponent(id), undefined, {});
                 downloaded.add(id);
-                if (current()) notice('Subtitle downloaded. Reopen details to refresh tracks.');
+                if (current()) notice(translate('Subtitle downloaded. Reopen details to refresh tracks.'));
               } catch (_) {
-                if (current()) notice('Subtitle download failed');
+                if (current()) notice(translate('Subtitle download failed'));
               } finally { pending.delete(id); }
             });
           });
         }
-        status.textContent = failed ? 'Subtitle search failed for ' + failed + ' language(s)' :
-          seen.size ? '' : 'No subtitles found';
+        status.textContent = failed ? translate('Subtitle search failed for {0} language(s)').replace('{0}', failed) :
+          seen.size ? '' : translate('No subtitles found');
       } finally { searching = false; }
     });
     const status = el(parent,'p');
@@ -95,19 +95,19 @@
         const entries = rows(data).filter(x => x && x.Id && x.Name);
         if (!entries.length) return;
         el(slot,'h2',title);
-        entries.forEach(x => button(slot,x.Name + (x.Role ? ' as ' + x.Role : ''),() => action(x)));
+        entries.forEach(x => button(slot,x.Role ? translate('{0} as {1}').replace(/\{([01])\}/g, (_,i) => i === '0' ? x.Name : x.Role) : x.Name,() => action(x)));
       })());
     }
     if (['Movie','Episode','Video','MusicVideo'].includes(item.Type)) {
       subtitles(host,item,path,current);
     }
-    section('Local trailers',() => api.list(path + '/LocalTrailers',{UserId:uid}),play);
-    section('Extras',() => api.list(path + '/SpecialFeatures',{UserId:uid}),play);
-    section('Cast',async () => {
+    section(translate('Local trailers'),() => api.list(path + '/LocalTrailers',{UserId:uid}),play);
+    section(translate('Extras'),() => api.list(path + '/SpecialFeatures',{UserId:uid}),play);
+    section(translate('Cast'),async () => {
       const info = item.People ? item : await api.list(path,{UserId:uid,Fields:'People'});
       return (info.People || []).filter(p => !p.Type || p.Type === 'Actor' || p.Type === 'GuestStar');
     },person => browse(person.Name,{PersonIds:person.Id},null,true));
-    section('Similar',() => api.list(path + '/Similar',{UserId:uid,Limit:12}),detail);
+    section(translate('Similar'),() => api.list(path + '/Similar',{UserId:uid,Limit:12}),detail);
     return Promise.all(tasks);
   };
 })();

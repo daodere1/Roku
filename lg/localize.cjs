@@ -6,6 +6,31 @@ const roku = path.resolve(__dirname, '../../speshtv-roku-github');
 const target = path.join(__dirname,'app/i18n.js');
 // German, Spanish, Canadian French, Italian, Brazilian Portuguese, Simplified Chinese.
 const extra = {
+  'Unblock the lower rating first.':'Zuerst die niedrigere Altersstufe freigeben.|Desbloquea primero la clasificación inferior.|Débloquez d’abord le classement inférieur.|Sblocca prima la classificazione inferiore.|Desbloqueie primeiro a classificação inferior.|请先解除对较低分级的屏蔽。',
+  'Continue':'Weiter|Continuar|Continuer|Continua|Continuar|继续',
+  'Secure PIN entry is unavailable.':'Sichere PIN-Eingabe nicht verfügbar.|No se puede introducir el PIN de forma segura.|La saisie sécurisée du NIP est indisponible.|Inserimento sicuro del PIN non disponibile.|Entrada segura de PIN indisponível.|无法安全输入 PIN 码。',
+  'Enter device PIN':'Geräte-PIN eingeben|Introduce el PIN del dispositivo|Entrez le NIP de l’appareil|Inserisci il PIN del dispositivo|Digite o PIN do dispositivo|输入设备 PIN 码',
+  'Create device PIN':'Geräte-PIN erstellen|Crea un PIN para el dispositivo|Créez un NIP pour l’appareil|Crea un PIN per il dispositivo|Crie um PIN para o dispositivo|创建设备 PIN 码',
+  'Confirm device PIN':'Geräte-PIN bestätigen|Confirma el PIN del dispositivo|Confirmez le NIP de l’appareil|Conferma il PIN del dispositivo|Confirme o PIN do dispositivo|确认设备 PIN 码',
+  'Use 4 to 8 digits.':'4 bis 8 Ziffern verwenden.|Usa de 4 a 8 dígitos.|Utilisez de 4 à 8 chiffres.|Usa da 4 a 8 cifre.|Use de 4 a 8 dígitos.|请输入 4 到 8 位数字。',
+  'Try again in {seconds} seconds.':'In {seconds} Sekunden erneut versuchen.|Inténtalo de nuevo en {seconds} segundos.|Réessayez dans {seconds} secondes.|Riprova tra {seconds} secondi.|Tente novamente em {seconds} segundos.|请在 {seconds} 秒后重试。',
+  'PINs do not match.':'PINs stimmen nicht überein.|Los PIN no coinciden.|Les NIP ne correspondent pas.|I PIN non coincidono.|Os PINs não coincidem.|两次输入的 PIN 码不一致。',
+  'Checking PIN…':'PIN wird geprüft…|Verificando el PIN…|Vérification du NIP…|Verifica del PIN…|Verificando o PIN…|正在验证 PIN 码…',
+  'Incorrect PIN.':'Falsche PIN.|PIN incorrecto.|NIP incorrect.|PIN errato.|PIN incorreto.|PIN 码错误。',
+  'Enable Kids Mode':'Kindermodus aktivieren|Activar modo infantil|Activer le mode enfants|Attiva modalità bambini|Ativar modo infantil|启用儿童模式',
+  'Block unrated':'Inhalte ohne Altersfreigabe sperren|Bloquear contenido sin clasificar|Bloquer le contenu non classé|Blocca contenuti senza classificazione|Bloquear conteúdo sem classificação|屏蔽未分级内容',
+  'Blocked ratings for this account':'Gesperrte Altersfreigaben für dieses Konto|Clasificaciones bloqueadas para esta cuenta|Classements bloqués pour ce compte|Classificazioni bloccate per questo account|Classificações bloqueadas para esta conta|此账号屏蔽的分级',
+  'Blocking a ranked rating also blocks stronger ratings.':'Eine gesperrte Altersstufe sperrt auch höhere Stufen.|Al bloquear una clasificación ordenada, también se bloquean las superiores.|Bloquer un niveau de classement bloque aussi les niveaux supérieurs.|Bloccare un livello di classificazione blocca anche quelli superiori.|Bloquear um nível de classificação também bloqueia os níveis superiores.|屏蔽有等级顺序的分级也会屏蔽更高等级。',
+  'Kids Mode hides external catalogs, account switching and Live TV. Set rating limits separately.':'Der Kindermodus blendet externe Kataloge, Kontowechsel und Live-TV aus. Altersgrenzen separat festlegen.|El modo infantil oculta los catálogos externos, el cambio de cuenta y la TV en directo. Configura los límites de edad por separado.|Le mode enfants masque les catalogues externes, le changement de compte et la télé en direct. Réglez les limites d’âge séparément.|La modalità bambini nasconde i cataloghi esterni, il cambio di account e la TV in diretta. Imposta a parte i limiti di età.|O modo infantil oculta catálogos externos, troca de conta e TV ao vivo. Defina os limites de idade separadamente.|儿童模式会隐藏外部目录、账号切换和电视直播。请单独设置分级限制。',
+  'Could not load server ratings.':'Altersfreigaben vom Server konnten nicht geladen werden.|No se pudieron cargar las clasificaciones del servidor.|Impossible de charger les classements du serveur.|Impossibile caricare le classificazioni del server.|Não foi possível carregar as classificações do servidor.|无法加载服务器分级。',
+  'Restricted by parental controls':'Durch Kindersicherung gesperrt|Bloqueado por el control parental|Bloqué par le contrôle parental|Bloccato dal controllo genitori|Bloqueado pelo controle dos pais|受家长控制限制',
+  'Unable to verify rating':'Altersfreigabe konnte nicht überprüft werden|No se pudo verificar la clasificación por edades|Impossible de vérifier le classement|Impossibile verificare la classificazione per età|Não foi possível verificar a classificação indicativa|无法验证年龄分级',
+  'OK · Full screen    Back · Stop preview':'OK · Vollbild    Zurück · Vorschau beenden|OK · Pantalla completa    Atrás · Detener vista previa|OK · Plein écran    Retour · Arrêter l’aperçu|OK · Schermo intero    Indietro · Interrompi anteprima|OK · Tela cheia    Voltar · Parar prévia|确定 · 全屏    返回 · 停止预览',
+  'Name':'Name|Nombre|Nom|Nome|Nome|名称',
+  'Date added':'Hinzugefügt am|Fecha de incorporación|Date d’ajout|Data di aggiunta|Data de adição|添加日期',
+  'Release date':'Veröffentlichungsdatum|Fecha de estreno|Date de sortie|Data di uscita|Data de lançamento|上映日期',
+  'Genres':'Genres|Géneros|Genres|Generi|Gêneros|类型',
+  'Play ({0})':'Abspielen ({0})|Reproducir ({0})|Lire ({0})|Riproduci ({0})|Reproduzir ({0})|播放（{0}）',
   'Play next episode automatically':'Nächste Folge automatisch abspielen|Reproducir el siguiente episodio automáticamente|Lire automatiquement le prochain épisode|Riproduci automaticamente il prossimo episodio|Reproduzir o próximo episódio automaticamente|自动播放下一集',
   'Animations':'Animationen|Animaciones|Animations|Animazioni|Animações|动画',
   'Show progress':'Fortschritt anzeigen|Mostrar progreso|Afficher la progression|Mostra avanzamento|Mostrar progresso|显示进度',
@@ -130,7 +155,41 @@ const extra = {
   'Playback speed':'Wiedergabegeschwindigkeit|Velocidad de reproducción|Vitesse de lecture|Velocità di riproduzione|Velocidade de reprodução|播放速度',
   'Switch user':'Benutzer wechseln|Cambiar usuario|Changer d’utilisateur|Cambia utente|Trocar usuário|切换用户'
 };
-(async () => {
+function extend(rows, directory) {
+  const labels = new Set(['Sign in','Sign out','Continue watching','Up next','Loading…',
+    'Add to favorites','Remove from favorites','Mark as watched','Mark as unwatched',
+    'Parental controls','Sort by','Cancel recording','Record series','Movies and TV shows',
+    'Upcoming movies','TV shows','Advanced options','Quality profile','Root folder',
+    'Not requested','Add to watchlist','All seasons']);
+  const read = file => JSON.parse(fs.readFileSync(path.join(directory,file),'utf8').replace(/^\uFEFF/,''));
+  for (const file of fs.readdirSync(directory).sort()) {
+    if (!/^labels-.*\.json$/.test(file)) continue;
+    const list = read(file);
+    if (!Array.isArray(list) || list.some(s => typeof s !== 'string' || !s.trim())) throw Error(file);
+    list.forEach(s => labels.add(s));
+  }
+  for (const file of ['translations.json','module-translations.json']) {
+    if (!fs.existsSync(path.join(directory,file))) continue;
+    const map = read(file);
+    if (!map || typeof map !== 'object' || Array.isArray(map)) throw Error(file);
+    for (const [key,line] of Object.entries(map)) {
+      const fields = typeof line === 'string' ? line.split('|') : [];
+      if (!key.trim() || fields.length !== 6 || fields.some(v => !v.trim())) throw Error(file+' · '+key);
+      rows.set(key,[key,rows.get(key)?.[1] || key,...fields]);
+    }
+  }
+  // Resolve known UI spellings at build time, never case-fold media titles.
+  const normalize = s => s.toLowerCase().replace(/…/g,'...');
+  const aliases = new Map(Array.from(rows, ([key,values]) => [normalize(key),values]));
+  for (const key of labels) {
+    if (rows.has(key)) continue;
+    const values = aliases.get(normalize(key));
+    if (!values) console.warn('Missing translation: '+key);
+    rows.set(key,values ? [key,key.replace(/avorite/g,'avourite'),...values.slice(2)] : Array(8).fill(key));
+  }
+}
+module.exports = {extend};
+if (require.main === module) (async () => {
   const {catalog, locales} = await import(pathToFileURL(path.join(roku,'scripts/ui-locales.mjs')));
   const tables = await Promise.all(locales.map(id => catalog(roku,id)));
   const rows = new Map();
@@ -154,6 +213,7 @@ const extra = {
   for (const key of ['Favorite channels','No favorites yet. Select ☆ beside a channel.']) {
     rows.get(key)[1] = key.replace(/avorite/, 'avourite');
   }
+  extend(rows,__dirname);
   const marker = '// Generated by ../localize.cjs';
   const source = fs.readFileSync(target,'utf8').split(marker)[0];
   fs.writeFileSync(target,source + marker + '\n})(' + JSON.stringify(locales) + ', [\n' +

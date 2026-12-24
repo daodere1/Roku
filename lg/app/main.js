@@ -27,7 +27,32 @@ function logo(parent) {
   img.src = 'icon.png';
   img.alt = 'SpeshTV';
 }
-function login() {
+function unlockStartup(callback) {
+  if (!family.pin()) return callback();
+  // Never expose navigation or the previous account behind a startup PIN.
+  const locked = () => {
+    root.textContent = '';
+    historyStack = [];
+    const panel = el(el(root,'div','','login'),'form');
+    panel.onsubmit = e=>e.preventDefault();
+    button(panel,'Unlock',prompt).focus();
+  };
+  function prompt() {
+    parentGate(callback);
+    const nav = root.querySelector('nav');
+    if (nav) nav.remove();
+    const main = root.querySelector('main');
+    if (main) {
+      main.dataset.locked='true';
+      main.querySelectorAll('button').forEach(b=>{
+        if (b.textContent===t('Back')) b.onclick=locked;
+      });
+    }
+  }
+  prompt();
+}
+function login(verified=false) {
+  if (!verified && family.pin()) return unlockStartup(()=>login(true));
   if (playing) stop();
   generation++;
   historyStack = [];
@@ -55,7 +80,7 @@ function login() {
       fields[2].value = '';
       home();
     } catch (err) {
-      status.textContent = err.message;
+      status.textContent = t(err.message);
       submit.disabled = false;
     }
   };
@@ -78,20 +103,26 @@ function screen(title, nested = false) {
   button(nav,'Home',home);
   button(nav,'Search',search);
   button(nav,'Favorites',() => browse('Favorites',{IsFavorite:true}));
-  button(nav,'Discover',discover);
-  button(nav,'Live TV',openGuide);
-  button(nav,'Requests',openRequests);
-  button(nav,'Profiles',openProfiles);
-  button(nav,'Settings',settings);
-  button(nav,'Sign out',async () => {
-    if (window.confirm(t('Sign out of SpeshTV?'))) {
-      try { forgetActiveAccount(); await api.logout(); } finally { login(); }
-    }
-  });
+  if (!family.kids()) button(nav,'Discover',discover);
+  if (!family.restricted()) {
+    button(nav,'Live TV',openGuide);
+    button(nav,'Requests',openRequests);
+  }
+  if (family.kids()) {
+    button(nav,'Parental controls',openParental);
+  } else {
+    button(nav,'Profiles',()=>parentGate(()=>openProfiles(true)));
+    button(nav,'Settings',settings);
+    button(nav,'Sign out',async () => {
+      if (window.confirm(t('Sign out of SpeshTV?'))) {
+        return parentGate(async()=>{ try { forgetActiveAccount(); await api.logout(); } finally { login(true); } });
+      }
+    });
+  }
   const main = el(shell,'main');
   main.current = () => root.contains(main);
   main.dataset.home = String(!title && !nested);
-  if (title) el(main,'h1',title);
+  if (title) el(main,'h1').textContent = nested && !['Results','Profiles','Seerr'].includes(title) ? title : t(title);
   if (!nested) Array.from(nav.querySelectorAll('button')).forEach(n => {
     if (n.textContent === t(title || 'Home')) n.setAttribute('aria-current','page');
   });
@@ -99,6 +130,7 @@ function screen(title, nested = false) {
   return main;
 }
 function back() {
+  if (root.querySelector('main[data-locked]')) return window.close();
   if (playing) return stop();
   if (cancelNext()) return;
   const last = historyStack.pop();
@@ -130,7 +162,16 @@ function cards(main,items,title) {
     el(b,'span').textContent = name;
     b.dataset.id = item.Id;
     paintProgress(b,item);
-    b.oncontextmenu = e => { e.preventDefault(); detail(item); };
+    if (item.Type==='Episode' || item.Type==='Movie') {
+      bindHold(b,()=>{
+        const panel = screen('',true);
+        el(panel,'h1').textContent = item.Name;
+        button(panel,'Back',back);
+        button(panel,'Play',()=>play(item)).focus();
+        addActions(panel,item,true);
+        button(panel,'View details',()=>detail(item));
+      });
+    }
   });
   return row;
 }
@@ -139,11 +180,15 @@ function hero(main,item) {
   box.style.backgroundImage = 'linear-gradient(90deg,#080b12 0%,transparent 95%),url("' +
     api.artwork(item,1600,true).replace(/["\\]/g,'') + '")';
   el(box,'h1').textContent = item.Name;
+  if (family.kids()) return box;
   el(box,'div',metadata(item),'metadata');
   el(box,'p',(item.Overview || '').slice(0,230));
   return box;
 }
 async function home() {
+  if (!api.session()) return login();
+  const start = generation;
+  if (!await accessCheck() || generation!==start) return;
   const main = screen();
   const loading = el(main,'h2','Loading your library…');
   const sections = [
@@ -153,6 +198,7 @@ async function home() {
     ['Libraries',user()+'/Views',{}]
   ];
   const slots = sections.map(() => el(main,'section'));
+  if (family.kids()) main.insertBefore(slots[3],slots[0]);
   const ids = new Set();
   let featured = false, rendered = false;
   const initialFocus = document.activeElement;
@@ -179,7 +225,15 @@ async function home() {
       main.insertBefore(box,slots[0]);
       featured=true;
     }
-    cards(slots[index],items,title);
+    if (index<2 && family.kids()) {
+      const existing = slots[0].querySelector('.row');
+      const row = cards(slots[0],items,sections[0][0]);
+      if (existing) {
+        while (row.firstChild) existing.appendChild(row.firstChild);
+        row.previousElementSibling.remove();
+        row.remove();
+      }
+    } else cards(slots[index],items,title);
     rendered=true;
     if (!moved && main.current() && document.activeElement===initialFocus && featured)
       main.querySelector('button').focus();
@@ -204,27 +258,59 @@ function search() {
 }
 async function browse(title,filters,path,nested) {
   const main = screen(title,nested);
-  let start = 0;
+  let start = 0, order = 0, unseen = false, revision = 0;
+  const modes = [['Name','SortName'],['Date added','DateCreated'],['Release date','PremiereDate'],['Rating','CommunityRating']];
+  const toolbar = el(main,'div','','actions');
+  const sort = button(toolbar,'',()=>{ order=(order+1)%modes.length; return reset(); });
+  const filter = button(toolbar,'',()=>{ unseen=!unseen; return reset(); });
+  button(toolbar,'Shuffle',async()=>{
+    const serial = revision;
+    const data = await api.list(user()+'/Items',Object.assign({},options,filters,{
+      Recursive:true,IncludeItemTypes:filters.IncludeItemTypes==='Series'?'Episode':filters.IncludeItemTypes==='Movie'?'Movie':'Movie,Episode',
+      SortBy:'Random',IsPlayed:unseen?false:undefined
+    }));
+    if (!main.current() || revision!==serial) return;
+    if (!data.Items.length) return notice('No results');
+    return detail(data.Items[0]);
+  });
+  function reset() {
+    revision++;
+    start=0;
+    main.querySelectorAll('.grid,.empty').forEach(n=>n.remove());
+    sort.textContent=t('Sort by')+' · '+t(modes[order][0]);
+    filter.textContent=t(unseen?'Unplayed':'All');
+    more.hidden=false;
+    return load();
+  }
   const more = button(main,'Load more',load);
   async function load() {
+    const serial = revision;
     more.disabled = true;
     more.textContent = t('Loading…');
     try {
       const data = await api.list(path || user()+'/Items',Object.assign({},options,
-        path ? {UserId:api.uid} : {Recursive:true,IncludeItemTypes:'Movie,Series',SortBy:'SortName'},filters,{StartIndex:start}));
-      if (!main.current()) return;
+        path ? {UserId:api.uid} : {Recursive:true,IncludeItemTypes:'Movie,Series',SortBy:'SortName'},filters,{StartIndex:start,SortBy:modes[order][1],SortOrder:order?'Descending':'Ascending',IsPlayed:unseen?false:undefined}));
+      if (!main.current() || serial!==revision) return;
       const row = cards(main,data.Items);
       main.insertBefore(row,more);
-      start += data.Items.length;
-      more.hidden = !data.Items.length || start >= data.TotalRecordCount;
-      if (!start) el(main,'p','No results');
+      const count = data.unfilteredCount == null ? data.Items.length : data.unfilteredCount;
+      start += count;
+      more.hidden = !count || start >= data.TotalRecordCount;
+      if (!main.querySelector('.card') && more.hidden) el(main,'p','No results','empty');
+      else if (!row.firstChild && !more.hidden) { more.disabled=false; more.focus(); }
       else if (row.firstChild) row.firstChild.focus();
     } catch (e) { notice(e.message); }
-    finally { more.disabled = false; more.textContent = t('Load more'); }
+    finally { if (serial===revision) { more.disabled = false; more.textContent = t('Load more'); } }
   }
-  await load();
+  await reset();
 }
 async function detail(item,replace=false) {
+  if (family.restricted()) {
+    const view = generation;
+    const safe = await family.allowed([item]);
+    if (view!==generation) return;
+    if (!safe.length) return notice('Restricted by parental controls');
+  }
   const main = screen('',true);
   if (replace) historyStack.pop();
   main.dataset.item=item.Id;
@@ -261,7 +347,7 @@ async function detail(item,replace=false) {
       updatePlayButtons();
       primary.focus();
       item = full;
-      addTracks(main,full);
+      if (!family.kids()) addTracks(main,full);
     }
     addActions(main,item);
   } catch (e) { notice(e.message); }
@@ -369,4 +455,13 @@ document.addEventListener('keydown',e => {
   if (best) { best.focus(); best.scrollIntoView({block:'nearest',inline:'nearest'}); }
 });
 document.addEventListener('visibilitychange',() => { if (document.hidden && playing) player.pause(); });
-window.addEventListener('DOMContentLoaded', () => api.restore().then(ok => ok ? (window.profileStartup || home)() : login()).catch(login));
+window.addEventListener('DOMContentLoaded',async () => {
+  if (!await api.restore()) return login();
+  const start = async () => {
+    if (!await accessCheck()) return;
+    if (family.kids() || family.pin()) return home();
+    return profileStartup();
+  };
+  if (family.pin() && localStorage.getItem('spesh.lg.profileActive')) return unlockStartup(start);
+  return start();
+});
