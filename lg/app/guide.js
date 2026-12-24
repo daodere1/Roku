@@ -53,7 +53,6 @@
     hideStrip();
     if(next===channel)return;
     stop();
-    notice(number(next)+' '+next.Name);
     tune(next,lineup);
   }
   function renderStrip(){

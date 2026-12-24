@@ -54,3 +54,10 @@
 
 .channel-strip .air-title {font-size:1.12vw; line-height:1.28; height:2.56em; width:100%; overflow:hidden; white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical}
 .channel-strip .air-time {font-size:1vw; color:#ffda89; min-height:1.2em}
+
+.tuning-status {
+  position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);
+  background:#101927ed;color:#ffda89;border:2px solid #ffcf6580;
+  border-radius:22px;padding:22px 34px;font-size:28px;
+  text-align:center;pointer-events:none;z-index:15;
+}

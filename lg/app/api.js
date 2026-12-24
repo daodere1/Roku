@@ -7,7 +7,7 @@
   const device = localStorage.getItem(key + '.device') ||
     'lg-' + Date.now() + '-' + Math.random().toString(36).slice(2);
   localStorage.setItem(key + '.device', device);
-  const version='0.4.0';
+  const version='0.4.1';
   let session = null;
   let active = null;
   let liveQueue = Promise.resolve();
@@ -41,26 +41,26 @@
     const controller = new AbortController();
     options.signal = controller.signal;
     const timeout = setTimeout(() => controller.abort(), liveTune ? 45000 : 15000);
-    let response;
-    try { response = await fetch(url(s, path, params), options); }
-    catch(error) {
+    try {
+      const response = await fetch(url(s, path, params), options);
+      if (!response.ok) {
+        let reason;
+        try {
+          const body = await response.json();
+          reason = body.message || body.Message || body.detail || body.title;
+        } catch (_) {}
+        const error = new Error(typeof reason === 'string' ? reason.slice(0,220) : message('Jellyfin returned HTTP {0}',response.status));
+        error.status = response.status;
+        throw error;
+      }
+      if (response.status === 204) return;
+      if (!response.text) return await response.json();
+      const text = await response.text();
+      if (text.trim()) return JSON.parse(text);
+    } catch(error) {
       if(liveTune && controller.signal.aborted)throw new Error('Channel took too long to open. Try another channel.');
       throw error;
     } finally { clearTimeout(timeout); }
-    if (!response.ok) {
-      let reason;
-      try {
-        const body = await response.json();
-        reason = body.message || body.Message || body.detail || body.title;
-      } catch (_) {}
-      const error = new Error(typeof reason === 'string' ? reason.slice(0,220) : message('Jellyfin returned HTTP {0}',response.status));
-      error.status = response.status;
-      throw error;
-    }
-    if (response.status === 204) return;
-    if (!response.text) return response.json();
-    const text = await response.text();
-    if (text.trim()) return JSON.parse(text);
   }
 
   async function login(server, user, password) {
@@ -226,6 +226,8 @@
     }
     async function negotiate() {
       const profile=deviceProfile(video,live,force);
+      // Ask for shorter live segments without changing VOD or the recovery stream.
+      if(live)Object.assign(profile.TranscodingProfiles[0],{SegmentLength:2,MinSegments:1});
       const params = {
         UserId: s.uid, IsPlayback: true, AutoOpenLiveStream: true,
         MediaSourceId: !live && source ? source.Id : undefined,
@@ -295,11 +297,18 @@
       video.addEventListener(event, handler);
     }
 
+    let lastProgress;
     function report(path, complete) {
       if (ready && Number.isFinite(video.currentTime)) position = Math.round(video.currentTime * ticks);
       if (complete) position = item.RunTimeTicks || (Number.isFinite(video.duration) && Math.round(video.duration * ticks)) || position;
       const body = Object.assign({}, info, { PositionTicks: position, IsPaused: video.paused, IsMuted: video.muted });
-      pending = pending.then(() => request(s, '/Sessions/Playing' + path, null, body)).catch(() => {});
+      // Skip superseded progress writes before they reach the network. Never
+      // skip start, stopped, or the explicit live-stream release.
+      if(live)lastProgress=body;
+      pending = pending.then(() => {
+        if(live && path==='/Progress' && body!==lastProgress)return;
+        return request(s, '/Sessions/Playing' + path, null, body);
+      }).catch(() => {});
     }
 
     function progress() {

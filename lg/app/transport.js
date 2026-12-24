@@ -53,9 +53,16 @@ const transport=(()=>{
     if(['play','next','previous'].includes(key)) path.setAttribute('fill','currentColor');
     svg.appendChild(path);b.appendChild(svg);
   }
-  function close(){if(ui) ui.dispose(); ui=null;}
+  // Stream negotiation can finish after the visibilitychange pause.
+  function pauseIfHidden(){if(document.hidden) player.pause();}
+  function close(){
+    player.removeEventListener('playing',pauseIfHidden);
+    if(ui) ui.dispose();
+    ui=null;
+  }
   function open(item){
     close();
+    player.addEventListener('playing',pauseIfHidden);
     if(player.classList.contains('preview') || item.IsLive || item.Type==='TvChannel') {player.controls=true;return;}
     player.controls=false;
     if(item.Type==='Trailer' || item.ExtraType==='Trailer') return;

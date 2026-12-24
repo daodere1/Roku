@@ -657,13 +657,18 @@ async function detail(item,replace=false) {
     if (!family.restricted() && ['Movie','Episode','Video'].includes(item.Type)) styleTitle(main,box,item);
   } catch (e) { notice(e.message); }
 }
-let beforePlay, playingItem;
+let beforePlay, playingItem, tuningStatus;
+function clearTuningStatus(){
+  if(tuningStatus)tuningStatus.remove();
+  tuningStatus=null;
+}
 function stop(completed=false) {
   if (!playing) return;
   playing = false;
   playSerial++;
   const item = playingItem;
   playingItem = null;
+  clearTuningStatus();
   const position = player.currentTime;
   // A decoder or overlay failure must not leave the library hidden.
   try { window.channelStrip.close(); transport.close(); } catch (error) {
@@ -710,12 +715,19 @@ async function play(item,restart=false,preview=false,startTicks=null) {
   const session = ++playSerial;
   const source = restart || startTicks!=null ? Object.assign({},item,{UserData:{PlaybackPositionTicks:startTicks || 0}}) : item;
   transport.open(item);
+  if(!preview && (item.IsLive || item.Type==='TvChannel')){
+    tuningStatus=el(document.body,'div','','tuning-status');
+    tuningStatus.setAttribute('role','status');
+    tuningStatus.textContent=[item.ChannelNumber || item.Number,item.Name,t('Loading…')].filter(Boolean).join(' · ');
+  }
   try { await api.play(source,player,error => {
     if (session !== playSerial) return;
     stop(!error);
     if (error) return notice(error.message);
     if (!item.IsLive) offerNext(item);
-  }); }
+  });
+    if(session===playSerial)clearTuningStatus();
+  }
   catch (e) { if (session === playSerial) { stop(); notice(e.message); } }
 }
 function expandPreview() {

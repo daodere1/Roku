@@ -1,6 +1,12 @@
 'use strict';
 let playSerial = 0;
 let countdown;
+let hideCount = 0;
+document.addEventListener('visibilitychange',()=>{
+  if (!document.hidden) return;
+  hideCount++;
+  cancelNext();
+});
 function cancelNext() {
   if (!countdown) return false;
   clearInterval(countdown.timer);
@@ -64,7 +70,9 @@ async function nextEpisode(item,current) {
 async function offerNext(item) {
   if (item.Type !== 'Episode' || !item.SeriesId || localStorage.getItem('spesh.autoplay')==='off') return;
   const serial = playSerial, view = generation, uid=api.uid;
-  const current = () => serial===playSerial && view===generation && uid===api.uid && !document.hidden;
+  const hides = hideCount;
+  const active = () => serial===playSerial && uid===api.uid && hides===hideCount && !document.hidden;
+  const current = () => active() && view===generation;
   try {
     const next=await nextEpisode(item,current);
     if(!current() || !next || localStorage.getItem('spesh.autoplay')==='off')return;
@@ -80,7 +88,7 @@ async function offerNext(item) {
       if (root.querySelector('.hero .actions')) {
         await detail(full,true);
         const main=root.querySelector('main');
-        if (playing || serial!==playSerial || uid!==api.uid || document.hidden || !main || main.dataset.item!==full.Id || !main.querySelector('.hero .actions')) return;
+        if (playing || !active() || !main || main.dataset.item!==full.Id || !main.querySelector('.hero .actions')) return;
       }
       play(full);
     });
