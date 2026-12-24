@@ -163,8 +163,14 @@ function cards(main,items,title) {
       else { img.onerror=null; img.style.visibility='hidden'; }
     };
     img.src = sources.shift();
-    const name = item.Type === 'Episode' ? item.SeriesName + ' · ' + item.Name : item.Name;
-    el(b,'span').textContent = name;
+    const episode = item.Type==='Episode' && item.SeriesName;
+    el(b,'span').textContent = episode || item.Name;
+    if (main.closest('main[data-home="true"]')) {
+      const subtitle = episode ? (item.IndexNumber!=null ? 'S'+(item.ParentIndexNumber || 0)+':E'+item.IndexNumber+' · ' : '')+item.Name : item.ProductionYear;
+      if (subtitle) el(b,'small').textContent=subtitle;
+      const remaining=item.UserData && item.UserData.UnplayedItemCount;
+      if (remaining>0) el(b,'strong','','badge').textContent=remaining;
+    }
     b.dataset.id = item.Id;
     paintProgress(b,item);
     if (item.Type==='Episode' || item.Type==='Movie') {
@@ -182,12 +188,15 @@ function cards(main,items,title) {
 }
 function hero(main,item) {
   const box = el(main,'div','','hero');
-  box.style.backgroundImage = 'linear-gradient(90deg,#080b12 0%,transparent 95%),url("' +
+  const spot=main.classList.contains('spotlight');
+  if (!spot) box.style.backgroundImage = 'linear-gradient(90deg,#080b12 0%,transparent 95%),url("' +
     api.artwork(item,1600,true).replace(/["\\]/g,'') + '")';
-  el(box,'h1').textContent = item.Name;
+  const info=spot ? el(box,'div','','spot-info') : box;
+  if (spot) el(info,'img','','spot-logo').hidden=true;
+  el(info,'h1').textContent = item.Name;
   if (family.kids()) return box;
-  el(box,'div',metadata(item),'metadata');
-  el(box,'p',(item.Overview || '').slice(0,230));
+  el(info,'div',metadata(item),'metadata');
+  el(info,'p',(item.Overview || '').slice(0,230));
   return box;
 }
 async function home() {
@@ -205,17 +214,30 @@ async function home() {
   const spotlight = el(main,'section','','spotlight');
   const slides = [];
   let active = 0, rotation, feature;
+  function indicators() {
+    const count=feature.querySelector('.slide-count');
+    count.textContent='';
+    count.setAttribute('aria-label',(active+1)+' / '+slides.length);
+    slides.forEach((_,i)=>el(count,'i','',i===active?'active':''));
+  }
   const draw = index => {
     active = (index+slides.length)%slides.length;
     const item = slides[active];
-    feature.querySelector('h1').textContent = item.Name;
+    const title=feature.querySelector('h1');
+    title.textContent=item.SeriesName || item.Name;
+    title.hidden=false;
+    const logo=feature.querySelector('.spot-logo');
+    logo.hidden=true;
+    const src=api.logo(item);
+    logo.onload=()=>{logo.hidden=false;title.hidden=true;};
+    if (src) logo.src=src;
+    else logo.removeAttribute('src');
     const summary = feature.querySelector('p');
     if (summary) {
       feature.querySelector('.metadata').textContent = metadata(item);
       summary.textContent = (item.Overview || '').slice(0,230);
     }
-    const count = feature.querySelector('.slide-count');
-    count.textContent = (active+1)+' / '+slides.length;
+    indicators();
     const paths = api.landscape(item,1920,true);
     const banner = new Image();
     const requested = active;
@@ -249,7 +271,7 @@ async function home() {
     if (!slides.length) return;
     if (!feature) {
       feature=hero(spotlight,slides[0]);
-      const bar=el(feature,'div','','spot-controls');
+      const bar=el(feature.querySelector('.spot-info'),'div','','spot-controls');
       button(bar,'View details',()=>detail(slides[active]));
       const previous=button(bar,'‹',()=>{draw(active-1);rotate();});
       const next=button(bar,'›',()=>{draw(active+1);rotate();});
@@ -259,12 +281,47 @@ async function home() {
       draw(0);
       main.addEventListener('focusin',rotate);
     }
-    feature.querySelector('.slide-count').textContent=(active+1)+' / '+slides.length;
+    indicators();
     feature.querySelectorAll('button').forEach((b,i)=>{if(i) b.hidden=slides.length<2;});
     rotate();
   }
   const slots = sections.map(() => el(main,'section'));
-  if (family.kids()) main.insertBefore(slots[3],slots[0]);
+  main.insertBefore(slots[3],slots[0]);
+  let separated=false;
+  async function libraryRows(views) {
+    const queue=views.filter(v=>['movies','tvshows','mixed'].includes(v.CollectionType) ||
+      (!v.CollectionType && ['CollectionFolder','UserView'].includes(v.Type)))
+      .map(view=>({view,slot:el(main,'section')}));
+    const available=()=>main.current() || historyStack.some(x=>x.node.contains(main));
+    async function worker() {
+      while (queue.length && available()) {
+        const {view,slot}=queue.shift();
+        const params=Object.assign({},options,{Limit:14,ParentId:view.Id,GroupItems:true});
+        let list=[];
+        for (const path of [user()+'/Items/Latest','/Items']) {
+          if (!available()) return;
+          try {
+            const data=await api.list(path,path==='/Items' ? Object.assign({},params,{
+              Recursive:true,UserId:api.uid,IncludeItemTypes:'Movie,Series',SortBy:'DateCreated',SortOrder:'Descending'
+            }) : params);
+            list=data.Items || data;
+            if (Array.isArray(list) && list.length) break;
+          } catch (_) { list=[]; }
+        }
+        if (!available() || !Array.isArray(list) || !list.length) continue;
+        separated=true;
+        if (slots[2].contains(document.activeElement)) {
+          slots[2].addEventListener('focusout',()=>setTimeout(()=>{
+            if (!slots[2].contains(document.activeElement)) slots[2].hidden=true;
+          },0));
+        } else slots[2].hidden=true;
+        addSlides(list);
+        cards(slot,list,t('Recently added')+' '+view.Name);
+        if (!moved && main.current() && feature) feature.querySelector('button').focus();
+      }
+    }
+    await Promise.all([worker(),worker()]);
+  }
   const ids = new Set();
   let rendered = false;
   const initialFocus = document.activeElement;
@@ -306,6 +363,11 @@ async function home() {
     if (!items.length) return;
     loading.remove();
     if (index<3) addSlides(items);
+    if (index===2 && separated) return;
+    if (index===3) {
+      if (t('Libraries')==='Libraries') title='My Media';
+      libraryRows(items).catch(error=>console.warn('Library rows unavailable',error.name));
+    }
     if (index<2 && family.kids()) {
       const existing = slots[0].querySelector('.row');
       const row = cards(slots[0],items,sections[0][0]);

@@ -23,7 +23,7 @@
     if (!s) throw new Error('Sign in to Jellyfin first');
     const headers = {
       Authorization: 'MediaBrowser Client="SpeshTV", Device="LG webOS", DeviceId="' +
-        device + '", Version="0.3.1"' + (s.token ? ', Token="' + s.token + '"' : '')
+        device + '", Version="0.3.2"' + (s.token ? ', Token="' + s.token + '"' : '')
     };
     const options = { headers, method: method || "GET" };
     if (body !== undefined) {
@@ -108,13 +108,20 @@
     return url(session, '/Items/' + id + '/Images/' + type, { maxWidth: width, tag, quality: 90 });
   }
 
+  function logo(item) {
+    const own=item.ImageTags && item.ImageTags.Logo;
+    const id=own ? item.Id : item.ParentLogoItemId || item.SeriesId;
+    return id ? url(session,'/Items/'+encodeURIComponent(id)+'/Images/Logo',
+      {maxWidth:640,maxHeight:160,tag:own || item.ParentLogoImageTag}) : '';
+  }
+
   function landscape(item,width,wide=false) {
     const sources = [];
     const image = (id,type,tag) => {
       if (id) sources.push(url(session,'/Items/'+encodeURIComponent(id)+'/Images/'+type,{maxWidth:width,quality:90,tag}));
     };
     const tags = item.ImageTags || {};
-    if (!wide && item.Type==='Episode' && tags.Primary) image(item.Id,'Primary',tags.Primary);
+    if (!wide && ['Episode','UserView','CollectionFolder'].includes(item.Type) && tags.Primary) image(item.Id,'Primary',tags.Primary);
     if (!wide && tags.Thumb) image(item.Id,'Thumb',tags.Thumb);
     if (item.BackdropImageTags && item.BackdropImageTags.length) image(item.Id,'Backdrop/0',item.BackdropImageTags[0]);
     if (item.ParentBackdropItemId) image(item.ParentBackdropItemId,'Backdrop/0',(item.ParentBackdropImageTags||[])[0]);
@@ -127,6 +134,28 @@
 
   function stop() {
     if (active) return active.finish(false);
+  }
+
+  function deviceProfile(video,live=false,force=false) {
+    const supports=codec=>!!video.canPlayType && /^(maybe|probably)$/.test(video.canPlayType('video/mp4; codecs="'+codec+'"'));
+    const hevc=!live && (supports('hvc1.2.4.L153.B0') || supports('hev1.2.4.L153.B0'));
+    const audio=['aac','mp3'];
+    if (supports('ac-3')) audio.push('ac3');
+    if (supports('ec-3')) audio.push('eac3');
+    const codecs=hevc ? 'h264,hevc' : 'h264';
+    return {
+      Name:'SpeshTV webOS', MaxStreamingBitrate:hevc ? 120000000 : 20000000,
+      DirectPlayProfiles:force || live ? [] : [{
+        Type:'Video',Container:hevc ? 'mp4,m4v,mkv' : 'mp4,m4v',VideoCodec:codecs,AudioCodec:audio.join(',')
+      }],
+      CodecProfiles:hevc ? [{Type:'Video',Codec:'hevc',Conditions:[
+        {Condition:'LessThanEqual',Property:'VideoBitDepth',Value:'10',IsRequired:false},
+        {Condition:'LessThanEqual',Property:'Width',Value:'3840',IsRequired:false}
+      ]}] : [],
+      TranscodingProfiles:[{Type:'Video',Context:'Streaming',Protocol:'hls',
+        Container:hevc ? 'mp4' : 'ts',VideoCodec:codecs,AudioCodec:'aac',MaxAudioChannels:'2'}],
+      SubtitleProfiles:[]
+    };
   }
 
   function play(item, video, endedCallback) {
@@ -147,23 +176,15 @@
       return request(s, '/LiveStreams/Close', { LiveStreamId: info.LiveStreamId }, undefined, 'POST').catch(() => {});
     }
     async function negotiate() {
+      const profile=deviceProfile(video,live,force);
       const params = {
         UserId: s.uid, IsPlayback: true, AutoOpenLiveStream: true,
         MediaSourceId: !live && source ? source.Id : undefined,
         AudioStreamIndex: item.AudioStreamIndex, SubtitleStreamIndex: item.SubtitleStreamIndex,
-        EnableDirectPlay: !force, EnableDirectStream: !force, EnableTranscoding: true,
-        MaxStreamingBitrate: 20000000, StartTimeTicks: 0
+        EnableDirectPlay: !force, EnableDirectStream: !live && !(item.SubtitleStreamIndex>=0), AllowVideoStreamCopy: !live && !(item.SubtitleStreamIndex>=0), EnableTranscoding: true,
+        MaxStreamingBitrate: profile.MaxStreamingBitrate, StartTimeTicks: 0
       };
       // Seek on loadedmetadata so the video timeline and progress reports stay absolute.
-      const profile = {
-        Name: 'SpeshTV webOS', MaxStreamingBitrate: params.MaxStreamingBitrate,
-        DirectPlayProfiles: force ? [] : [
-          { Type: 'Video', Container: 'mp4,m4v', VideoCodec: 'h264', AudioCodec: 'aac,mp3' }
-        ],
-        TranscodingProfiles: [{ Type: 'Video', Context: 'Streaming', Protocol: 'hls',
-          Container: 'ts', VideoCodec: 'h264', AudioCodec: 'aac', MaxAudioChannels: '2' }],
-        SubtitleProfiles: []
-      };
       const body = { DeviceProfile: profile, AlwaysBurnInSubtitleWhenTranscoding: true };
       const result = await request(s, '/Items/' + item.Id + '/PlaybackInfo', params, body);
       if (result.ErrorCode) throw new Error(message('Jellyfin playback error ({0})',result.ErrorCode));
@@ -190,6 +211,7 @@
       if (serverStream) {
         info.PlayMethod = 'Transcode';
         negotiatedUrl = media.TranscodingUrl;
+        if (negotiatedUrl && /[?&]VideoCodec=copy(?:&|$)/i.test(negotiatedUrl)) info.PlayMethod='DirectStream';
         fallback = !negotiatedUrl;
       }
       loadSource();
@@ -342,7 +364,7 @@
     post: (path, body, params) => request(session, path, params, body, 'POST'),
     put: (path,body,params) => request(session,path,params,body,'PUT'),
     remove: (path, params) => request(session, path, params, undefined, 'DELETE'),
-    login, restore, logout, artwork, landscape, play, stop,
+    login, restore, logout, logo, deviceProfile, artwork, landscape, play, stop,
     list: (path, params) => request(session, path, params)
   };
 })();

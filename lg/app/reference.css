@@ -1,0 +1,150 @@
+/* Load last. Shared shell and navigation, with content overrides confined to Home. */
+.shell { background: #000; }
+.shell > nav {
+  align-self: center;
+  flex: 0 0 80px;
+  min-width: 1160px;
+  max-width: 1800px;
+  margin: 20px auto 0;
+  padding: 0 22px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: rgba(38,38,40,.84);
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 44px;
+  scroll-padding: 24px;
+}
+.shell > nav::before {
+  content: "";
+  flex: 0 0 44px;
+  height: 42px;
+  margin-right: 18px;
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 44' fill='none' stroke='%23ffcf73' stroke-width='3.5' stroke-linecap='round'%3E%3Crect x='3' y='6' width='42' height='29' rx='6'/%3E%3Cpath d='M15 41h18'/%3E%3Cpath fill='%23ffcf73' stroke='none' d='M20 13l12 7.5L20 28z'/%3E%3C/svg%3E");
+}
+.shell > nav > img, .shell > nav > strong { display: none; }
+.shell > nav button {
+  flex: none;
+  min-height: 52px;
+  margin: 0 3px;
+  padding: 8px 17px;
+  font-size: 22px;
+  white-space: nowrap;
+}
+.shell > nav button:focus,
+main[data-home="true"] .spot-controls button:focus {
+  background: #ffda87;
+  color: #171104;
+  outline: 3px solid white;
+  outline-offset: 3px;
+  transform: none;
+}
+
+main[data-home="true"] { padding: 22px 60px 60px; background: black; }
+main[data-home="true"] .spotlight .hero {
+  min-height: 514px;
+  padding: 32px;
+  border-radius: 36px;
+  background-position: center 36%;
+}
+main[data-home="true"] .hero::before {
+  background: linear-gradient(15deg, rgba(0,0,0,.64), transparent 57%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.1);
+}
+main[data-home="true"] .spot-info {
+  width: 742px;
+  padding: 24px 30px;
+  border-radius: 26px;
+  background: rgba(12,13,15,.81);
+  border: 1px solid rgba(255,255,255,.17);
+  box-shadow: 0 8px 28px rgba(0,0,0,.3);
+}
+main[data-home="true"] .spot-info h1 {
+  max-width: 100%;
+  font-size: 52px;
+  letter-spacing: -1px;
+}
+main[data-home="true"] .spot-logo {
+  display: block;
+  max-width: 100%;
+  max-height: 96px;
+  object-fit: contain;
+  object-position: left center;
+}
+main[data-home="true"] .spot-info .metadata {
+  color: #ffd27d;
+  font-size: 21px;
+  margin: 12px 0 8px;
+}
+main[data-home="true"] .spot-info p {
+  margin: 0 0 20px;
+  font-size: 22px;
+  line-height: 30px;
+  max-height: 60px;
+  -webkit-line-clamp: 2;
+}
+main[data-home="true"] .spot-controls button {
+  min-height: 54px;
+  height: 54px;
+  border-radius: 28px;
+  font-size: 22px;
+  padding: 0 28px;
+}
+main[data-home="true"] .spot-controls button + button {
+  margin: 0 0 0 16px;
+  width: 54px;
+  padding: 0;
+  font-size: 32px;
+}
+main[data-home="true"] .slide-count { display: flex; align-items: center; }
+main[data-home="true"] .slide-count i {
+  width: 10px;
+  height: 10px;
+  margin-right: 9px;
+  border-radius: 6px;
+  background: #aaa;
+}
+main[data-home="true"] .slide-count i.active { width: 26px; background: #ffce73; }
+
+main[data-home="true"] > section:not(.spotlight) {
+  margin-top: 24px;
+  padding: 18px 30px 4px;
+  border-radius: 28px;
+  background: #121214;
+}
+main[data-home="true"] h2 { margin: 0; font-size: 30px; line-height: 40px; }
+main[data-home="true"] .row { padding: 20px 22px 24px; }
+main[data-home="true"] .row .card {
+  position: relative;
+  flex: 0 0 324px;
+  border: 0;
+  padding-bottom: 8px;
+}
+main[data-home="true"] .row .card:not(:focus):not(:hover) { background: transparent; }
+main[data-home="true"] .row .card + .card { margin-left: 30px; }
+main[data-home="true"] .card img { height: 182px; border-radius: 17px; }
+main[data-home="true"] .card span { padding: 10px 9px 0; }
+main[data-home="true"] .card small {
+  display: block;
+  padding: 2px 9px 0;
+  font-size: 19px;
+  font-weight: 400;
+  color: #b9b9c0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+main[data-home="true"] .card:focus small { color: #49300b; }
+main[data-home="true"] .card .badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  max-width: 90%;
+  padding: 4px 12px;
+  border-radius: 18px;
+  background: #ffd17b;
+  color: #211605;
+  font-size: 18px;
+  font-weight: 700;
+  box-shadow: 0 2px 9px #0008;
+}
+main[data-home="true"] > section:empty { display:none; }

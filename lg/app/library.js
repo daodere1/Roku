@@ -22,7 +22,7 @@ function settings() {
   toggle('spesh.badges','Show progress',enabled => document.body.classList.toggle('clean',!enabled));
   button(list,'Parental controls',openParental);
   button(list,'Profiles',()=>parentGate(()=>openProfiles(true)));
-  el(main,'p','SpeshTV 0.3.1 · support@oriemplx.cc','metadata');
+  el(main,'p','SpeshTV 0.3.2 · support@oriemplx.cc','metadata');
 }
 document.body.classList.toggle('still',localStorage.getItem('spesh.motion')==='off');
 document.body.classList.toggle('clean',localStorage.getItem('spesh.badges')==='off');
