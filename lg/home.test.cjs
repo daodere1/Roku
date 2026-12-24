@@ -35,8 +35,16 @@ test('Empty watch history and unavailable Latest still produce landscape cards a
     const mark=await logo.boundingBox();
     const info=await page.locator('.spot-info').boundingBox();
     await page.clock.fastForward(3000);
-    await page.click('.spot-controls button:text-is("›")');
+    const frame=page.locator('.spot-controls button');
+    assert.equal(await frame.count(),1);
+    await frame.focus();
+    await page.keyboard.press('ArrowRight');
     assert.equal(await page.textContent('.spotlight h1'),'B');
+    await page.keyboard.press('ArrowLeft');
+    assert.equal(await page.textContent('.spotlight h1'),'A');
+    await page.keyboard.press('ArrowLeft');
+    assert.equal(await page.textContent('.spotlight h1'),'B');
+    assert.ok(await frame.evaluate(n=>n===document.activeElement && getComputedStyle(n).borderRadius==='30px' && getComputedStyle(n.closest('.hero')).borderRadius==='30px'));
     await page.clock.fastForward(7000);
     assert.equal(await page.textContent('.spotlight h1'),'B','Next should reset the timer');
     await page.clock.fastForward(2000);

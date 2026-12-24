@@ -64,7 +64,7 @@ main[data-home="true"] { padding: 22px 60px 60px; background: black; }
 main[data-home="true"] .spotlight .hero {
   height: 565px;
   padding: 0;
-  border-radius: 0;
+  border-radius: 30px;
   background-color: black;
   background-position: center 35%;
 }
@@ -104,29 +104,20 @@ main[data-home="true"] .hero::before {
 .spot-ratings small { display:block; font-size:14px; }
 .spotlight .spot-info p { max-width:none; font-size:20px; line-height:26px; margin:8px 0 0; -webkit-line-clamp:2; }
 .spotlight .spot-controls { position:absolute; inset:0; top:0; bottom:0; left:0; right:0; }
-main[data-home="true"] .spot-controls button:first-child,
-main[data-home="true"] .spot-controls button:first-child:focus {
-  position:absolute; left:4%; width:92%; top:0; height:100%; background:transparent;
-  color:transparent; border:0; transform:none; box-shadow:none;
+main[data-home="true"] .spot-controls button,
+main[data-home="true"] .spot-controls button:focus:not(:disabled) {
+  position:absolute; left:0; top:0; width:100%; height:100%; margin:0;
+  color:transparent; background:transparent; border:0; border-radius:30px;
+  transform:none; box-shadow:none;
 }
-main[data-home="true"] .spot-controls button + button {
-  position:absolute; top:calc(50% - 27px); left:0; margin:0; border-radius:50%; padding:0;
-  width:54px; height:54px; min-height:54px; background:#0009; color:white;
-  border:1px solid #ffffff44; font-size:35px;
-}
-main[data-home="true"] .spot-controls button:last-of-type { left:auto; right:0; }
-main[data-home="true"] .spot-controls button + button:focus { background:#ffda87; color:#171104; }
 .spotlight .slide-count {
   position:absolute; bottom:8px; left:50%; transform:translateX(-50%); display:flex;
   margin:0; padding:8px 14px; border-radius:25px; background:#23242aeb; pointer-events:none;
 }
 .slide-count i { width:10px; height:10px; margin:0 5px; border-radius:50%; background:#8a8b8f; }
 .slide-count i.active { background:white; }
-main[data-home="true"] .spot-controls button:first-child {
-  left:0; width:100%; margin:0; border-radius:16px;
-}
-main[data-home="true"] .spot-controls button:first-child:focus:not(:disabled) {
-  left:0; width:100%; box-shadow:inset 0 0 0 5px #ffcf73;
+main[data-home="true"] .spot-controls button:focus:not(:disabled) {
+  box-shadow:inset 0 0 0 5px #ffcf73;
 }
 
 main[data-home="true"] > section:not(.spotlight) {

@@ -62,7 +62,10 @@ test('Home orders libraries, resume, next up and separate recent rows by library
     await page.locator('.slide-count i.active').waitFor();
     assert.equal(await page.locator('.slide-count i').count(),2);
     assert.equal(await page.textContent('.spotlight h1'),'Crossroads');
-    await page.click('.spot-controls button:text-is("›")');
+    const frame=page.locator('.spot-controls button');
+    assert.equal(await frame.count(),1);
+    await frame.focus();
+    await page.keyboard.press('ArrowRight');
     assert.equal(await page.textContent('.spotlight h1'),'Arrival');
     assert.deepEqual(errors, []);
   } finally {

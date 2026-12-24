@@ -29,7 +29,7 @@ function settings() {
   button(list,'Parental controls',openParental);
   button(list,'Profiles',()=>parentGate(()=>openProfiles(true)));
   button(list,'Sign out',signOut);
-  el(main,'p','SpeshTV 0.3.12 · support@oriemplx.cc','metadata');
+  el(main,'p','SpeshTV 0.3.13 · support@oriemplx.cc','metadata');
 }
 document.body.classList.toggle('still',localStorage.getItem('spesh.motion')==='off');
 document.body.classList.toggle('clean',localStorage.getItem('spesh.badges')==='off');

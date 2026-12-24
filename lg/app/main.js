@@ -380,11 +380,12 @@ async function home() {
       if (summary) info.insertBefore(el(info,'div','','spot-ratings'),summary);
       else info.hidden=true;
       const bar=el(feature,'div','','spot-controls');
-      button(bar,'View details',()=>detail(slides[active]));
-      const previous=button(bar,'‹',()=>{draw(active-1);});
-      const next=button(bar,'›',()=>{draw(active+1);});
-      previous.setAttribute('aria-label',t('Previous'));
-      next.setAttribute('aria-label',t('Next'));
+      const frame=button(bar,'View details',()=>detail(slides[active]));
+      frame.onkeydown=e=>{
+        if (playing || e.defaultPrevented || (e.keyCode!==37 && e.keyCode!==39)) return;
+        e.preventDefault();
+        if (slides.length>1) draw(active+(e.keyCode===37?-1:1));
+      };
       el(bar,'span','','slide-count');
       draw(0);
       main.addEventListener('scroll',syncPreview);
@@ -401,7 +402,7 @@ async function home() {
       observer.observe(root,{childList:true,attributes:true,attributeFilter:['hidden']});
     }
     indicators();
-    feature.querySelectorAll('button').forEach((b,i)=>{if(i) b.hidden=slides.length<2;});
+    feature.querySelector('.slide-count').hidden=slides.length<2;
 
   }
   const slots = sections.map(() => el(main,'section'));
