@@ -385,15 +385,13 @@ async function home() {
   function addSlides(items) {
     recentTitles.push(...items.filter(x=>x.Type==='Movie' || x.Type==='Series'));
     if (!selection) return;
-    const next=spotlightTitles.select(selection.rows,selection.library.concat(recentTitles));
+    const next=spotlightTitles.select(selection.rows,selection.library.concat(recentTitles),slides[active]);
     if (!next.length) return;
     if (feature) {
       // A delayed response must never replace a title under the viewer's cursor.
-      const current=slides[active];
-      const others=next.filter(x=>x.Id!==current.Id).slice(0,7);
-      active=Math.min(active,others.length);
-      others.splice(active,0,current);
-      slides.splice(0,slides.length,...others);
+      active=Math.min(active,next.length-1);
+      const split=next.length-active;
+      slides.splice(0,slides.length,...next.slice(split),...next.slice(0,split));
     } else slides.push(...next);
     if (!feature) {
       feature=hero(spotlight,slides[0]);

@@ -11,15 +11,16 @@
         data.UnplayedItemCount===0 || data.UnplayedItemCount<item.RecursiveItemCount))return false;
     return true;
   }
-  function select(trending,library){
+  function select(trending,library,current){
     const pool=library.filter(eligible);
-    const result=[],seen=new Set();
+    const groups={Movie:[],Series:[]},seen=new Set(),used=new Set();
     function add(item){
-      if(!item || result.length>=8)return;
+      if(!item || groups[item.Type].length>=8)return;
       const key=item.Type+':'+(item.ProviderIds && item.ProviderIds.Tmdb || item.Id);
-      if(seen.has(key) || result.some(x=>x.Id===item.Id))return;
+      if(seen.has(key) || used.has(item.Id))return;
       seen.add(key);
-      result.push(item);
+      used.add(item.Id);
+      groups[item.Type].push(item);
     }
     const ranked=[];
     for(const row of trending){
@@ -30,10 +31,16 @@
         (row.id && x.ProviderIds && String(x.ProviderIds.Tmdb)===String(row.id))));
       if(match)ranked.push(match);
     }
-    const ordered=ranked.concat(pool);
-    add(ordered[0]);
-    if(result.length)add(ordered.find(x=>x.Type!==result[0].Type));
-    ordered.forEach(add);
+    add(current);
+    ranked.forEach(add);
+    pool.forEach(add);
+    const first=current || ranked[0] || pool[0];
+    if(!first)return [];
+    const a=groups[first.Type],b=first.Type==='Movie'?groups.Series:groups.Movie;
+    if(!b.length)return a;
+    // Keep complete pairs so the wrap to the first slide also alternates.
+    const result=[];
+    for(let i=0;i<Math.min(4,a.length,b.length);i++)result.push(a[i],b[i]);
     return result;
   }
   async function load(onTrending){

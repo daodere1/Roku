@@ -15,10 +15,10 @@ function trend(title, id) {
   };
 }
 
-function select(trending, library) {
+function select(trending, library, current) {
   const window = {};
   vm.runInNewContext(source, { window }, { filename: 'app/spotlight.js' });
-  const result = window.spotlightTitles.select(trending, library);
+  const result = window.spotlightTitles.select(trending, library, current);
   assert.ok(Array.isArray(result));
   assert.ok(result.length <= 8);
   const ids = Array.from(result, title => title.Id);
@@ -35,8 +35,7 @@ test('matched titles lead in trending order even when the library already fills 
   const library = Array.from({ length: 10 }, (_, i) => item('extra' + i));
   library.push(movie, series);
   const ids = select([item('absent'), series, series, movie].map(trend), library);
-  assert.equal(ids.length, 8);
-  assert.deepEqual(ids.slice(0, 2), ['show', 'film']);
+  assert.deepEqual(ids, ['show', 'film']);
 });
 
 test('trending and fallback both skip watched, started and unavailable titles and episodes', () => {
@@ -61,7 +60,9 @@ for (const first of ['Movie', 'Series']) {
     library.unshift({ ...library[0] });
     const ids = select([], library);
     assert.equal(ids.length, 8);
-    for (const type of [first, other]) assert.ok(ids.some(id => id.startsWith(type)));
+    assert.deepEqual(ids, Array.from({length:4},(_,i)=>[first+i,other+i]).flat());
+    assert.deepEqual(select(library.slice(1,9).map(trend),library,library[15]),
+      [other+4,first+0,other+0,first+1,other+1,first+2,other+2,first+3]);
   });
 }
 
