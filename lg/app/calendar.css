@@ -1,0 +1,6 @@
+.calendar-controls button + button { margin-left: 16px; }
+.calendar-controls button[aria-pressed="true"] { border-color: #ffda90; }
+.calendar-status { color: #d8cdbb; margin: 0 0 24px; }
+.calendar-agenda h2 { color: #ffda90; margin: 32px 0 12px; }
+.calendar-agenda button { width: 100%; text-align: left; margin-bottom: 10px; }
+.calendar-agenda button:focus { transform: scale(1.01); }

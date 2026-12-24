@@ -18,15 +18,15 @@
       (query.length ? (path.includes('?') ? '&' : '?') + query.join('&') : '');
   }
 
-  async function request(s, path, params, body) {
+  async function request(s, path, params, body, method) {
     if (!s) throw new Error('Sign in to Jellyfin first');
     const headers = {
       Authorization: 'MediaBrowser Client="SpeshTV", Device="LG webOS", DeviceId="' +
-        device + '", Version="0.1.0"' + (s.token ? ', Token="' + s.token + '"' : '')
+        device + '", Version="0.2.0"' + (s.token ? ', Token="' + s.token + '"' : '')
     };
-    const options = { headers };
+    const options = { headers, method: method || "GET" };
     if (body !== undefined) {
-      options.method = 'POST';
+      options.method = method || 'POST';
       headers['Content-Type'] = 'application/json';
       options.body = JSON.stringify(body);
     }
@@ -37,11 +37,19 @@
     try { response = await fetch(url(s, path, params), options); }
     finally { clearTimeout(timeout); }
     if (!response.ok) {
-      const error = new Error('Jellyfin returned HTTP ' + response.status);
+      let reason;
+      try {
+        const body = await response.json();
+        reason = body.message || body.Message || body.detail || body.title;
+      } catch (_) {}
+      const error = new Error(typeof reason === 'string' ? reason.slice(0,220) : 'Jellyfin returned HTTP ' + response.status);
       error.status = response.status;
       throw error;
     }
-    if (response.status !== 204 && body !== null) return response.json();
+    if (response.status === 204) return;
+    if (!response.text) return response.json();
+    const text = await response.text();
+    if (text.trim()) return JSON.parse(text);
   }
 
   async function login(server, user, password) {
@@ -53,7 +61,7 @@
     if (!result.AccessToken || !result.User || !result.User.Id) throw new Error('Invalid Jellyfin login response');
     stop();
     session = { base, token: result.AccessToken, uid: result.User.Id };
-    localStorage.setItem(key, JSON.stringify(session));
+    localStorage.setItem(key, JSON.stringify(session.owner || session));
     return result.User;
   }
 
@@ -107,13 +115,73 @@
     stop();
     const s = session;
     if (!s) return Promise.reject(new Error('Sign in to Jellyfin first'));
+    const live = item.Type === 'TvChannel' || item.IsLive === true;
     const source = item.MediaSources && item.MediaSources[0];
+    const listed = source && source.MediaStreams && source.MediaStreams.length ? source.MediaStreams : item.MediaStreams || [];
+    const firstAudio = listed.find(t => t.Type === 'Audio');
+    const selected = item.SubtitleStreamIndex >= 0 || (item.AudioStreamIndex >= 0 &&
+      (!firstAudio || firstAudio.IsExternal || firstAudio.Index !== item.AudioStreamIndex));
+    const force = live || selected;
+    let negotiatedUrl, released = false;
+    function release() {
+      if (released || !info.LiveStreamId) return;
+      released = true;
+      return request(s, '/LiveStreams/Close', { LiveStreamId: info.LiveStreamId }, undefined, 'POST').catch(() => {});
+    }
+    async function negotiate() {
+      const params = {
+        UserId: s.uid, IsPlayback: true, AutoOpenLiveStream: true,
+        MediaSourceId: !live && source ? source.Id : undefined,
+        AudioStreamIndex: item.AudioStreamIndex, SubtitleStreamIndex: item.SubtitleStreamIndex,
+        EnableDirectPlay: !force, EnableDirectStream: !force, EnableTranscoding: true,
+        MaxStreamingBitrate: 20000000, StartTimeTicks: 0
+      };
+      // Seek on loadedmetadata so the video timeline and progress reports stay absolute.
+      const profile = {
+        Name: 'SpeshTV webOS', MaxStreamingBitrate: params.MaxStreamingBitrate,
+        DirectPlayProfiles: force ? [] : [
+          { Type: 'Video', Container: 'mp4,m4v', VideoCodec: 'h264', AudioCodec: 'aac,mp3' }
+        ],
+        TranscodingProfiles: [{ Type: 'Video', Context: 'Streaming', Protocol: 'hls',
+          Container: 'ts', VideoCodec: 'h264', AudioCodec: 'aac', MaxAudioChannels: '2' }],
+        SubtitleProfiles: []
+      };
+      const body = { DeviceProfile: profile, AlwaysBurnInSubtitleWhenTranscoding: true };
+      const result = await request(s, '/Items/' + item.Id + '/PlaybackInfo', params, body);
+      if (result.ErrorCode) throw new Error('Jellyfin playback error: ' + result.ErrorCode);
+      let media = result.MediaSources && result.MediaSources[0];
+      if (!media && (live || result.MediaSources)) throw new Error('No playable media source');
+      media = media || source || {};
+      info.PlaySessionId = result.PlaySessionId || info.PlaySessionId;
+      if (media.RequiresOpening && !media.LiveStreamId && media.OpenToken && active === player) {
+        const opened = await request(s, '/LiveStreams/Open', null, Object.assign({}, body, params, {
+          ItemId: item.Id, OpenToken: media.OpenToken, PlaySessionId: info.PlaySessionId
+        }));
+        media = opened.MediaSource || opened;
+      }
+      info.LiveStreamId = media.LiveStreamId;
+      if (active !== player) return release();
+      info.MediaSourceId = media.Id || info.MediaSourceId;
+      info.AudioStreamIndex = item.AudioStreamIndex == null ? media.DefaultAudioStreamIndex : item.AudioStreamIndex;
+      info.SubtitleStreamIndex = item.SubtitleStreamIndex == null ? media.DefaultSubtitleStreamIndex : item.SubtitleStreamIndex;
+      const streams = media.MediaStreams || item.MediaStreams || [];
+      const first = streams.find(t => t.Type === 'Audio');
+      const serverStream = force || info.SubtitleStreamIndex >= 0 ||
+        (first && info.AudioStreamIndex >= 0 && first.Index !== info.AudioStreamIndex) ||
+        (media.SupportsDirectPlay !== true && (media.TranscodingUrl || media.SupportsDirectPlay === false));
+      if (serverStream) {
+        info.PlayMethod = 'Transcode';
+        negotiatedUrl = media.TranscodingUrl;
+        fallback = !negotiatedUrl;
+      }
+      loadSource();
+    }
     const info = {
       ItemId: item.Id, MediaSourceId: source && source.Id || item.Id,
       PlaySessionId: Date.now().toString(16) + Math.random().toString(16).slice(2),
-      CanSeek: true, PlayMethod: 'DirectPlay'
+      CanSeek: !live, PlayMethod: 'DirectPlay'
     };
-    let position = item.UserData && item.UserData.PlaybackPositionTicks || 0;
+    let position = !live && item.UserData && item.UserData.PlaybackPositionTicks || 0;
     let started = false, ready = false, fallback = false, timer, hls;
     let pending = Promise.resolve();
     const listeners = [];
@@ -145,10 +213,11 @@
       listeners.forEach(pair => video.removeEventListener(pair[0], pair[1]));
       if (started) report('/Stopped', complete);
       if (hls) hls.destroy();
+      pending = pending.then(release);
       video.pause();
       video.removeAttribute('src');
       video.load();
-      if (error && started) endedCallback(error);
+      if (error && started && endedCallback) endedCallback(error);
       else if (error) reject(error);
       else resolve();
       if (complete && endedCallback) endedCallback();
@@ -162,6 +231,7 @@
         return;
       }
       fallback = true;
+      if (hls) { hls.destroy(); hls = null; }
       ready = false;
       info.PlayMethod = 'Transcode';
       loadSource();
@@ -171,16 +241,31 @@
       const attempt = fallback;
       const params = {
         api_key: s.token, DeviceId: device, MediaSourceId: info.MediaSourceId,
-        PlaySessionId: info.PlaySessionId
+        PlaySessionId: info.PlaySessionId, LiveStreamId: info.LiveStreamId,
+        AudioStreamIndex: info.AudioStreamIndex, SubtitleStreamIndex: info.SubtitleStreamIndex
       };
       const path = '/Videos/' + item.Id;
       const src = fallback
         ? url(s, path + '/master.m3u8', Object.assign(params, {
+            SubtitleMethod: info.SubtitleStreamIndex >= 0 ? 'Encode' : undefined,
             VideoCodec: 'h264', AudioCodec: 'aac', MaxAudioChannels: 2,
             VideoBitRate: 12000000, AudioBitRate: 192000, SegmentContainer: 'ts',
             AllowVideoStreamCopy: false, AllowAudioStreamCopy: false
           }))
+        : negotiatedUrl ? serverUrl(negotiatedUrl)
         : url(s, path + '/stream', Object.assign(params, { Static: true }));
+      function serverUrl(value) {
+        const base = new URL(s.base);
+        const prefix = base.pathname.replace(/\/+$/, '');
+        const target = new URL(value, s.base + '/');
+        if (target.origin !== base.origin) throw new Error('Unexpected playback server');
+        if (prefix && !target.pathname.startsWith(prefix + '/')) target.pathname = prefix + target.pathname;
+        const extra = {};
+        Object.keys(params).forEach(k => {
+          if (!Array.from(target.searchParams.keys()).some(name => name.toLowerCase() === k.toLowerCase())) extra[k] = params[k];
+        });
+        return url({base: target.origin}, target.pathname + target.search, extra);
+      }
       function start() {
         if (active !== player || attempt !== fallback) return;
         try {
@@ -189,10 +274,10 @@
           });
         } catch (error) { failed(error); }
       }
-      if (fallback && !video.canPlayType('application/vnd.apple.mpegurl') &&
+      if ((fallback || negotiatedUrl) && !video.canPlayType('application/vnd.apple.mpegurl') &&
           window.Hls && window.Hls.isSupported()) {
         hls = new window.Hls();
-        hls.on(window.Hls.Events.ERROR, (_, data) => { if (data.fatal) failed(); });
+        hls.on(window.Hls.Events.ERROR, (_, data) => { if (data.fatal && attempt === fallback) failed(); });
         hls.on(window.Hls.Events.MANIFEST_PARSED, start);
         hls.loadSource(src);
         hls.attachMedia(video);
@@ -221,12 +306,22 @@
     on('seeked', progress);
     on('ended', () => finish(true));
     on('error', failed);
-    loadSource();
+    negotiate().catch(error => finish(false, error));
     return playback;
   }
 
   window.api = {
     get uid() { return session && session.uid; },
+    session: () => session && Object.assign({}, session),
+    use(saved) {
+      stop();
+      session = Object.assign({}, saved);
+      localStorage.setItem(key, JSON.stringify(session.owner || session));
+    },
+    connect: (base, path, params, body) => request({ base: base.trim().replace(/\/+$/, '') }, path, params, body),
+    post: (path, body, params) => request(session, path, params, body, 'POST'),
+    put: (path,body,params) => request(session,path,params,body,'PUT'),
+    remove: (path, params) => request(session, path, params, undefined, 'DELETE'),
     login, restore, logout, artwork, play, stop,
     list: (path, params) => request(session, path, params)
   };

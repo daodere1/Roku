@@ -1,0 +1,70 @@
+const assert = require('node:assert/strict');
+const calls = [], storage = new Map();
+let result;
+global.window = global;
+global.localStorage = {getItem:k=>storage.get(k), setItem:(k,v)=>storage.set(k,v)};
+global.button = (box,textContent,click) => {
+  const node = {textContent,click};
+  box.push(node);
+  return node;
+};
+global.fetch = async (path, options) => {
+  const url = new URL(path);
+  calls.push({url,...options});
+  return Response.json(path.includes('PlaybackInfo') ? result : {ok:true});
+};
+require('./app/api.js');
+require('./app/tracks.js');
+(async () => {
+  const saved = {base:'https://test.invalid/jellyfin',token:'secret',uid:'abc'};
+  api.use({base:saved.base,uid:'child',token:'temporary',owner:saved});
+  assert.deepEqual(JSON.parse(storage.get('spesh.lg.session')),saved);
+  assert.equal(api.uid,'child');
+  api.use(saved);
+  api.session().uid = 'changed';
+  assert.equal(api.uid,'abc');
+  assert.deepEqual(JSON.parse(storage.get('spesh.lg.session')),saved);
+  await api.connect(saved.base+'/', '/Public');
+  assert.doesNotMatch(calls.at(-1).headers.Authorization,/secret/);
+  assert.match(calls.at(-1).headers.Authorization,/0\.2\.0/);
+  await api.post('/Test',undefined,{a:0});
+  assert.equal(calls.at(-1).method,'POST');
+  await api.remove('/Test',{a:0});
+  assert.equal(calls.at(-1).method,'DELETE');
+  const item = {Id:'m',MediaSources:[{Id:'s',MediaStreams:[
+    {Type:'Audio',Index:0},{Type:'Audio',Index:3,IsExternal:true},
+    {Type:'Subtitle',Index:7,IsExternal:true,Language:'en'}
+  ]}]};
+  const box = [];
+  addTracks(box,item);
+  assert.equal(item.SubtitleStreamIndex,-1);
+  const video = Object.assign(new EventTarget(),{
+    play(){this.dispatchEvent(new Event('playing'));},pause(){},load(){},removeAttribute(){},
+    canPlayType(){return 'probably';}
+  });
+  result = {MediaSources:[{Id:'s',SupportsDirectPlay:true}]};
+  await api.play(item,video);
+  assert.match(video.src,/stream\?/);
+  await api.stop();
+  box.forEach(b=>b.click());
+  assert.match(box[1].textContent,/external/);
+  result = {PlaySessionId:'ps',MediaSources:[{Id:'s',TranscodingUrl:'/Videos/m/master.m3u8?x=1'}]};
+  await api.play(item,video);
+  const request = calls.filter(c=>c.url.pathname.endsWith('PlaybackInfo')).at(-1);
+  assert.equal(request.url.searchParams.get('EnableDirectPlay'),'false');
+  assert.equal(request.url.searchParams.get('AudioStreamIndex'),'3');
+  assert.equal(request.url.searchParams.get('SubtitleStreamIndex'),'7');
+  assert.equal(JSON.parse(request.body).AlwaysBurnInSubtitleWhenTranscoding,true);
+  assert.match(video.src,/jellyfin\/Videos\/m\/master.m3u8\?x=1/);
+  video.dispatchEvent(new Event('error'));
+  assert.match(video.src,/SubtitleMethod=Encode/);
+  await api.stop();
+  box[1].click();
+  assert.equal(item.SubtitleStreamIndex,-1);
+  result = {MediaSources:[{Id:'channel',LiveStreamId:'live'}]};
+  await api.play({Id:'tv',Type:'TvChannel'},video);
+  assert.match(video.src,/LiveStreamId=live/);
+  await api.stop();
+  assert.match(calls.at(-1).url.href,/LiveStreams\/Close\?LiveStreamId=live/);
+  console.log('Passed API, tracks, direct play, negotiated HLS, fallback and live cleanup');
+})().catch(e=>{console.error(e);process.exit(1);});

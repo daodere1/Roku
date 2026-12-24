@@ -1,0 +1,4 @@
+.requests button, .requests input { margin: .3rem; }
+.requests button[aria-pressed="true"] { border-color: #ffda90; text-decoration: underline; }
+.requests .request-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
+.requests .request-grid button { white-space: normal; text-align: left; min-height: 4rem; }

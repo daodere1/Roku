@@ -5,19 +5,20 @@ const toast = document.querySelector('#toast');
 let timer, generation = 0, playing = false, historyStack = [];
 function notice(message) {
   clearTimeout(timer);
-  toast.textContent = message;
+  toast.textContent = t(message);
   toast.hidden = !message;
   timer = setTimeout(() => toast.hidden = true, 4500);
 }
 function el(parent, tag, text, cls) {
   const node = document.createElement(tag);
-  if (text) node.textContent = text;
+  if (text) node.textContent = t(text);
   if (cls) node.className = cls;
   parent.appendChild(node);
   return node;
 }
 function button(parent, title, action) {
   const node = el(parent, 'button', title);
+  node.type = 'button';
   node.onclick = () => Promise.resolve().then(action).catch(e => notice(e.message));
   return node;
 }
@@ -27,6 +28,7 @@ function logo(parent) {
   img.alt = 'SpeshTV';
 }
 function login() {
+  if (playing) stop();
   generation++;
   historyStack = [];
   root.textContent = '';
@@ -35,8 +37,8 @@ function login() {
   el(form,'h1','SpeshTV');
   const fields = ['Server URL (https://…)','Username','Password'].map((label,i) => {
     const n = el(form,'input');
-    n.placeholder = label;
-    n.setAttribute('aria-label',label);
+    n.placeholder = t(label);
+    n.setAttribute('aria-label',t(label));
     n.type = ['url','text','password'][i];
     n.required = i !== 2;
     return n;
@@ -47,7 +49,7 @@ function login() {
     e.preventDefault();
     if (submit.disabled) return;
     submit.disabled = true;
-    status.textContent = 'Connecting…';
+    status.textContent = t('Connecting…');
     try {
       await api.login(fields[0].value.trim(), fields[1].value.trim(), fields[2].value);
       fields[2].value = '';
@@ -57,14 +59,17 @@ function login() {
       submit.disabled = false;
     }
   };
+  addLoginOptions(form,fields[0]);
   fields[0].focus();
 }
 function screen(title, nested = false) {
+  if (playing) stop();
+  cancelNext();
   if (nested) {
     historyStack.push({node:root.firstChild, focus:document.activeElement,
       offsets:Array.from(root.querySelectorAll('main,.row')).map(n => [n,n.scrollTop,n.scrollLeft])});
   } else historyStack = [];
-  const id = ++generation;
+  generation++;
   root.textContent = '';
   const shell = el(root,'div','','shell');
   const nav = el(shell,'nav');
@@ -73,23 +78,29 @@ function screen(title, nested = false) {
   button(nav,'Home',home);
   button(nav,'Search',search);
   button(nav,'Favorites',() => browse('Favorites',{IsFavorite:true}));
-  button(nav,'Live TV',() => browse('Live TV',{},'/LiveTv/Channels'));
+  button(nav,'Discover',discover);
+  button(nav,'Live TV',openGuide);
+  button(nav,'Requests',openRequests);
+  button(nav,'Profiles',openProfiles);
+  button(nav,'Settings',settings);
   button(nav,'Sign out',async () => {
-    if (window.confirm('Sign out of SpeshTV?')) {
-      try { await api.logout(); } finally { login(); }
+    if (window.confirm(t('Sign out of SpeshTV?'))) {
+      try { forgetActiveAccount(); await api.logout(); } finally { login(); }
     }
   });
   const main = el(shell,'main');
-  main.current = () => generation === id;
+  main.current = () => root.contains(main);
+  main.dataset.home = String(!title && !nested);
   if (title) el(main,'h1',title);
   if (!nested) Array.from(nav.querySelectorAll('button')).forEach(n => {
-    if (n.textContent === (title || 'Home')) n.setAttribute('aria-current','page');
+    if (n.textContent === t(title || 'Home')) n.setAttribute('aria-current','page');
   });
   nav.querySelector('button').focus();
   return main;
 }
 function back() {
   if (playing) return stop();
+  if (cancelNext()) return;
   const last = historyStack.pop();
   if (last) {
     generation++;
@@ -97,7 +108,7 @@ function back() {
     root.appendChild(last.node);
     last.focus.focus();
     last.offsets.forEach(([n,y,x]) => { n.scrollTop = y; n.scrollLeft = x; });
-  } else if (root.querySelector('main') && !root.querySelector('.hero')) home();
+  } else if (root.querySelector('main') && root.querySelector('main').dataset.home !== 'true') home();
   else if (window.webOS && webOS.platformBack) webOS.platformBack();
   else window.close();
 }
@@ -107,7 +118,8 @@ function cards(main,items,title) {
   if (title) el(main,'h2',title);
   const row = el(main,'div','',title ? 'row' : 'grid');
   items.forEach(item => {
-    const b = button(row,'',() => item.Type === 'CollectionFolder' || item.Type === 'UserView'
+    const b = button(row,'',() => ['music','photos','homevideos','musicvideos'].includes(item.CollectionType)
+      ? openMediaFolder(item) : item.Type === 'CollectionFolder' || item.Type === 'UserView'
       ? browse(item.Name,{ParentId:item.Id},null,true) : detail(item));
     b.className = 'card';
     const img = el(b,'img');
@@ -115,7 +127,10 @@ function cards(main,items,title) {
     img.alt = '';
     img.src = api.artwork(item,360,false);
     const name = item.Type === 'Episode' ? item.SeriesName + ' · ' + item.Name : item.Name;
-    el(b,'span',name);
+    el(b,'span').textContent = name;
+    b.dataset.id = item.Id;
+    paintProgress(b,item);
+    b.oncontextmenu = e => { e.preventDefault(); detail(item); };
   });
   return row;
 }
@@ -123,7 +138,8 @@ function hero(main,item) {
   const box = el(main,'div','','hero');
   box.style.backgroundImage = 'linear-gradient(90deg,#080b12 0%,transparent 95%),url("' +
     api.artwork(item,1600,true).replace(/["\\]/g,'') + '")';
-  el(box,'h1',item.Name);
+  el(box,'h1').textContent = item.Name;
+  el(box,'div',metadata(item),'metadata');
   el(box,'p',(item.Overview || '').slice(0,230));
   return box;
 }
@@ -136,27 +152,50 @@ async function home() {
     ['Recently added',user()+'/Items/Latest',{IncludeItemTypes:'Movie,Episode',GroupItems:false}],
     ['Libraries',user()+'/Views',{}]
   ];
-  const rows = await Promise.all(sections.map(async ([title,path,p]) => {
+  const slots = sections.map(() => el(main,'section'));
+  const ids = new Set();
+  let featured = false, rendered = false;
+  const initialFocus = document.activeElement;
+  let moved = false;
+  main.parentNode.addEventListener('focusin',()=>{ moved=true; },{once:true});
+  await Promise.all(sections.map(async ([title,path,p],index) => {
+    let items;
     try {
       const data = await api.list(path,Object.assign({},options,p,{Limit:14}));
-      return data.Items || data;
-    } catch (e) { return []; }
+      items = data.Items || data;
+    } catch (_) { return; }
+    if (!main.current() && !historyStack.some(x=>x.node.contains(main))) return;
+    if (!Array.isArray(items)) return;
+    if (index<2) items = items.filter(item=>{
+      if (ids.has(item.Id)) return false;
+      ids.add(item.Id);
+      return true;
+    });
+    if (!items.length) return;
+    loading.remove();
+    if (!featured && index<3) {
+      const box = hero(main,items[0]);
+      button(box,'View details',() => detail(items[0]));
+      main.insertBefore(box,slots[0]);
+      featured=true;
+    }
+    cards(slots[index],items,title);
+    rendered=true;
+    if (!moved && main.current() && document.activeElement===initialFocus && featured)
+      main.querySelector('button').focus();
   }));
   if (!main.current()) return;
   loading.remove();
-  const item = rows.slice(0,3).find(r => r.length);
-  if (item) button(hero(main,item[0]),'View details',() => detail(item[0]));
-  rows.forEach((r,i) => { if (r.length) cards(main,r,sections[i][0]); });
-  if (!main.children.length) {
+  if (!rendered) {
     el(main,'p','No media loaded. Check your server connection or library access.');
     button(main,'Retry',home);
   }
-  if (document.activeElement === root.querySelector('nav button')) main.querySelector('button').focus();
+  if (!moved && document.activeElement===initialFocus) main.querySelector('button').focus();
 }
 function search() {
   const main = screen('Search');
   const field = el(main,'input');
-  field.placeholder = 'Movies and series';
+  field.placeholder = t('Movies and series');
   const run = () => { if (field.value.trim()) browse('Results',{SearchTerm:field.value.trim()},null,true); };
   field.onkeydown = e => { if (e.keyCode === 13) { e.preventDefault(); run(); } };
   el(main,'div');
@@ -169,7 +208,7 @@ async function browse(title,filters,path,nested) {
   const more = button(main,'Load more',load);
   async function load() {
     more.disabled = true;
-    more.textContent = 'Loading…';
+    more.textContent = t('Loading…');
     try {
       const data = await api.list(path || user()+'/Items',Object.assign({},options,
         path ? {UserId:api.uid} : {Recursive:true,IncludeItemTypes:'Movie,Series',SortBy:'SortName'},filters,{StartIndex:start}));
@@ -181,12 +220,14 @@ async function browse(title,filters,path,nested) {
       if (!start) el(main,'p','No results');
       else if (row.firstChild) row.firstChild.focus();
     } catch (e) { notice(e.message); }
-    finally { more.disabled = false; more.textContent = 'Load more'; }
+    finally { more.disabled = false; more.textContent = t('Load more'); }
   }
   await load();
 }
-async function detail(item) {
+async function detail(item,replace=false) {
   const main = screen('',true);
+  if (replace) historyStack.pop();
+  main.dataset.item=item.Id;
   const box = hero(main,item);
   button(box,'Back',back).focus();
   try {
@@ -197,35 +238,90 @@ async function detail(item) {
       if (item.Type === 'Season') params.SeasonId = item.Id;
       const data = await api.list(path,params);
       if (!main.current()) return;
-      if (data.Items.length) cards(main,data.Items,'Browse').firstChild.focus();
+      if (data.Items.length) {
+        const row = cards(main,data.Items,'Browse');
+        const index = data.Items.findIndex(x => x.UserData && x.UserData.PlaybackPositionTicks > 0);
+        const first = data.Items.findIndex(x => !x.UserData || !x.UserData.Played);
+        row.children[index >= 0 ? index : Math.max(0,first)].focus();
+      }
       else el(main,'p','No episodes available');
     } else {
-      const full = await api.list(user()+'/Items/'+item.Id,{});
+      const full = replace ? item : await api.list(user()+'/Items/'+item.Id,{});
       if (!main.current()) return;
-      const resume = full.UserData && full.UserData.PlaybackPositionTicks > 0;
-      button(box,resume ? 'Resume' : 'Play',() => play(full)).focus();
-      if (resume) button(box,'Start over',() => play(Object.assign({},full,{UserData:{PlaybackPositionTicks:0}})));
+      const actions = el(box,'div','','actions');
+      const primary = button(actions,'',() => play(full));
+      const restart = button(actions,'Start over',() => play(full,true));
+      function updatePlayButtons() {
+        const resume = full.UserData && full.UserData.PlaybackPositionTicks>0;
+        primary.textContent = t(resume ? 'Resume' : 'Play');
+        restart.hidden = !resume;
+        if (restart.hidden && document.activeElement===restart) primary.focus();
+      }
+      main.addEventListener('progresschange',updatePlayButtons);
+      updatePlayButtons();
+      primary.focus();
+      item = full;
+      addTracks(main,full);
     }
+    addActions(main,item);
   } catch (e) { notice(e.message); }
 }
-let beforePlay;
-function stop() {
+let beforePlay, playingItem;
+function stop(completed=false) {
   if (!playing) return;
   playing = false;
+  playSerial++;
+  const item = playingItem;
+  playingItem = null;
+  const position = player.currentTime;
   api.stop();
   player.hidden = true;
+  player.classList.remove('preview');
+  player.onclick=null;
   root.hidden = false;
-  beforePlay.focus();
+  const main = beforePlay.closest('main');
+  if (item && item.Type!=='TvChannel' && !item.IsLive &&
+      (completed || (position>0 && Number.isFinite(position)))) {
+    const data = item.UserData || (item.UserData={});
+    data.PlaybackPositionTicks = completed ? 0 : Math.round(position*10000000);
+    data.PlayedPercentage = completed ? 100 : 100*data.PlaybackPositionTicks/(item.RunTimeTicks || Infinity);
+    data.Played = completed;
+    refreshCards(item);
+    if (main && main.dataset.item===item.Id) main.dispatchEvent(new Event('progresschange'));
+  }
+  if (beforePlay.hidden && main) main.querySelector('.hero .actions button').focus();
+  else beforePlay.focus();
 }
-async function play(item) {
+async function play(item,restart=false,preview=false) {
   if (playing) return;
+  cancelNext();
   playing = true;
+  playingItem = item;
   beforePlay = document.activeElement;
-  root.hidden = true;
+  root.hidden = !preview;
+  player.classList.toggle('preview',preview);
+  if (preview) {
+    notice('OK · Full screen    Back · Stop preview');
+    player.onclick = expandPreview;
+  }
   player.hidden = false;
   player.focus();
-  try { await api.play(item,player,error => { stop(); if (error) notice(error.message); }); }
-  catch (e) { stop(); notice(e.message); }
+  const session = ++playSerial;
+  const source = restart ? Object.assign({},item,{UserData:{PlaybackPositionTicks:0}}) : item;
+  try { await api.play(source,player,error => {
+    if (session !== playSerial) return;
+    stop(!error);
+    if (error) return notice(error.message);
+    if (!item.IsLive) offerNext(item);
+  }); }
+  catch (e) { if (session === playSerial) { stop(); notice(e.message); } }
+}
+function expandPreview() {
+  player.classList.remove('preview');
+  root.hidden = true;
+  player.onclick = null;
+  player.focus();
+  notice('');
 }
 document.addEventListener('keydown',e => {
   const k = e.keyCode;
@@ -233,21 +329,29 @@ document.addEventListener('keydown',e => {
   if (playing) {
     if (![13,415,19,413,37,39,10252].includes(k)) return;
     e.preventDefault();
+    if (k===13 && player.classList.contains('preview')) return expandPreview();
     if (k === 413) return stop();
+    if ((k===37 || k===39) && (playingItem.IsLive || playingItem.Type==="TvChannel")) return;
     if (k === 37 || k === 39) player.currentTime = Math.max(0,player.currentTime+(k===37?-10:10));
     else if (k === 415 || (k !== 19 && player.paused)) player.play().catch(err => notice(err.message));
     else player.pause();
     return;
   }
+  if (e.defaultPrevented || e.target.tagName === "SELECT") return;
   if (k < 37 || k > 40) return;
   const current = document.activeElement;
-  if (current.tagName === 'INPUT' && (k===37 || k===39)) return;
+  if (current.tagName === 'INPUT' && ((k===37 && current.selectionStart !== 0) || (k===39 && current.selectionEnd !== current.value.length))) return;
   e.preventDefault();
   const rect = n => n.getBoundingClientRect();
   const a = rect(current);
   let best, score = Infinity;
   const horizontal = k===37 || k===39;
-  document.querySelectorAll('button:enabled,input').forEach(n => {
+  if (horizontal && current.classList.contains('card') && current.closest('.row')) {
+    const sibling = k===37 ? current.previousElementSibling : current.nextElementSibling;
+    if (sibling) { sibling.focus(); sibling.scrollIntoView({block:'nearest',inline:'nearest'}); }
+    return;
+  }
+  document.querySelectorAll('button:enabled,input:enabled,select:enabled').forEach(n => {
     const b = rect(n);
     if (!b.width || n === current) return;
     const dx = (b.left+b.right-a.left-a.right)/2;
@@ -261,8 +365,8 @@ document.addEventListener('keydown',e => {
     if (value < score) { score = value; best = n; }
   });
   if (!best && k===38 && !current.closest('nav')) best = document.querySelector('nav button');
-  if (!best && k===40 && current.closest('nav')) best = document.querySelector('main input,main button');
+  if (!best && k===40 && current.closest('nav')) best = document.querySelector('main input:enabled,main button:enabled:not([hidden]),main select');
   if (best) { best.focus(); best.scrollIntoView({block:'nearest',inline:'nearest'}); }
 });
 document.addEventListener('visibilitychange',() => { if (document.hidden && playing) player.pause(); });
-api.restore().then(ok => ok ? home() : login()).catch(login);
+window.addEventListener('DOMContentLoaded', () => api.restore().then(ok => ok ? (window.profileStartup || home)() : login()).catch(login));

@@ -1,10 +1,11 @@
 {
   "name": "speshtv-webos",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "scripts": {
     "build": "ares-package app -o out",
-    "test": "node test.cjs",
+    "postbuild": "node verify-package.cjs",
+    "test": "node --test *.test.cjs && node test.cjs",
     "prebuild": "node -e \"require('fs').mkdirSync('out',{recursive:true})\""
   },
   "devDependencies": {

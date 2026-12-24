@@ -1,0 +1,255 @@
+(function () {
+  'use strict';
+  const translate = typeof window !== 'undefined' && window.t || (value => value);
+  const key = 'spesh.lg.accounts.v1';
+  const id = value => String(value || '').replace(/-/g, '').toLowerCase();
+  const same = (a,b) => a && b && a.base === b.base && id(a.uid) === id(b.uid);
+  function accounts() {
+    try {
+      return JSON.parse(localStorage.getItem(key)).filter(s => s && s.uid && s.token && s.base);
+    } catch (_) { return []; }
+  }
+  function save(s, remove) {
+    const rows = accounts().filter(row => !same(row,s));
+    if (!remove) rows.unshift(s);
+    localStorage.setItem(key, JSON.stringify(rows));
+  }
+  window.forgetActiveAccount = function () {
+    const s = api.session();
+    if (s) save(s.owner || s,true);
+  };
+
+  // Validate without exposing a candidate session to other screens.
+  async function verify(s, restricted) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(),15000);
+    try {
+      const response = await fetch(s.base + '/Users/Me', {
+        headers: {'X-Emby-Token':s.token}, cache:'no-store', redirect:'error', signal:controller.signal
+      });
+      if (!response.ok) throw new Error('Account unavailable. Sign in again.');
+      const user = await response.json();
+      if (!s.uid || id(user.Id) !== id(s.uid)) throw new Error('Unexpected Jellyfin user.');
+      const flags = ['IsAdministrator','EnableContentDeletion','EnableCollectionManagement',
+        'EnableSubtitleManagement','EnableLiveTvManagement','EnableRemoteControlOfOtherUsers','EnableSharedDeviceControl'];
+      if (restricted && (!user.Policy || flags.some(k => user.Policy[k])))
+        throw new Error('Unsafe viewing profile permissions.');
+      return user.Name;
+    } finally { clearTimeout(timeout); }
+  }
+
+  function picker(parent,cancel,live) {
+    accounts().forEach(s => {
+      const row = el(parent,'div','','auth-row');
+      const label = (s.name || s.uid) + ' · ' + s.base;
+      button(row,label,async () => {
+        if (cancel) cancel();
+        await verify(s,false);
+        if (!live()) return;
+        api.use(s);
+        home();
+      }).type = 'button';
+      button(row,'Forget',() => {
+        if (!window.confirm('Forget ' + label + ' on this TV?')) return;
+        save(s,true);
+        row.remove();
+        parent.querySelector('button').focus();
+      }).type = 'button';
+    });
+  }
+
+  window.addLoginOptions = function (form,input) {
+    form.classList.add('auth-form');
+    const box = el(form,'div','','auth-options');
+    const status = el(box,'div');
+    status.setAttribute('role','status');
+    let attempt = 0;
+    function reset() {
+      attempt++;
+      status.textContent = '';
+      quick.textContent = translate('Quick Connect');
+    }
+    const quick = button(box,'Quick Connect',async () => {
+      if (attempt % 2) return reset();
+      const base = input.value.trim().replace(/\/+$/,'');
+      if (!/^https?:\/\/[^/?#@\s]+(?:\/[^?#\s]*)?$/i.test(base)) {
+        input.focus();
+        return notice('Enter an HTTP or HTTPS server URL.');
+      }
+      const run = ++attempt;
+      const live = () => form.isConnected && run === attempt;
+      quick.textContent = translate('Cancel Quick Connect');
+      status.textContent = translate('Requesting code…');
+      try {
+        const result = await api.connect(base,'/QuickConnect/Initiate',null,{});
+        if (!live()) return;
+        if (!result || !result.Secret || !result.Code) throw new Error('Quick Connect unavailable.');
+        status.textContent = translate('In Jellyfin, open Quick Connect and enter ') + result.Code;
+        const end = Date.now() + 180000;
+        while (live() && Date.now() < end) {
+          await new Promise(resolve => setTimeout(resolve,3000));
+          if (!live()) return;
+          const state = await api.connect(base,'/QuickConnect/Connect',{secret:result.Secret});
+          if (!live() || !state.Authenticated) continue;
+          const auth = await api.connect(base,'/Users/AuthenticateWithQuickConnect',null,{Secret:result.Secret});
+          if (!live()) return;
+          if (!auth.AccessToken || !auth.User || !auth.User.Id) throw new Error('Invalid Jellyfin login.');
+          api.use({base,uid:auth.User.Id,token:auth.AccessToken,name:auth.User.Name});
+          return home();
+        }
+        if (live()) notice('Code expired. Try Quick Connect again.');
+      } catch (e) {
+        if (live()) notice(e.status === 401 || e.status === 403 ? 'Quick Connect disabled or expired.' : e.message);
+      } finally { if (live()) reset(); }
+    });
+    quick.type = 'button';
+    const cancel = () => { if (attempt % 2) reset(); };
+    input.addEventListener('input',cancel);
+    form.addEventListener('submit',cancel,true);
+    picker(box,cancel,() => form.isConnected);
+  };
+
+  const colors = {blue:'#427AC7', gold:'#B88729', teal:'#237E82', purple:'#7955A8',
+    coral:'#E67662', green:'#3D8657', pink:'#AD537C', slate:'#596778'};
+  const startupKey = s => 'spesh.lg.profileStartup.' + JSON.stringify([s.base,id((s.owner || s).uid)]);
+  window.profileStartup = function () {
+    const s = api.session();
+    return s && localStorage.getItem(startupKey(s)) === '1' ? window.openProfiles(true) : home();
+  };
+
+  async function updateProfile(s,pid,body) {
+    if (!pid) return api.post('/Spesh/Profiles',body);
+    const path = '/Spesh/Profiles/' + pid;
+    if (api.put) return api.put(path,body);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(),15000);
+    try {
+      const response = await fetch(s.base + path,{
+        method:'PUT',headers:{'X-Emby-Token':s.token,'Content-Type':'application/json'},
+        body:JSON.stringify(body),redirect:'error',signal:controller.signal
+      });
+      if (!response.ok) throw Object.assign(new Error('Profile update failed (HTTP ' + response.status + ')'),{status:response.status});
+    } finally { clearTimeout(timeout); }
+  }
+
+  window.openProfiles = async function (startup) {
+    const s = api.session();
+    if (!s) return login();
+    const main = screen('Profiles',startup !== true);
+    const live = () => main.isConnected && api.session() && api.session().token === s.token;
+    const box = el(main,'section','','auth-options');
+    button(box,'Back',back).focus();
+    const pref = startupKey(s);
+    const label = () => 'Show profiles at launch: ' + (localStorage.getItem(pref) === '1' ? 'On' : 'Off');
+    const toggle = button(box,label(),() => {
+      localStorage.setItem(pref,localStorage.getItem(pref) === '1' ? '0' : '1');
+      toggle.textContent = translate(label());
+    });
+    el(box,'h2','Viewing profiles');
+    const profiles = el(box,'div');
+    el(box,'h2','Accounts');
+    el(box,'p',(s.name || s.uid) + ' · ' + s.base);
+    button(box,'Add account or server',async () => {
+      const owner = s.owner || s;
+      const name = await verify(owner,false);
+      if (!live() || !window.confirm('Keep ' + name + ' available without a password on this TV?')) return;
+      save(Object.assign({},owner,{name}));
+      login();
+    });
+    picker(box,null,live);
+    if (s.owner) {
+      button(profiles,'Return to main account',async () => {
+        await verify(s.owner,false);
+        if (live()) { api.use(s.owner); home(); }
+      });
+      return;
+    }
+    function edit(trigger,pid,name,avatar) {
+      profiles.hidden = true;
+      const panel = el(box,'div','','auth-editor');
+      box.insertBefore(panel,profiles);
+      el(panel,'h3',pid ? 'Edit profile' : 'Create profile');
+      const input = el(panel,'input');
+      input.setAttribute('aria-label','Profile name');
+      input.placeholder = translate('Profile name');
+      input.maxLength = 24;
+      input.value = name;
+      let chosen = avatar, saving = false;
+      const choices = el(panel,'div');
+      const swatches = Object.keys(colors).map(color => {
+        const b = button(choices,color,() => { chosen = color; mark(); });
+        b.style.borderLeft = '14px solid ' + colors[color];
+        return b;
+      });
+      function mark() {
+        swatches.forEach(b => b.setAttribute('aria-pressed',String(b.textContent === chosen)));
+      }
+      mark();
+      const close = () => {
+        panel.remove();
+        profiles.hidden = false;
+        trigger.focus();
+      };
+      const submit = button(panel,'Save profile',async () => {
+        if (saving || !live() || !panel.isConnected) return;
+        const value = input.value.trim();
+        if (!value || value.length > 24) {
+          input.focus();
+          return notice('Use 1–24 characters for the profile name.');
+        }
+        saving = true;
+        submit.disabled = true;
+        try {
+          await updateProfile(s,pid,{name:value,avatar:chosen});
+          if (!live()) return;
+          close();
+          await loadProfiles();
+          if (live()) (profiles.querySelector && profiles.querySelector('button') || toggle).focus();
+        } catch (e) {
+          if (live()) notice(e.status === 409 ? 'Profile unavailable or three profiles already exist.' : e.message);
+        } finally { saving = false; submit.disabled = false; }
+      });
+      button(panel,'Cancel',() => { if (!saving) close(); });
+      input.focus();
+    }
+    async function loadProfiles() {
+      profiles.textContent = '';
+      try {
+        const data = await api.list('/Spesh/Profiles');
+        if (!live()) return;
+        const rows = data.profiles || data.Profiles;
+        if (!Array.isArray(rows) || !rows.length || rows.length > 3) throw new Error();
+        rows.forEach(row => {
+          const pid = row.id || row.Id;
+          if (!/^(main|[a-fA-F0-9]{32})$/.test(pid)) return;
+          const name = row.name || row.Name || pid;
+          const color = row.avatar || row.Avatar;
+          const avatar = Object.keys(colors).includes(color) ? color : 'blue';
+          const line = el(profiles,'div','','auth-row');
+          const select = button(line,name,async () => {
+            if (!live()) return;
+            const result = await api.post('/Spesh/Profiles/' + pid + '/Select',{});
+            const profile = result.profile || result.Profile || {};
+            const uid = result.userId || result.UserId;
+            const token = result.accessToken || result.AccessToken;
+            const primary = pid === 'main';
+            if ((profile.id || profile.Id) !== pid || !uid ||
+                (primary ? token || id(uid) !== id(s.uid) : !token || id(uid) === id(s.uid)))
+              throw new Error('Invalid viewing profile.');
+            const next = primary ? s : {base:s.base,uid,token,owner:s,name:profile.name || profile.Name};
+            await verify(next,!primary);
+            if (live()) { api.use(next); home(); }
+          });
+          select.style.borderLeft = '14px solid ' + colors[avatar];
+          const change = button(line,'Edit ' + name,() => edit(change,pid,name,avatar));
+        });
+        if (rows.length < 3) {
+          const add = button(profiles,'Create profile',() => edit(add,null,'','blue'));
+        }
+      } catch (_) {
+        if (live()) el(profiles,'p','Viewing profiles unavailable. Check SpeshTV Core on this server.');
+      }
+    }
+    await loadProfiles();
+  };
+})();

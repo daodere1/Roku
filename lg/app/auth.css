@@ -1,0 +1,9 @@
+.login form.auth-form { max-height: 94vh; overflow-y: auto; }
+.auth-options { overflow-wrap: anywhere; }
+.auth-options [role=status]:not(:empty) { margin-top: 16px; color: #ffda90; }
+.auth-options button { margin: 10px 12px 10px 0; white-space: normal; }
+.auth-options .auth-row { display: flex; align-items: center; }
+.auth-options .auth-row button:last-child { width: auto; flex-shrink: 0; }
+
+.auth-editor [aria-pressed=true] { text-decoration: underline; font-weight: bold; }
+.auth-editor input { width: 100%; }

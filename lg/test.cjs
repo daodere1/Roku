@@ -15,11 +15,17 @@ const { pathToFileURL } = require('node:url');
     const movie = {Name:'Test film',Type:'Movie',Id:'m',RunTimeTicks:10000000};
     await p.route('https://example.invalid/**', async r => {
       const path = new URL(r.request().url()).pathname;
-      if (path === '/Videos/m/stream') return r.fulfill({body:clip,contentType:'video/mp4'});
+      if (path.startsWith('/Videos/') && path.endsWith('/stream')) return r.fulfill({body:clip,contentType:'video/mp4'});
       if (path.includes('/Sessions/Playing')) reports.push(r.request().postDataJSON());
-      const data = path.endsWith('AuthenticateByName') ? {AccessToken:'dummy',User:{Id:'u'}} :
+      const episode = {Type:'Episode',SeriesId:'series',Id:'ep1',Name:'Pilot',RunTimeTicks:10000000};
+      const next = {...episode,Id:'ep2',Name:'Follow-up'};
+      const data = path.endsWith('/Items/second') ? {...movie,Id:'second',Name:'Second'} :
+        path.endsWith('/Items/ep1') ? episode : path.endsWith('/Items/ep2') ? next :
+        path.endsWith('/Shows/series/Episodes') ? {Items:[episode,next]} :
+        path.endsWith('/Moonfin/Seerr/Api/request') ? {results:[]} :
+        path.endsWith('AuthenticateByName') ? {AccessToken:'dummy',User:{Id:'u'}} :
         path.endsWith('/Me') ? {Id:'u'} : path.endsWith('/Items/m') ? movie :
-        {Items:[movie,{...movie,Name:'Second'}],TotalRecordCount:2};
+        {Items:[movie,{...movie,Id:'second',Name:'Second'}],TotalRecordCount:2};
       await r.fulfill({json:data,headers:{'Access-Control-Allow-Origin':'*'}});
     });
     await p.goto(pathToFileURL(__dirname+'/app/index.html').href);
@@ -52,6 +58,44 @@ const { pathToFileURL } = require('node:url');
     await key('Escape');
     await p.waitForSelector('main input');
     assert.equal(reports.at(-1).PositionTicks,movie.RunTimeTicks);
+    for (const label of ['Requests','Live TV','Profiles','Discover','Settings']) {
+      await p.getByRole('navigation').getByRole('button',{name:label,exact:true}).click();
+      await p.waitForSelector('main h1:text-is("'+label+'")');
+      if (label==='Discover') {
+        await p.waitForFunction(()=>Array.from(document.querySelectorAll('.networks img')).filter(i=>i.naturalWidth>0).length===9);
+      }
+    }
+    await p.click('.preferences button');
+    await p.waitForSelector('main button:has-text("简体中文")');
+    await key('Escape');
+    await p.evaluate(()=>detail({Type:'Episode',Id:'ep1',Name:'Pilot'}));
+    await p.click('button:text-is("Play")');
+    await p.waitForSelector('.up-next button:focus');
+    await key('Enter');
+    await p.waitForSelector('video:visible');
+    await p.waitForSelector('main .hero h1:text-is("Follow-up")',{state:'attached'});
+    await p.waitForSelector('video',{state:'hidden'});
+    assert.equal(reports.at(-1).ItemId,'ep2');
+    await key('Escape');
+    await p.waitForSelector('.preferences');
+    assert.equal(await p.evaluate(()=>document.querySelector('nav').scrollWidth<=1920),true);
+    await p.evaluate(()=>detail({Type:'Movie',Id:'m',Name:'Test film'}));
+    await p.click('button:text-is("Play")');
+    await p.waitForFunction(()=>document.querySelector('video').currentTime>0.2);
+    await key('Escape');
+    await p.waitForSelector('button:focus:text-is("Resume")');
+    await key('Enter');
+    await p.waitForResponse('**/Sessions/Playing/Stopped',{timeout:7000});
+    await p.waitForSelector('button:focus:text-is("Play")');
+    assert.equal(await p.isVisible('button:text-is("Start over")'),false);
+    await key('Escape');
+    await p.click('.preferences button');
+    await p.click('main button:has-text("简体中文")');
+    await p.waitForSelector('html[lang="zh-Hans"] nav');
+    assert.notEqual(await p.textContent('nav button'),'Home');
+    await p.evaluate(()=>localStorage.removeItem('speshtv.language'));
+    await p.reload();
+    await p.waitForSelector('nav');
     p.once('dialog',d=>d.accept());
     await p.click('text=Sign out');
     await p.waitForSelector('form');
