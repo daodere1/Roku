@@ -68,7 +68,7 @@ window.family = (() => {
   }
   const external = /^\/(LiveTv|Moonfin\/Seerr)(\/|$)/i;
   const itemPath = /^\/(?:Users\/[^/]+\/)?Items\/[^/]+$/i;
-  const mediaList = /^\/(?:Users\/[^/]+\/)?(?:Items(?:\/(?:Resume|Latest|[^/]+\/(?:Similar|LocalTrailers|SpecialFeatures)))?|Views|Shows\/(?:NextUp|[^/]+\/(?:Episodes|Seasons))|Playlists\/[^/]+\/Items)$/i;
+  const mediaList = /^\/(?:UserItems\/Resume|UserViews)$|^\/(?:Users\/[^/]+\/)?(?:Items(?:\/(?:Resume|Latest|[^/]+\/(?:Similar|LocalTrailers|SpecialFeatures)))?|Views|Shows\/(?:NextUp|[^/]+\/(?:Episodes|Seasons))|Playlists\/[^/]+\/Items)$/i;
   const raw = api.list;
   const denied = () => Error(t('Restricted by parental controls'));
   function checkRoute(path) {

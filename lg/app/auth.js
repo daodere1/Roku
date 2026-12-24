@@ -114,7 +114,9 @@
   const startupKey = s => 'spesh.lg.profileStartup.' + JSON.stringify([s.base,id((s.owner || s).uid)]);
   window.profileStartup = function () {
     const s = api.session();
-    return s && localStorage.getItem(startupKey(s)) === '1' ? window.openProfiles(true) : home();
+    if (!s || s.owner || localStorage.getItem(startupKey(s)) === '0') return home();
+    if (typeof family !== 'undefined' && (family.kids() || family.pin())) return home();
+    return window.openProfiles(true,true);
   };
 
   async function updateProfile(s,pid,body) {
@@ -132,17 +134,18 @@
     } finally { clearTimeout(timeout); }
   }
 
-  window.openProfiles = async function (startup) {
+  window.openProfiles = async function (root,atLaunch = false) {
     const s = api.session();
     if (!s) return login();
-    const main = screen(translate('Profiles'),startup !== true);
+    const main = screen(translate('Profiles'),root !== true);
     const live = () => main.isConnected && api.session() && api.session().token === s.token;
     const box = el(main,'section','','auth-options');
     button(box,translate('Back'),back).focus();
     const pref = startupKey(s);
-    const label = () => localStorage.getItem(pref) === '1' ? translate('Show profiles at launch: On') : translate('Show profiles at launch: Off');
+    const enabled = () => localStorage.getItem(pref) !== '0';
+    const label = () => enabled() ? translate('Show profiles at launch: On') : translate('Show profiles at launch: Off');
     const toggle = button(box,label(),() => {
-      localStorage.setItem(pref,localStorage.getItem(pref) === '1' ? '0' : '1');
+      localStorage.setItem(pref,enabled() ? '0' : '1');
       toggle.textContent = label();
     });
     el(box,'h2',translate('Viewing profiles'));
@@ -212,16 +215,18 @@
       button(panel,translate('Cancel'),() => { if (!saving) close(); });
       input.focus();
     }
-    async function loadProfiles() {
+    async function loadProfiles(initial = false) {
       profiles.textContent = '';
       try {
         const data = await api.list('/Spesh/Profiles');
         if (!live()) return;
         const rows = data.profiles || data.Profiles;
         if (!Array.isArray(rows) || !rows.length || rows.length > 3) throw new Error();
+        let first;
         rows.forEach(row => {
+          if (!row) return;
           const pid = row.id || row.Id;
-          if (!/^(main|[a-fA-F0-9]{32})$/.test(pid)) return;
+          if (typeof pid !== 'string' || !/^(main|[a-fA-F0-9]{32})$/.test(pid)) return;
           const name = row.name || row.Name || pid;
           const color = row.avatar || row.Avatar;
           const avatar = Object.keys(colors).includes(color) ? color : 'blue';
@@ -240,16 +245,21 @@
             await verify(next,!primary);
             if (live()) { api.use(next); home(); }
           });
+          if (!first) first = select;
           select.style.borderLeft = '14px solid ' + colors[avatar];
           const change = button(line,translate('Edit {0}').replace('{0}', () => name),() => edit(change,pid,name,avatar));
         });
+        if (!first) throw new Error();
+        if (initial) first.focus();
         if (rows.length < 3) {
           const add = button(profiles,translate('Create profile'),() => edit(add,null,'','blue'));
         }
       } catch (_) {
-        if (live()) el(profiles,'p',translate('Viewing profiles unavailable. Check SpeshTV Core on this server.'));
+        if (!live()) return;
+        if (initial) return home();
+        el(profiles,'p',translate('Viewing profiles unavailable. Check SpeshTV Core on this server.'));
       }
     }
-    await loadProfiles();
+    await loadProfiles(atLaunch);
   };
 })();

@@ -145,7 +145,7 @@ function back() {
   else window.close();
 }
 const user = () => '/Users/' + api.uid;
-const options = {Fields:'Overview,RunTimeTicks,UserData',Limit:30};
+const options = {Fields:'Overview,Genres',EnableUserData:true,Limit:30};
 function cards(main,items,title) {
   if (title) el(main,'h2',title);
   const row = el(main,'div','',title ? 'row' : 'grid');
@@ -157,7 +157,12 @@ function cards(main,items,title) {
     const img = el(b,'img');
     img.loading = 'lazy';
     img.alt = '';
-    img.src = api.artwork(item,360,false);
+    const sources = api.landscape(item,640);
+    img.onerror = () => {
+      if (sources.length) img.src = sources.shift();
+      else { img.onerror=null; img.style.visibility='hidden'; }
+    };
+    img.src = sources.shift();
     const name = item.Type === 'Episode' ? item.SeriesName + ' · ' + item.Name : item.Name;
     el(b,'span').textContent = name;
     b.dataset.id = item.Id;
@@ -197,19 +202,100 @@ async function home() {
     ['Recently added',user()+'/Items/Latest',{IncludeItemTypes:'Movie,Episode',GroupItems:false}],
     ['Libraries',user()+'/Views',{}]
   ];
+  const spotlight = el(main,'section','','spotlight');
+  const slides = [];
+  let active = 0, rotation, feature;
+  const draw = index => {
+    active = (index+slides.length)%slides.length;
+    const item = slides[active];
+    feature.querySelector('h1').textContent = item.Name;
+    const summary = feature.querySelector('p');
+    if (summary) {
+      feature.querySelector('.metadata').textContent = metadata(item);
+      summary.textContent = (item.Overview || '').slice(0,230);
+    }
+    const count = feature.querySelector('.slide-count');
+    count.textContent = (active+1)+' / '+slides.length;
+    const paths = api.landscape(item,1920,true);
+    const banner = new Image();
+    const requested = active;
+    banner.onload = () => {
+      if (active===requested) feature.style.backgroundImage = 'url("'+banner.src+'")';
+    };
+    banner.onerror = () => {
+      if (active!==requested) return;
+      if (paths.length) banner.src = paths.shift();
+      else feature.style.backgroundImage='none';
+    };
+    banner.src = paths.shift();
+  };
+  function rotate() {
+    clearInterval(rotation);
+    if (slides.length<2 || document.body.classList.contains('still')) return;
+    rotation=setInterval(()=>{
+      if (!main.isConnected) return clearInterval(rotation);
+      if (!document.hidden && !playing && main.scrollTop<180 &&
+          (!feature.contains(document.activeElement) || document.activeElement===feature.querySelector('button')))
+        draw(active+1);
+    },9000);
+  }
+  function addSlides(items) {
+    const pool = items.filter(item=>['Movie','Series','Episode','Video'].includes(item.Type));
+    pool.sort((a,b)=>Number(!!((b.BackdropImageTags || []).length || b.ParentBackdropItemId))-Number(!!((a.BackdropImageTags || []).length || a.ParentBackdropItemId)));
+    for (const item of pool) {
+      if (slides.length>=8) break;
+      if (!slides.some(x=>(x.SeriesId||x.Id)===(item.SeriesId||item.Id))) slides.push(item);
+    }
+    if (!slides.length) return;
+    if (!feature) {
+      feature=hero(spotlight,slides[0]);
+      const bar=el(feature,'div','','spot-controls');
+      button(bar,'View details',()=>detail(slides[active]));
+      const previous=button(bar,'‹',()=>{draw(active-1);rotate();});
+      const next=button(bar,'›',()=>{draw(active+1);rotate();});
+      previous.setAttribute('aria-label',t('Previous'));
+      next.setAttribute('aria-label',t('Next'));
+      el(bar,'span','','slide-count');
+      draw(0);
+      main.addEventListener('focusin',rotate);
+    }
+    feature.querySelector('.slide-count').textContent=(active+1)+' / '+slides.length;
+    feature.querySelectorAll('button').forEach((b,i)=>{if(i) b.hidden=slides.length<2;});
+    rotate();
+  }
   const slots = sections.map(() => el(main,'section'));
   if (family.kids()) main.insertBefore(slots[3],slots[0]);
   const ids = new Set();
-  let featured = false, rendered = false;
+  let rendered = false;
   const initialFocus = document.activeElement;
   let moved = false;
   main.parentNode.addEventListener('focusin',()=>{ moved=true; },{once:true});
   await Promise.all(sections.map(async ([title,path,p],index) => {
-    let items;
-    try {
-      const data = await api.list(path,Object.assign({},options,p,{Limit:14}));
-      items = data.Items || data;
-    } catch (_) { return; }
+    let items = [];
+    const queries = [[path,Object.assign({},options,p,{Limit:14})]];
+    if (index===2) queries.push(['/Items',{
+      UserId:api.uid,Recursive:true,IncludeItemTypes:'Movie,Episode,Series',SortBy:'DateCreated',
+      SortOrder:'Descending',Fields:'Overview,Genres',EnableUserData:true,Limit:16
+    }]);
+    if (index===0) queries.push(['/UserItems/Resume',{UserId:api.uid,MediaTypes:'Video',Limit:14}]);
+    if (index===3) queries.push(['/UserViews',{UserId:api.uid}]);
+    let failed = false;
+    for (const [endpoint,params] of queries) {
+      if (!main.isConnected && !historyStack.some(x=>x.node.contains(main))) return;
+      try {
+        const data = await api.list(endpoint,params);
+        items = data.Items || data;
+        failed = false;
+        if (Array.isArray(items) && items.length) break;
+      } catch (error) {
+        failed = true;
+        console.warn('Home row unavailable',title,error.status || 'network');
+      }
+    }
+    if (failed && index===2 && main.current()) {
+      el(slots[index],'h2',title);
+      button(slots[index],'Retry',home);
+    }
     if (!main.current() && !historyStack.some(x=>x.node.contains(main))) return;
     if (!Array.isArray(items)) return;
     if (index<2) items = items.filter(item=>{
@@ -219,12 +305,7 @@ async function home() {
     });
     if (!items.length) return;
     loading.remove();
-    if (!featured && index<3) {
-      const box = hero(main,items[0]);
-      button(box,'View details',() => detail(items[0]));
-      main.insertBefore(box,slots[0]);
-      featured=true;
-    }
+    if (index<3) addSlides(items);
     if (index<2 && family.kids()) {
       const existing = slots[0].querySelector('.row');
       const row = cards(slots[0],items,sections[0][0]);
@@ -235,12 +316,12 @@ async function home() {
       }
     } else cards(slots[index],items,title);
     rendered=true;
-    if (!moved && main.current() && document.activeElement===initialFocus && featured)
+    if (!moved && main.current() && document.activeElement===initialFocus && feature)
       main.querySelector('button').focus();
   }));
   if (!main.current()) return;
   loading.remove();
-  if (!rendered) {
+  if (!rendered && !slots[2].children.length) {
     el(main,'p','No media loaded. Check your server connection or library access.');
     button(main,'Retry',home);
   }

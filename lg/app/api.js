@@ -23,7 +23,7 @@
     if (!s) throw new Error('Sign in to Jellyfin first');
     const headers = {
       Authorization: 'MediaBrowser Client="SpeshTV", Device="LG webOS", DeviceId="' +
-        device + '", Version="0.3.0"' + (s.token ? ', Token="' + s.token + '"' : '')
+        device + '", Version="0.3.1"' + (s.token ? ', Token="' + s.token + '"' : '')
     };
     const options = { headers, method: method || "GET" };
     if (body !== undefined) {
@@ -106,6 +106,23 @@
       tag = item.SeriesPrimaryImageTag || item.ParentPrimaryImageTag;
     }
     return url(session, '/Items/' + id + '/Images/' + type, { maxWidth: width, tag, quality: 90 });
+  }
+
+  function landscape(item,width,wide=false) {
+    const sources = [];
+    const image = (id,type,tag) => {
+      if (id) sources.push(url(session,'/Items/'+encodeURIComponent(id)+'/Images/'+type,{maxWidth:width,quality:90,tag}));
+    };
+    const tags = item.ImageTags || {};
+    if (!wide && item.Type==='Episode' && tags.Primary) image(item.Id,'Primary',tags.Primary);
+    if (!wide && tags.Thumb) image(item.Id,'Thumb',tags.Thumb);
+    if (item.BackdropImageTags && item.BackdropImageTags.length) image(item.Id,'Backdrop/0',item.BackdropImageTags[0]);
+    if (item.ParentBackdropItemId) image(item.ParentBackdropItemId,'Backdrop/0',(item.ParentBackdropImageTags||[])[0]);
+    if (item.SeriesId) image(item.SeriesId,'Backdrop/0');
+    if (wide && tags.Thumb) image(item.Id,'Thumb',tags.Thumb);
+    if (!sources.length && !['UserView','CollectionFolder'].includes(item.Type)) image(item.Id,'Backdrop/0');
+    sources.push(artwork(item,width,false));
+    return Array.from(new Set(sources));
   }
 
   function stop() {
@@ -325,7 +342,7 @@
     post: (path, body, params) => request(session, path, params, body, 'POST'),
     put: (path,body,params) => request(session,path,params,body,'PUT'),
     remove: (path, params) => request(session, path, params, undefined, 'DELETE'),
-    login, restore, logout, artwork, play, stop,
+    login, restore, logout, artwork, landscape, play, stop,
     list: (path, params) => request(session, path, params)
   };
 })();

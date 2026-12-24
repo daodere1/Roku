@@ -6,9 +6,9 @@ function fixture() {
   const buttons = [], storage = {}, timers = [];
   const el = (_,tag) => ({remove(){},insertBefore(){},set value(v){ctx.input=this;this.name=v},get value(){return this.name},isConnected:true,focus(){},setAttribute(){},addEventListener(){},classList:{add(){}}});
   const ctx = {
-    el, screen:el, back(){}, notice:assert.fail, confirm:()=>true,
+    el, screen(_,nested){ctx.nested=nested;return el()}, back(){}, notice:assert.fail, confirm:()=>true,
     home(){ctx.homeShown=true}, login(){ctx.loginShown=true},
-    button(_,title,action){const b={title,action,textContent:title,style:{},setAttribute(){},focus(){}}; buttons.push(b);return b},
+    button(_,title,action){const b={title,action,textContent:title,style:{},setAttribute(){},focus(){ctx.focus=title}}; buttons.push(b);return b},
     localStorage:{getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v},
     AbortController, setTimeout(fn,ms){if(ms===3000) timers.push(fn)},clearTimeout(){},
     api:{session:()=>ctx.saved,use:s=>ctx.saved=s},
@@ -90,22 +90,46 @@ for (const edit of [false,true]) test(edit?'PUT profile':'POST profile',async()=
   assert.deepEqual(request,edit?['https://tv/Spesh/Profiles/main','PUT',body]:['/Spesh/Profiles',body]);
   assert.equal(reads,2);
 });
-test('launch picker is opt-in per server and owner, never nested',async()=>{
+test('launch defaults on and remembers off per server and owner',async()=>{
   const c=fixture();
   c.saved={base:'https://tv',uid:'1',token:'t'};
+  c.api.list=async()=>({Profiles:[null,{Id:'bad'},{Id:'main',Name:'Sam'}]});
+  await c.profileStartup();
+  assert.equal(c.nested,false);
+  assert.equal(c.focus,'Sam');
+  c.click('Show profiles at launch: On');
   await c.profileStartup();
   assert.ok(c.homeShown);
-  await c.openProfiles();
-  await c.click('Show profiles');
-  let startup;
-  c.openProfiles=arg=>startup=arg;
-  await c.profileStartup();
-  assert.equal(startup,true);
   for(const change of [{uid:'2'},{uid:'1',base:'https://other'}]){
     Object.assign(c.saved,change);
     c.homeShown=false;
+    c.focus=null;
+    await c.profileStartup();
+    assert.equal(c.focus,'Sam');
+    assert.ok(!c.homeShown);
+  }
+});
+test('missing or invalid Core skips only at startup',async()=>{
+  for(const profiles of [undefined,[],[{id:'bad'}]]){
+    const c=fixture();
+    c.saved={base:'https://tv',uid:'1',token:'t'};
+    c.api.list=async()=>{if(!profiles) throw Error('404');return {profiles}};
     await c.profileStartup();
     assert.ok(c.homeShown);
+    c.homeShown=false;
+    await c.openProfiles(true);
+    assert.ok(!c.homeShown);
+    assert.equal(c.focus,'Back');
+  }
+});
+test('Kids and PIN skip the picker',async()=>{
+  for(const kids of [true,false]){
+    const c=fixture();
+    c.saved={base:'https://tv',uid:'1',token:'t'};
+    c.family={kids:()=>kids,pin:()=>!kids};
+    await c.profileStartup();
+    assert.ok(c.homeShown);
+    assert.equal(c.focus,undefined);
   }
 });
 test('three profiles hide creation',async()=>{
