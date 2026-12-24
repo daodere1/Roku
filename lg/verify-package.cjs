@@ -16,6 +16,14 @@ for(const [file,size] of [['app/'+manifest.icon,80],['app/'+manifest.largeIcon,1
   assert.equal(png.readUInt32BE(20),size,file);
 }
 const html=fs.readFileSync('app/'+manifest.main,'utf8');
+// Chromium 68 on LG does not include packaged file URLs in 'self'.
+const policy=html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/);
+assert.ok(policy,'Missing content policy');
+for(const directive of ['script-src','style-src','img-src']){
+  const rule=policy[1].split(';').map(r=>r.trim().split(/\s+/)).find(r=>r[0]===directive);
+  assert.ok(rule && rule.includes('file:'),'LG packaged files blocked by '+directive);
+  if(directive==='script-src')assert.deepEqual(rule.slice(1).sort(),["'self'",'file:']);
+}
 for(const [,src] of html.matchAll(/(?:href|src)="([^"]+)"/g))assert.ok(fs.existsSync('app/'+src),src);
 assert.ok(fs.readFileSync('app/api.js','utf8').includes("const version='"+version+"'"),'Stale client version');
 assert.equal(version,require('./package.json').version);

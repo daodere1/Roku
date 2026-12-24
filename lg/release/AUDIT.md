@@ -1,6 +1,6 @@
 # SpeshTV for LG webOS · 0.4.0
 
-**Disposition — hardware QA candidate.** Do not mark unresolved items as passed. The last viewer-confirmed Live TV build was 0.3.21. Only claim support for models and services exercised on the final package.
+**Disposition — hardware QA candidate.** Do not mark unresolved items as passed. The last viewer-confirmed Live TV build was 0.3.21. See [0.4.0 LG hardware observations](HARDWARE-040.md) for the first device run. Only claim support for models and services exercised on the final package.
 
 ## Reproduce the engineering checks
 
