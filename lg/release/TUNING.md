@@ -39,7 +39,7 @@ All timings below are milliseconds from command to first playing event, split at
 | 9 | 1920 | 3885 | 4042 | 3594 | 11521 |
 | 10 | 1280 | 4295 | 4591 | 3132 | 12018 |
 
-Jellyfin logs confirmed two-second segments, alternating H.264 remux and NVENC transcode. The server took roughly 0.5–3.3 seconds just to stop FFmpeg in sampled logs. Median time to the new PlaybackInfo response was 8.07 seconds. Prioritize tuner open, probe and shutdown timing. Do not disable serialized cleanup based on this run. No server configuration changes were made.
+Jellyfin logs confirmed two-second segments, alternating H.264 remux and NVENC transcode. The server took roughly 0.5–3.3 seconds just to stop FFmpeg in sampled logs. Median time to the new PlaybackInfo response was 7.75 seconds. Prioritize tuner open, probe and shutdown timing. Do not disable serialized cleanup based on this run. No server configuration changes were made.
 
 ### Other device checks
 
