@@ -660,7 +660,7 @@ function stop(completed=false) {
   playingItem = null;
   const position = player.currentTime;
   // A decoder or overlay failure must not leave the library hidden.
-  try { transport.close(); } catch (error) {
+  try { window.channelStrip.close(); transport.close(); } catch (error) {
     console.warn('Player controls cleanup failed',error.name);
     const overlay=document.querySelector('.cinema');
     if (overlay) overlay.remove();
@@ -721,6 +721,8 @@ function expandPreview() {
 }
 document.addEventListener('keydown',e => {
   const k = e.keyCode;
+  if (playing && k===13 && e.repeat) { e.preventDefault(); return; }
+  if (playing && window.channelStrip.handle(k,e.repeat)) { e.preventDefault(); return; }
   if ([461,27].includes(k)) {
     e.preventDefault();
     if (e.repeat || (playing && transport.handle(k))) return;

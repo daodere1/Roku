@@ -10,7 +10,63 @@
   const tags = c => Array.isArray(c.Tags) ? c.Tags : [];
   const text = c => [c.Name,...tags(c)].join(' ').toLowerCase();
   const labeled = (c,key) => text(c).split(/[^a-z0-9]+/).includes(key.toLowerCase());
-  let tuning;
+  let tuning, strip, cursor, timeout;
+  function hideStrip(){
+    if(!strip)return;
+    clearTimeout(timeout);
+    strip.remove();
+    strip=null;
+    player.controls=true;
+    player.focus();
+  }
+  function choose(next){
+    const {channel,lineup}=tuning;
+    hideStrip();
+    if(next===channel)return;
+    stop();
+    notice(number(next)+' '+next.Name);
+    tune(next,lineup);
+  }
+  function renderStrip(){
+    const {channel,lineup}=tuning;
+    const count=Math.min(5,lineup.length);
+    const start=cursor-Math.floor(count/2);
+    strip.textContent='';
+    for(let i=0;i<count;i++){
+      const index=(start+i+lineup.length)%lineup.length;
+      const c=lineup[index];
+      const card=el(strip,'button');
+      card.onclick=()=>choose(c);
+      card.setAttribute('aria-current',String(c===channel));
+      el(card,'span',(c===channel?'▶  ':'')+number(c));
+      if(c.ImageTags && c.ImageTags.Primary)el(card,'img').src=api.artwork(c,180);
+      el(card,'strong',c.Name);
+      if(index===cursor)card.focus();
+    }
+    clearTimeout(timeout);
+    timeout=setTimeout(hideStrip,10000);
+  }
+  window.channelStrip={close:hideStrip,handle(k,repeat){
+    if(!tuning || tuning.serial!==playSerial || player.classList.contains('preview'))return false;
+    const {channel,lineup}=tuning;
+    if(!strip){
+      if(k!==38 || !lineup.length)return false;
+      cursor=lineup.indexOf(channel);
+      player.controls=false;
+      strip=el(document.body,'section','','channel-strip');
+      strip.setAttribute('aria-label',translate('Live TV'));
+    }else if(k===37 || k===39){
+      cursor=(cursor+lineup.length+(k===37?-1:1))%lineup.length;
+    }else if(k===13 || k===40 || k===461 || k===27){
+      if(!repeat){
+        if(k===13)choose(lineup[cursor]);
+        else hideStrip();
+      }
+      return true;
+    }else if(k!==38)return false;
+    renderStrip();
+    return true;
+  }};
   function tune(channel,lineup,small=false) {
     const result = play(channel,false,small);
     if (typeof playSerial !== 'undefined') tuning = {serial:playSerial,channel,lineup};
@@ -25,9 +81,7 @@
     if (e.repeat) return;
     const {channel,lineup} = tuning;
     const next = lineup[(lineup.indexOf(channel)+step+lineup.length)%lineup.length];
-    stop();
-    notice(number(next)+' '+next.Name);
-    tune(next,lineup);
+    choose(next);
   });
 
   window.openGuide = function (entry=0, nested=false) {

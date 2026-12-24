@@ -119,6 +119,29 @@ test('LG transport', async t => {
       });
       assert.deepEqual(restored,[true,true,true,true,true]);
     });
+    await t.test('Live TV browses across guide pages without tuning until OK', async ()=>{
+      await page.evaluate(async()=>{
+        api.list=async path=>({Items:path.endsWith('Channels')?Array.from({length:15},(_,i)=>({
+          Type:'TvChannel',Id:String(i),Name:'Station '+i,ChannelNumber:String(i+1)
+        })):[]});
+        window.tuned=[];
+        api.play=async item=>window.tuned.push(item.Id);
+        api.stop=()=>{};
+        await openGuide();
+      });
+      await page.locator('.tvGuideChannel').first().click();
+      const keys=async(...list)=>{for(const key of list)await page.keyboard.press(key);};
+      await keys('ArrowUp','ArrowLeft');
+      assert.equal(await page.locator('.channel-strip button:focus strong').textContent(),'Station 14');
+      await keys('Escape');
+      assert.deepEqual(await page.evaluate(()=>[playing,player.controls,...window.tuned]),[true,true,'0']);
+      await keys('ArrowUp','ArrowRight','Enter');
+      assert.deepEqual(await page.evaluate(()=>window.tuned),['0','1']);
+      await keys('ArrowUp','ArrowDown');
+      assert.equal(await page.locator('.channel-strip').count(),0);
+      await keys('Escape');
+      assert.equal(await page.evaluate(()=>playing),false);
+    });
   } finally {
     await browser.close();
   }

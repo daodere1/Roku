@@ -35,3 +35,19 @@
 .tvSchedule { flex:1; position:relative; height:72px; display:flex; align-items:center; background:linear-gradient(to right,#ffffff15 1px,transparent 1px) 0 0/25% 100%; }
 .tvRows .tvSchedule button.tvProgram { position:absolute; top:0; margin:3px 0; text-align:left; border:2px solid #000; padding:0; text-indent:10px; background-color:#152235; }
 .tvRows .tvSchedule button.tvProgram:focus { background:#ffd578; }
+
+.channel-strip {
+  position:fixed; z-index:18; left:0; right:0; bottom:0;
+  padding:8vh 3vw 5vh; display:flex; justify-content:center;
+  background:linear-gradient(transparent,rgba(4,8,16,.94) 58%);
+}
+.channel-strip button {
+  position:relative; width:17vw; height:14vh; margin:0 .6vw;
+  border-radius:1vw; border:3px solid #ffffff45; background:#101927ed;
+  color:white; display:flex; flex-direction:column; align-items:center;
+  justify-content:space-between; padding:1.2vh .8vw; font-size:1.25vw;
+}
+.channel-strip button[aria-current=true] span {color:#ffcf65}
+.channel-strip button:focus {border-color:#ffcf65; background:#42351c; color:white; outline:none; box-shadow:0 0 1vw #ffc24a55}
+.channel-strip strong {width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.channel-strip img {width:75%; height:5vh; object-fit:contain}
