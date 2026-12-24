@@ -6,7 +6,7 @@ const { pathToFileURL } = require('node:url');
   try {
     const p = await browser.newPage({ viewport:{width:1920,height:1080} });
     p.setDefaultTimeout(4500);
-    const errors = [], reports = [];
+    const errors = [], reports = [], completed = [], watched = [];
     p.on('pageerror', e => errors.push(e.message));
     const clip = require('node:child_process').execFileSync('ffmpeg',[
       '-loglevel','error','-f','lavfi','-i','color=c=gold:s=320x180:d=1',
@@ -17,8 +17,12 @@ const { pathToFileURL } = require('node:url');
       const path = new URL(r.request().url()).pathname;
       if (path.startsWith('/Videos/') && path.endsWith('/stream')) return r.fulfill({body:clip,contentType:'video/mp4'});
       if (path.includes('/Sessions/Playing')) reports.push(r.request().postDataJSON());
-      const episode = {Type:'Episode',SeriesId:'series',Id:'ep1',Name:'Pilot',RunTimeTicks:10000000};
-      const next = {...episode,Id:'ep2',Name:'Follow-up'};
+      const params=new URL(r.request().url()).searchParams;
+      if (path.endsWith('/Sessions/Playing/Stopped')) completed.push(reports.at(-1).ItemId);
+      if (path.includes('/PlayedItems/') && r.request().method()==='POST') watched.push(path.split('/').pop());
+      const episode = {SeasonId:'s1',ParentIndexNumber:1,IndexNumber:8,Type:'Episode',SeriesId:'series',Id:'ep1',Name:'Pilot',RunTimeTicks:10000000};
+      const next = {...episode,Id:'ep2',SeasonId:'s2',ParentIndexNumber:2,IndexNumber:1,Name:'Follow-up',
+        UserData:{Played:completed.includes('ep2'),PlaybackPositionTicks:0}};
       const data = path.endsWith('/LiveTv/Channels') ? {Items:[{Id:'a',Name:'News'},{Id:'b',Name:'Sport'}]} :
         path.endsWith('/LiveTv/Programs') ? {Items:['a','b'].map(ChannelId=>({ChannelId,Name:'Show '+ChannelId,
           StartDate:new Date(Date.now()-3600000).toISOString(),EndDate:new Date(Date.now()+14400000).toISOString()}))} :
@@ -27,7 +31,8 @@ const { pathToFileURL } = require('node:url');
         path.endsWith('/LocalTrailers') ? [] :
         path.endsWith('/Items/second') ? {...movie,Id:'second',Name:'Second',LocalTrailerCount:1,RemoteTrailers:[{Url:'https://youtu.be/M7lc1UVf-VE'}]} :
         path.endsWith('/Items/ep1') ? episode : path.endsWith('/Items/ep2') ? next :
-        path.endsWith('/Shows/series/Episodes') ? {Items:[episode,next]} :
+        path.endsWith('/Shows/series/Seasons') ? {Items:[{Id:'s1',IndexNumber:1},{Id:'s2',IndexNumber:2}]} :
+        path.endsWith('/Shows/series/Episodes') ? {Items:[params.get('SeasonId')==='s2' || params.get('StartItemId')==='ep2'?next:episode]} :
         path.endsWith('/Moonfin/Seerr/Api/request') ? {results:[]} :
         path.endsWith('AuthenticateByName') ? {AccessToken:'dummy',User:{Id:'u'}} :
         path.endsWith('/Me') ? {Id:'u'} : path.endsWith('/Items/m') ? movie :
@@ -139,11 +144,18 @@ const { pathToFileURL } = require('node:url');
     await p.evaluate(()=>detail({Type:'Episode',Id:'ep1',Name:'Pilot'}));
     await p.click('button:text-is("Play")');
     await p.waitForSelector('.up-next button:focus');
-    await key('Enter');
-    await p.waitForSelector('video:visible');
+    await p.waitForSelector('button[aria-pressed=true]:text-is("Mark as unwatched")',{state:'attached'});
+    // Let the countdown run without a remote press.
+    await p.waitForSelector('video:visible',{timeout:14500});
+    assert.deepEqual(watched,['ep1']);
+    const verified=p.waitForResponse(r=>r.url().includes('/Items/ep2?EnableUserData=true'));
     await p.waitForSelector('main .hero h1:text-is("Follow-up")',{state:'attached'});
     await p.waitForSelector('video',{state:'hidden'});
+    await verified;
     assert.equal(reports.at(-1).ItemId,'ep2');
+    assert.equal(reports.at(-1).PositionTicks,10000000);
+    assert.deepEqual(watched,['ep1'],'do not count a second play when Jellyfin already marked it');
+    assert.equal(await p.locator('.up-next').count(),0);
     await key('Escape');
     await p.waitForSelector('.preferences');
     assert.equal(await p.evaluate(()=>document.querySelector('nav').scrollWidth<=1920),true);

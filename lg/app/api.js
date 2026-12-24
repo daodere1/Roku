@@ -23,7 +23,7 @@
     if (!s) throw new Error('Sign in to Jellyfin first');
     const headers = {
       Authorization: 'MediaBrowser Client="SpeshTV", Device="LG webOS", DeviceId="' +
-        device + '", Version="0.3.14"' + (s.token ? ', Token="' + s.token + '"' : '')
+        device + '", Version="0.3.15"' + (s.token ? ', Token="' + s.token + '"' : '')
     };
     const options = { headers, method: method || "GET" };
     if (body !== undefined) {
@@ -31,6 +31,7 @@
       headers['Content-Type'] = 'application/json';
       options.body = JSON.stringify(body);
     }
+    if (params && params.EnableUserData && path.startsWith('/Users/') && path.includes('/Items/')) options.cache='no-store';
     if (path==='/Users/Me') {
       options.cache='no-store';
       options.redirect='error';
@@ -282,6 +283,16 @@
       if (started && ready) report('/Progress');
     }
 
+    async function ensureWatched() {
+      // Jellyfin may already have counted the play on /Stopped.
+      const account='/Users/'+encodeURIComponent(s.uid);
+      const id=encodeURIComponent(item.Id);
+      const saved=await request(s,account+'/Items/'+id,{EnableUserData:true}).catch(()=>null);
+      const data=saved && saved.UserData;
+      if(data && data.Played && !data.PlaybackPositionTicks)return;
+      await request(s,account+'/PlayedItems/'+id,null,undefined,'POST');
+    }
+
     function finish(complete, error) {
       if (active !== player) return;
       active = null;
@@ -289,6 +300,11 @@
       clearTrack();
       listeners.forEach(pair => video.removeEventListener(pair[0], pair[1]));
       if (started) report('/Stopped', complete);
+      if (started && complete && !live && item.Type==='Episode') {
+        pending=pending.then(ensureWatched).catch(error=>{
+          if(session===s && typeof notice==='function')notice(error.message);
+        });
+      }
       if (hls) hls.destroy();
       pending = pending.then(release);
       video.pause();
