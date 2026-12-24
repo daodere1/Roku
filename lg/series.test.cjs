@@ -40,7 +40,10 @@ test('Series opens the current season and in-progress episode despite earlier ga
       }
       if (pathname==='/Shows/NextUp' && searchParams.get('SeriesId')==='s') items = [current];
       if (pathname==='/Users/u/Items/Resume') items = [current];
-      const json = pathname==='/Spesh/Profiles' ? {profiles:[{id:'main',name:'Sam',avatar:'gold'},{id:'a'.repeat(32),name:'Kim',avatar:'blue'}]} : pathname.endsWith('/AuthenticateByName') ? {AccessToken:'dummy',User:{Id:'u'}} :
+      if(pathname==='/Users/Me' && !route.request().headers().authorization) return route.fulfill({status:401,headers});
+      const json = pathname==='/Users/Me'? {Id:'u',Name:'Sam'} :
+        pathname==='/Spesh/Profiles/main/Select'?{profile:{id:'main'},userId:'u'} :
+        pathname==='/Spesh/Profiles' ? {profiles:[{id:'main',name:'Sam',avatar:'gold'},{id:'a'.repeat(32),name:'Kim',avatar:'blue'}]} : pathname.endsWith('/AuthenticateByName') ? {AccessToken:'dummy',User:{Id:'u'}} :
         pathname==='/Users/u/Items/s' ? {...show,ChildCount:2,People:[],Studios:[]} :
         pathname.endsWith('/Items/Latest') ? [] : {Items:items,TotalRecordCount:items.length};
       return route.fulfill({json,headers});
@@ -80,6 +83,8 @@ test('Series opens the current season and in-progress episode despite earlier ga
     await page.waitForSelector('.viewers .auth-row button:last-child');
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('.viewer-tile:focus').textContent(),'Sam');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('main[data-home=true] .hero button:focus');
     assert.deepEqual(errors,[]);
   } finally {
     await browser.close();

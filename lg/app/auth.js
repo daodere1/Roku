@@ -21,21 +21,19 @@
 
   // Validate without exposing a candidate session to other screens.
   async function verify(s, restricted) {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(),15000);
+    let user;
     try {
-      const response = await fetch(s.base + '/Users/Me', {
-        headers: {'X-Emby-Token':s.token}, cache:'no-store', redirect:'error', signal:controller.signal
-      });
-      if (!response.ok) throw new Error(translate('Account unavailable. Sign in again.'));
-      const user = await response.json();
-      if (!s.uid || id(user.Id) !== id(s.uid)) throw new Error(translate('Unexpected Jellyfin user.'));
-      const flags = ['IsAdministrator','EnableContentDeletion','EnableCollectionManagement',
-        'EnableSubtitleManagement','EnableLiveTvManagement','EnableRemoteControlOfOtherUsers','EnableSharedDeviceControl'];
-      if (restricted && (!user.Policy || flags.some(k => user.Policy[k])))
-        throw new Error(translate('Unsafe viewing profile permissions.'));
-      return user.Name;
-    } finally { clearTimeout(timeout); }
+      user=await api.verifySession(s);
+    } catch (error) {
+      if(error.status===401) throw new Error(translate('Account unavailable. Sign in again.'));
+      throw error;
+    }
+    if (!user || !s.uid || id(user.Id) !== id(s.uid)) throw new Error(translate('Unexpected Jellyfin user.'));
+    const flags = ['IsAdministrator','EnableContentDeletion','EnableCollectionManagement',
+      'EnableSubtitleManagement','EnableLiveTvManagement','EnableRemoteControlOfOtherUsers','EnableSharedDeviceControl'];
+    if (restricted && (!user.Policy || flags.some(k => user.Policy[k])))
+      throw new Error(translate('Unsafe viewing profile permissions.'));
+    return user.Name;
   }
 
   function picker(parent,cancel,live) {
@@ -119,19 +117,9 @@
     return window.openProfiles(true,true);
   };
 
-  async function updateProfile(s,pid,body) {
+  async function updateProfile(pid,body) {
     if (!pid) return api.post('/Spesh/Profiles',body);
-    const path = '/Spesh/Profiles/' + pid;
-    if (api.put) return api.put(path,body);
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(),15000);
-    try {
-      const response = await fetch(s.base + path,{
-        method:'PUT',headers:{'X-Emby-Token':s.token,'Content-Type':'application/json'},
-        body:JSON.stringify(body),redirect:'error',signal:controller.signal
-      });
-      if (!response.ok) throw Object.assign(new Error(translate('Profile update failed (HTTP {0})').replace('{0}', response.status)),{status:response.status});
-    } finally { clearTimeout(timeout); }
+    return api.put('/Spesh/Profiles/' + pid,body);
   }
 
   window.openProfiles = async function (root,atLaunch = false) {
@@ -236,7 +224,7 @@
         saving = true;
         submit.disabled = true;
         try {
-          await updateProfile(s,pid,{name:value,avatar:chosen});
+          await updateProfile(pid,{name:value,avatar:chosen});
           if (!live()) return;
           close();
           await loadProfiles();

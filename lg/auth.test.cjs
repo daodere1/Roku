@@ -11,7 +11,7 @@ function fixture() {
     button(_,title,action){const b={title,action,textContent:title,style:{},setAttribute(){},focus(){ctx.focus=title}}; buttons.push(b);return b},
     localStorage:{getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v},
     AbortController, setTimeout(fn,ms){if(ms===3000) timers.push(fn)},clearTimeout(){},
-    api:{session:()=>ctx.saved,use:s=>ctx.saved=s},
+    api:{verifySession:async()=>ctx.user,session:()=>ctx.saved,use:s=>ctx.saved=s},
     fetch:async()=>({ok:true,json:async()=>ctx.user})
   };
   ctx.window=ctx;
@@ -74,7 +74,7 @@ for (const edit of [false,true]) test(edit?'PUT profile':'POST profile',async()=
   let request, reads=0;
   c.api.list=async()=>{reads++;return {profiles:[{id:'main',name:'Sam',avatar:'gold'}]}};
   c.api.post=async(path,body)=>{request=[path,JSON.stringify(body)]};
-  c.fetch=async(url,opt)=>{request=[url,opt.method,opt.body];return {ok:true}};
+  c.api.put=async(path,body)=>{request=[path,'PUT',JSON.stringify(body)]};
   await c.openProfiles();
   await c.click(edit?'Edit Sam':'Create profile');
   c.input.value='  ';
@@ -87,7 +87,7 @@ for (const edit of [false,true]) test(edit?'PUT profile':'POST profile',async()=
   await c.click('teal');
   await c.click('Save profile');
   const body=JSON.stringify({name:'Alex',avatar:'teal'});
-  assert.deepEqual(request,edit?['https://tv/Spesh/Profiles/main','PUT',body]:['/Spesh/Profiles',body]);
+  assert.deepEqual(request,edit?['/Spesh/Profiles/main','PUT',body]:['/Spesh/Profiles',body]);
   assert.equal(reads,2);
 });
 test('launch defaults on and remembers off per server and owner',async()=>{

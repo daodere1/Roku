@@ -23,13 +23,17 @@
     if (!s) throw new Error('Sign in to Jellyfin first');
     const headers = {
       Authorization: 'MediaBrowser Client="SpeshTV", Device="LG webOS", DeviceId="' +
-        device + '", Version="0.3.6"' + (s.token ? ', Token="' + s.token + '"' : '')
+        device + '", Version="0.3.7"' + (s.token ? ', Token="' + s.token + '"' : '')
     };
     const options = { headers, method: method || "GET" };
     if (body !== undefined) {
       options.method = method || 'POST';
       headers['Content-Type'] = 'application/json';
       options.body = JSON.stringify(body);
+    }
+    if (path==='/Users/Me') {
+      options.cache='no-store';
+      options.redirect='error';
     }
     const controller = new AbortController();
     options.signal = controller.signal;
@@ -385,6 +389,7 @@
   }
 
   window.api = {
+    verifySession: candidate=>request(candidate,'/Users/Me'),
     trailerUrl: id=>url(session,'/Videos/'+encodeURIComponent(id)+'/stream',{Static:true,api_key:session.token}),
     get uid() { return session && session.uid; },
     session: () => session && Object.assign({}, session),
